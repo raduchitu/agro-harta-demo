@@ -1,6 +1,7 @@
 export {
   useCurrentUser,
   useDemoUsers,
+  useFilteredParcels,
   usePermission,
   usePhysicalBlocks,
   useScopedData,

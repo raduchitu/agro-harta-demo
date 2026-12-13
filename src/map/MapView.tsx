@@ -11,13 +11,15 @@ interface MapViewProps {
   layers: PolygonLayer[];
   /** The map fits these bounds when their values change. */
   bounds: Bounds | null;
+  /** A new value or object fits the bounds again, even when they are the same. */
+  fitTrigger?: unknown;
   label: string;
   /** Gives the adapter to the parent once the map is ready. */
   onReady?: (adapter: MapAdapter) => void;
 }
 
 /** Mounts a map adapter and keeps its layers in step with React state. */
-export function MapView({ layers, bounds, label, onReady }: MapViewProps) {
+export function MapView({ layers, bounds, fitTrigger, label, onReady }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
 
@@ -60,7 +62,7 @@ export function MapView({ layers, bounds, label, onReady }: MapViewProps) {
       return;
     }
     adapter?.fitBounds([west, south, east, north]);
-  }, [adapter, west, south, east, north]);
+  }, [adapter, west, south, east, north, fitTrigger]);
 
   return (
     <div

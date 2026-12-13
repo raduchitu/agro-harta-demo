@@ -1,6 +1,15 @@
 /** Ownership-scoped reads. Every parcel query in the application starts here (AD-2). */
 import { canAccessOwner } from '@/auth/permissions';
-import type { Company, DemoData, Farmer, Holding, User } from '@/domain/types';
+import type {
+  Company,
+  DemoData,
+  Farmer,
+  Holding,
+  Parcel,
+  RoIdentifier,
+  User,
+} from '@/domain/types';
+import type { ClientFilter } from './types';
 
 /** Tables that contain client data, reduced to what one user may see. */
 export type ScopedData = Omit<DemoData, 'users' | 'physicalBlocks'>;
@@ -35,4 +44,34 @@ export function scopeData(data: DemoData, user: User): ScopedData {
     observations: data.observations.filter(ofVisibleParcel),
     policies: data.policies.filter(ofVisibleParcel),
   };
+}
+
+function isUnderFilter(ro: RoIdentifier, filter: ClientFilter, companies: Company[]): boolean {
+  switch (filter.kind) {
+    case 'holding':
+      return (
+        ro.owner.kind === 'company' &&
+        companies.some(({ id, holdingId }) => id === ro.owner.id && holdingId === filter.id)
+      );
+    case 'company':
+    case 'farmer':
+      return ro.owner.kind === filter.kind && ro.owner.id === filter.id;
+    case 'roIdentifier':
+      return ro.id === filter.id;
+  }
+}
+
+/**
+ * Narrows parcels that are already scoped, so a filter can never reveal another client's data.
+ * A filter outside the scope matches nothing.
+ */
+export function filterParcels(
+  { companies, roIdentifiers, parcels }: ScopedData,
+  filter: ClientFilter | null,
+): Parcel[] {
+  if (!filter) return parcels;
+  const roIds = new Set(
+    roIdentifiers.filter((ro) => isUnderFilter(ro, filter, companies)).map(({ id }) => id),
+  );
+  return parcels.filter(({ roIdentifierId }) => roIds.has(roIdentifierId));
 }

@@ -3,8 +3,8 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phase 1 in progress.** The shell, the demo accounts, the data reset and a read-only map
-work. The other screens are placeholders until their phase.
+**Status: Phase 1 in progress.** The shell, the demo accounts, the data reset, the client tree
+and a read-only map work. The other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -23,6 +23,11 @@ menu shows the role and the clients it can access, and the visible parcels chang
 | Administrator | All 40 parcels |
 | Utilizator companie (Agro Farm SRL) | 10 parcels |
 | Fermier (Ion Popescu) | 4 parcels, and no "Import SHP" screen |
+
+The client tree to the left of the map lists the account's holdings, companies, farmers and RO
+identifiers with their parcel counts. Select a name to show only its parcels on the map, and
+"Șterge filtrul" to show all of them again. An account switch, a data reset and a page reload also
+clear the filter.
 
 Data is kept in the browser's `localStorage`. To start again, choose "Resetează datele demo" in the
 account menu and confirm. The reset restores the data of every account and keeps you signed in.
@@ -76,7 +81,8 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection and the sample SHP files.
-- Browser tests (Playwright) in `tests/e2e/` cover the skeleton and the demo accounts.
+- Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts and the
+  client tree.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo

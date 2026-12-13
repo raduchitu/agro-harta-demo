@@ -3,7 +3,8 @@ import { AccessDeniedError } from '@/auth/permissions';
 import { generateSeed } from '@/data/generateSeed';
 import { createAppStore, STORAGE_KEY, STORE_VERSION } from '@/store/createAppStore';
 import { currentUser, requireParcelAccess, requirePermission } from '@/store/guards';
-import { scopeData } from '@/store/scope';
+import { filterParcels, scopeData } from '@/store/scope';
+import type { ClientFilter } from '@/store/types';
 
 const data = generateSeed({ referenceDate: '2026-06-01' });
 
@@ -77,6 +78,40 @@ describe('scoped reads', () => {
     const scoped = scopedFor('user-company');
     expect(scoped.holdings.map(({ id }) => id)).toEqual(['holding-01']);
     expect(scoped.companies.map(({ id }) => id)).toEqual(['company-01']);
+  });
+});
+
+describe('client filter', () => {
+  it.each<[ClientFilter, string[]]>([
+    [{ kind: 'holding', id: 'holding-01' }, ['ro-01', 'ro-02', 'ro-03']],
+    [{ kind: 'company', id: 'company-01' }, ['ro-01', 'ro-02']],
+    [{ kind: 'farmer', id: 'farmer-02' }, ['ro-07']],
+    [{ kind: 'roIdentifier', id: 'ro-02' }, ['ro-02']],
+  ])('keeps every parcel under %o and no other', (filter, roIds) => {
+    const expected = data.parcels.filter(({ roIdentifierId }) => roIds.includes(roIdentifierId));
+    const filtered = filterParcels(scopedFor('user-admin'), filter);
+    expect(filtered.length).toBeGreaterThan(0);
+    expect(filtered).toEqual(expected);
+  });
+
+  it('keeps every parcel in the scope when there is no filter', () => {
+    const scoped = scopedFor('user-farmer');
+    expect(filterParcels(scoped, null)).toEqual(scoped.parcels);
+  });
+
+  it.each<ClientFilter>([
+    { kind: 'holding', id: 'holding-01' },
+    { kind: 'company', id: 'company-01' },
+    { kind: 'farmer', id: 'farmer-02' },
+    { kind: 'roIdentifier', id: 'ro-01' },
+  ])('gives a farmer no parcels for %o, which is outside the scope', (filter) => {
+    expect(filterParcels(scopedFor('user-farmer'), filter)).toEqual([]);
+  });
+
+  it('gives a company user only the own parcels under the parent holding', () => {
+    const scoped = scopedFor('user-company');
+    const filtered = filterParcels(scoped, { kind: 'holding', id: 'holding-01' });
+    expect(filtered).toEqual(scoped.parcels);
   });
 });
 

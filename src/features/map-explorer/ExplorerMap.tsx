@@ -9,7 +9,7 @@ import {
   type MapAdapter,
   type PolygonLayer,
 } from '@/map';
-import { usePhysicalBlocks, useScopedData, useUi } from '@/store';
+import { useFilteredParcels, usePhysicalBlocks, useScopedData, useUi } from '@/store';
 
 interface ExplorerMapProps {
   /** Layers owned by other features. Must be memoised. */
@@ -18,12 +18,14 @@ interface ExplorerMapProps {
   overlay: (adapter: MapAdapter) => ReactNode;
 }
 
-/** The map with the physical blocks and the parcels the current user may see. */
+/** The map with the physical blocks and the user's parcels, narrowed by the client tree. */
 // TODO(1.4, 1.5): connect adapter.onClick and setSelection to the store.
 export function ExplorerMap({ extraLayers, overlay }: ExplorerMapProps) {
   const { t } = useTranslation('mapExplorer');
   const blocks = usePhysicalBlocks();
-  const { parcels, crops } = useScopedData();
+  const { crops } = useScopedData();
+  const parcels = useFilteredParcels();
+  const clientFilter = useUi((state) => state.clientFilter);
   const visibleLayers = useUi((state) => state.visibleLayers);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
 
@@ -43,7 +45,14 @@ export function ExplorerMap({ extraLayers, overlay }: ExplorerMapProps) {
 
   return (
     <div className="relative h-full">
-      <MapView layers={layers} bounds={bounds} label={t('mapLabel')} onReady={setAdapter} />
+      <MapView
+        layers={layers}
+        bounds={bounds}
+        // Two clients can have the same parcels, so each selection must fit the map by itself.
+        fitTrigger={clientFilter}
+        label={t('mapLabel')}
+        onReady={setAdapter}
+      />
       <div className="absolute top-3 left-3 flex flex-col items-start gap-2">
         {IS_DEMO_MAP && (
           <span

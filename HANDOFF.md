@@ -5,7 +5,7 @@ or approval; see `AGENTS.md`.
 
 ## Replan: real parcel file
 
-Updated: 2026-12-13. Base revision `39cc199`; the changes are uncommitted.
+Updated: 2026-12-13. Committed as `5b9086b`.
 
 - **Why:** the owner supplied a real APIA-style parcel file. It is in `private-data/`, which is not
   git-ignored (Radu's decision). Never use its RO code, names or shapes in code, tests or documents.
@@ -19,35 +19,33 @@ Updated: 2026-12-13. Base revision `39cc199`; the changes are uncommitted.
 - **Verified locally:** on `39cc199`, `npm run check` passes (49 unit tests) and `npm run test:e2e`
   passes (7 browser tests, 8 scenarios skipped as `@pending`).
 - **Assumption:** other exports use the same columns and crop codes. Only one file was checked.
-- **Approval boundaries:** the commit is Radu's. Next step (suggestion): build story 1.2.
 
 ## Story 1.2: client tree
 
-Updated: 2026-12-13. Committed as `39cc199`.
+Updated: 2026-12-13. Base revision `5b9086b`; the changes are uncommitted.
 
-- **State:** refined and approved by Radu on 2026-12-13 (`refined: true`). No code changed and no
-  plan file exists. Ticket: `story-client-tree.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
-- **Added to the ticket:** five clauses under the four epic requirements (collapse, expand, the tree
-  stays whole under a filter, a filter that matches nothing, counts limited to the scope), a
-  verification table with the seed counts, and three boundaries (account switch and reset clear the
-  filter, the filter is not stored, scenario F keeps `@pending`).
+- **State:** done, marked with Radu's approval (one reviewer, 6 findings, 4 fixes). The plan, `story-client-tree-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** `ClientTree` shows the scoped clients with parcel counts and sets `clientFilter`.
+  `useFilteredParcels` in `store/hooks.ts` returns the parcels under the selected node; the map uses
+  it and story 1.5 must too. `useScopedData` stays unfiltered. `MapView` has a `fitTrigger`, because
+  two nodes can have the same parcels. `PanelSection` has an optional `action`.
 - **Owner decisions:** a company user's tree starts at the parent holding and shows only the user's
   own company under it; a "clear filter" button beside the tree title clears the filter; story 1.2
   may add the tree's texts to `src/features/clients/locale.ro.ts`. All three are in the ticket. The
   file ownership table in the architecture document still gives that folder to epic 4 and is
   unchanged.
+- **Builder decisions:** every level starts expanded; the selected row is green and has
+  `aria-current`.
 - **Open for Radu, before story 1.6:** whether the tree filter narrows the dashboard figures (the
   note in 1.2 and E01-REQ-22 disagree; Radu leans towards yes, not decided).
 - **For later refinements:** no requirement says that the table of story 1.5 follows the tree
   filter; only the description of 1.2 does. The same question applies to the map layers of stories
   2.5 and 3.3, and `store/hooks.ts` is frozen by story 1.7.
-- **Verified locally:** node counts calculated from `generateSeed` with reference date 2026-12-13;
-  `spec_lint.py` reports no findings; `tickets.py trace` is clean; a fresh-context ticket check
-  found no error in the ticket.
-- **Prerequisite:** story 1.1 is committed as `982baf6` and marked `done`. The board
-  (`tickets.py next`) lists story 1.2 as ready to start.
-- **Approval boundaries:** starting the build is Radu's decision.
+- **Verified locally:** `npm run check` passes (59 unit tests). `npm run test:e2e`: 17 browser tests
+  pass, 8 scenarios stay skipped as `@pending`. Tree and map checked by eye at 1440 x 900.
+- **Not verified:** browsers other than Chromium, and screen readers.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 1.1: demo accounts and reset
 
@@ -63,8 +61,8 @@ Updated: 2026-12-13. Committed as `982baf6`.
   pass, 8 scenarios stay skipped as `@pending`.
 - **Known limits:** below about 1240 px the header wraps and the open menu covers part of it. A second
   open tab can write old data back after a reset.
-- **Not verified:** browsers other than Chromium. Clearing selections on a reset has a unit test
-  only, because no screen selects anything yet.
+- **Not verified:** browsers other than Chromium. Clearing the parcel and block selection on a reset has
+  a unit test only. Story 1.2 covers the client filter in the browser.
 
 ## Phase 0: architecture, backlog, skeleton
 

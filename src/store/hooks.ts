@@ -5,11 +5,11 @@
 import { useMemo } from 'react';
 import { hasPermission } from '@/auth/permissions';
 import { generateSeed } from '@/data/generateSeed';
-import type { Permission, PhysicalBlock, User } from '@/domain/types';
+import type { Parcel, Permission, PhysicalBlock, User } from '@/domain/types';
 import { today } from '@/lib/dates';
 import { createAppStore } from './createAppStore';
 import { currentUser } from './guards';
-import { scopeData, type ScopedData } from './scope';
+import { filterParcels, scopeData, type ScopedData } from './scope';
 import type { AppState } from './types';
 
 const useAppStore = createAppStore(generateSeed({ referenceDate: today() }), () => localStorage);
@@ -35,11 +35,18 @@ export function usePermission(permission: Permission): boolean {
   return hasPermission(useCurrentUser(), permission);
 }
 
-/** Client tables limited to the current user's clients. */
+/** Client tables limited to the current user's clients. Ignores the client filter. */
 export function useScopedData(): ScopedData {
   const data = useAppStore((state) => state.data);
   const user = useCurrentUser();
   return useMemo(() => scopeData(data, user), [data, user]);
+}
+
+/** The scoped parcels under the node selected in the client tree, or all of them without a filter. */
+export function useFilteredParcels(): Parcel[] {
+  const scoped = useScopedData();
+  const filter = useAppStore((state) => state.clientFilter);
+  return useMemo(() => filterParcels(scoped, filter), [scoped, filter]);
 }
 
 /** Physical blocks are public reference data, so every role sees all of them. */
