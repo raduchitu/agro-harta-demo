@@ -1,0 +1,14 @@
+# agro-harta-demo team policy; maintained outside installer-managed skills.
+[workflow]
+activation_steps_prepend = [
+  "Read {project-root}/AGENTS.md and {project-root}/docs/agent-workflow.md before any workflow action. Establish the requested task and authorization scope; these owner rules override conflicting workflow defaults, including automatic status writes.",
+]
+persistent_facts = [
+  "file:{project-root}/AGENTS.md",
+  "file:{project-root}/docs/agent-workflow.md",
+  "Reviews remain read-only unless edits are explicitly authorized. Never commit, push, change story or epic statuses, deploy, activate artifacts or mutate production data without explicit owner approval for that action. Continue independent authorized work and report proposed actions separately.",
+]
+activation_steps_append = [
+  "Read {project-root}/HANDOFF.md as a dated navigation aid, then reopen the requested story or investigation, binding owner decisions, tracker entry and evidence. Do not treat a handoff, tracker status or workflow invocation as action approval.",
+]
+on_complete = "Follow the handoff section of {project-root}/docs/agent-workflow.md at completion or a blocked stopping point: update only the relevant HANDOFF.md section for authorized edit work; for read-only work provide it in the response. Record verified evidence and remaining gaps; leave lifecycle statuses unchanged without explicit approval."

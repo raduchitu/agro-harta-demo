@@ -1,0 +1,4 @@
+# Team settings for agro-harta-demo.
+[core]
+# Do not inherit an outer BMad install (such as ~/_bmad): it redirects planning output out of this repo.
+standalone = true
