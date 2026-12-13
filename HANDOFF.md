@@ -3,6 +3,35 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.2: client tree
+
+Updated: 2026-12-13. Base revision `982baf6`; the story file and its `tickets.toml` entry are
+uncommitted.
+
+- **State:** refined and approved by Radu on 2026-12-13 (`refined: true`). No code changed and no
+  plan file exists. Ticket: `story-client-tree.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **Added to the ticket:** five clauses under the four epic requirements (collapse, expand, the tree
+  stays whole under a filter, a filter that matches nothing, counts limited to the scope), a
+  verification table with the seed counts, and three boundaries (account switch and reset clear the
+  filter, the filter is not stored, scenario F keeps `@pending`).
+- **Owner decisions:** a company user's tree starts at the parent holding and shows only the user's
+  own company under it; a "clear filter" button beside the tree title clears the filter; story 1.2
+  may add the tree's texts to `src/features/clients/locale.ro.ts`. All three are in the ticket. The
+  file ownership table in the architecture document still gives that folder to epic 4 and is
+  unchanged.
+- **Open for Radu, before story 1.6:** whether the tree filter narrows the dashboard figures (the
+  note in 1.2 and E01-REQ-22 disagree; Radu leans towards yes, not decided).
+- **For later refinements:** no requirement says that the table of story 1.5 follows the tree
+  filter; only the description of 1.2 does. The same question applies to the map layers of stories
+  2.5 and 3.3, and `store/hooks.ts` is frozen by story 1.7.
+- **Verified locally:** node counts calculated from `generateSeed` with reference date 2026-12-13;
+  `spec_lint.py` reports no findings; `tickets.py trace` is clean; a fresh-context ticket check
+  found no error in the ticket.
+- **Prerequisite:** story 1.1 is committed as `982baf6`; its plan still says `built`. The board
+  (`tickets.py next`) lists story 1.2 as ready to start.
+- **Approval boundaries:** starting the build, the status of 1.1 and the commit are Radu's.
+
 ## Story 1.1: demo accounts and reset
 
 Updated: 2026-12-13. Base revision `ba35d32`; this story is uncommitted.
