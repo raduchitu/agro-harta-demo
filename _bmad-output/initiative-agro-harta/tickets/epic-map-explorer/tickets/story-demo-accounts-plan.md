@@ -3,7 +3,7 @@ title: 'A reviewer switches demo accounts and resets the demo'
 type: feature
 ticket: '1'
 created: '2026-12-13'
-status: built
+status: done
 baseline_revision: 'ba35d322f05df7db0ef83704ee568d3867072457'
 route: full
 route_source: auto

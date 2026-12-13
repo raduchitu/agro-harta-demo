@@ -69,3 +69,5 @@ The owner decided one epic per delivery phase. Each phase ends in something that
 - Decision: 2026-12-13, owner — the import preview asks the user for county and locality when no physical block contains a parcel.
 - Decision: 2026-12-13, owner — the demo is not public; it stays in the local repository.
 - Decision: 2026-12-13, owner — area is measured in the Stereo 70 plane, not with Turf (AD-8).
+- Decision: 2026-12-13, owner — replan after a real parcel file arrived (AD-13). An import takes the location from the file, then from the physical block, and asks the user only for what is still missing. This replaces the earlier decision on the import preview.
+- Decision: 2026-12-13, owner — the real file stays in `private-data/` and is not git-ignored. Its RO code, names and shapes never appear in code, tests, samples or documents.

@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.0.0
+version: 1.1.0
 status: final
 created: 2026-12-13
 updated: 2026-12-13
@@ -134,8 +134,8 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 
 - **Binds:** all
 - **Prevents:** A stale hectare figure after a boundary edit.
-- **Rule:** The geometry in use is `geometryModified ?? geometryOriginal`. `null` means "never edited". Area comes only from `gis/area.ts` and is never stored on a parcel. It is measured in the Stereo 70 plane.
-- **Why:** Official Romanian areas use that plane. `@turf/area` measures on a sphere and reads 0.2 to 0.3% lower. The owner approved the change from Turf on 2026-12-13.
+- **Rule:** The geometry in use is `geometryModified ?? geometryOriginal`. `null` means "never edited". Area comes only from `gis/area.ts` and is never stored on a parcel. It is measured in the Stereo 70 plane. A form compares two areas after rounding both to two decimals.
+- **Why:** Official Romanian areas use that plane. `@turf/area` measures on a sphere and reads 0.2 to 0.3% lower. The owner approved the change from Turf on 2026-12-13. Declared areas have two decimals: in the real file, 37 of 69 are above the exact calculated area, and none is after rounding.
 
 ### AD-9 — Mock data comes from code and is seeded once
 
@@ -162,6 +162,42 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **Rule:** `components/ui/` holds a small set of Tailwind components over native elements (`dialog`, `select`). Story 1.7 completes the set and freezes it.
 - **Why:** The demo needs about eight primitives. shadcn/ui would add Radix and generated code for little gain.
 
+### AD-13 — The APIA-style parcel export is the reference import format
+
+- **Binds:** E01 (story 1.7), E04
+- **Prevents:** Guessed column names, and questions to the user that the file already answers.
+- **Rule:** The importer knows one set of column names, listed below. Any other column stays an original attribute. A value it cannot use counts as missing and never stops the import.
+- **Location:** The file first, then the physical block that contains the parcel, then the user. County and locality are resolved separately.
+- **Text:** The `.cpg` file decides. Without one, UTF-8 is tried first, then Windows-1250.
+- **Private data:** The real file is in `private-data/`. Its RO code, names and shapes never appear in code, tests, samples or documents.
+- **Why:** Radu supplied a real file on 2026-12-13: 69 parcels in Stereo 70, UTF-8 text without a `.cpg`, declared and calculated areas equal within 0.005 ha.
+
+| Column | Meaning | Used for |
+| --- | --- | --- |
+| `farm_id` | RO code, `RO` plus nine digits | Warning when it differs from the chosen RO identifier |
+| `parcel_nr` | Parcel number | `Parcel.number`; the row number when missing |
+| `judet` | County code, for example `DB` | `Parcel.county` |
+| `commune` | Commune | `Parcel.locality` |
+| `crop_code` | National crop code | `Crop.type`, with the table below |
+| `year` | Season | `Crop.seasonYear` |
+| `area_dec` | Declared hectares | `Crop.cultivatedAreaHa` |
+| `siruta`, `bloc_nr` | Locality code and physical block number | Original attributes only: the demo blocks are invented |
+
+| `crop_code` | Crop type | Romanian name |
+| --- | --- | --- |
+| 101 | `wheat` | Grâu |
+| 105 | `barley` | Orz |
+| 106 | `twoRowBarley` (new) | Orzoaică |
+| 108 | `corn` | Porumb |
+| 201 | `sunflower` | Floarea-soarelui |
+| 202 | `rapeseed` | Rapiță |
+| 451 | `fodder` (new) | Plante de nutreț |
+| 970 | `uncultivated` (new) | Teren necultivat |
+| 974 | `alfalfa` | Lucernă |
+
+The codes come from that one file. Soybean did not occur in it, so its code is unknown and an import
+leaves such a parcel without a crop.
+
 ## Consistency conventions
 
 | Concern | Convention |
@@ -186,7 +222,7 @@ An epic changes only the files in its row. Folders are under `src/` unless state
 | E01, Phase 1 | `app/`, `auth/`, `features/map-explorer/`, `components/ui/`, `data/`, `map/` except the files below, `store/` root, `store/slices/session.ts`, `store/slices/ui.ts`, the read-only tree in `features/clients/ClientTree.tsx`, the two coverage figures in `features/dashboard/` |
 | E02, Phase 2 | `features/parcel-details/`, `features/insurance/`, `store/slices/records.ts`, `store/slices/insurance.ts`, `map/layers/insurance.ts`, `map/layers/cropStyle.ts` |
 | E03, Phase 3 | `features/boundary-editing/`, `store/slices/geometry.ts`, `gis/areaDiff.ts`, `map/fallback/editSession.ts`, `map/layers/comparison.ts` |
-| E04, Phase 4 | `features/clients/`, `features/shp-import/`, `store/slices/clients.ts`, `store/slices/imports.ts`, `gis/shpImport.ts` |
+| E04, Phase 4 | `features/clients/`, `features/shp-import/`, `store/slices/clients.ts`, `store/slices/imports.ts`, `gis/shpImport.ts`, `scripts/generate-sample-shp.ts`, `scripts/shapefile.ts`, `public/samples/` |
 | E05, Phase 5 | `features/dashboard/`, `features/insurance/`, `lib/export.ts`, `map/google/` |
 
 - Each epic also owns its tests and removes `@pending` from the scenarios it completes.
@@ -250,7 +286,7 @@ blocks relate to parcels by position only.
 | E01 Map explorer | `app/`, `features/map-explorer/`, `map/` | AD-1 to AD-4, AD-11, AD-12 |
 | E02 Parcel records | `features/parcel-details/`, `features/insurance/` | AD-2, AD-7, AD-8 |
 | E03 Boundary editing | `features/boundary-editing/`, `map/fallback/editSession.ts` | AD-2, AD-5, AD-8 |
-| E04 Clients and import | `features/clients/`, `features/shp-import/`, `gis/` | AD-2, AD-6, AD-10 |
+| E04 Clients and import | `features/clients/`, `features/shp-import/`, `gis/` | AD-2, AD-6, AD-10, AD-13 |
 | E05 Analytics and polish | `features/dashboard/`, `lib/export.ts`, `map/google/` | AD-3, AD-4, AD-7 |
 
 ## Explicitly deferred decisions
@@ -260,10 +296,10 @@ blocks relate to parcels by position only.
 | Google base map, map id and styling | E05, story 5.4 | A key exists |
 | Editing multi-part parcels and parcels with holes | E03 | Real files contain them |
 | Moving persistence to IndexedDB | E04, story 4.4 | A real import exceeds the `localStorage` quota |
-| Attribute mapping for real APIA or LPIS exports | E04, story 4.3 | A real file is available |
+| Other column names, and crop codes missing from AD-13 | E04 | A second real file uses them |
 | Terms of the Esri and OpenStreetMap tiles | Radu | The demo leaves the local machine |
 | English UI strings | None | The owner asks |
 
 ## Open questions
 
-- **Real parcel file (Radu; before story 4.3).** The generated files follow the standard format. A real parcel export may use other attribute names. `rou_admin_boundaries.shp.zip`, supplied on 2026-12-13, holds county borders in WGS84 and no parcels, so it does not answer this.
+- None. The real parcel file arrived on 2026-12-13 (AD-13).

@@ -56,6 +56,7 @@ tools and reload the page.
 | `src/gis/` | Stereo 70 projection, area, SHP import |
 | `src/features/` | One folder per capability |
 | `scripts/` | Data and sample file generators |
+| `private-data/` | A real parcel file from the owner. Never use its RO code, names or shapes in code, tests or documents |
 
 `TODO(2.3)` in the code means epic 2, story 3.
 

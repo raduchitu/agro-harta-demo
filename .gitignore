@@ -15,3 +15,6 @@ test-results/
 
 # API keys belong in .env.local
 google_apy_key_demo
+
+# macOS Finder metadata
+.DS_Store

@@ -3,10 +3,27 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Replan: real parcel file
+
+Updated: 2026-12-13. Base revision `39cc199`; the changes are uncommitted.
+
+- **Why:** the owner supplied a real APIA-style parcel file. It is in `private-data/`, which is not
+  git-ignored (Radu's decision). Never use its RO code, names or shapes in code, tests or documents.
+  Clean the git history before the repository is shared or pushed.
+- **Changed, documents only:** AD-13 is new and AD-8 has a rounding rule; stories 1.5, 1.7, 2.2, 2.6,
+  4.2, 4.3 and 4.4, their epics and the initiative decisions follow. New requirements: E01-REQ-29
+  to 31 and E04-REQ-24 to 31. No application code changed.
+- **Where the code lands:** counties, crop types, import contract and `STORE_VERSION` 2 in story 1.7;
+  the importer and the invented sample in story 4.3.
+- **Story 1.1:** marked `done` with Radu's approval. Its code reads no county, crop or import type.
+- **Verified locally:** on `39cc199`, `npm run check` passes (49 unit tests) and `npm run test:e2e`
+  passes (7 browser tests, 8 scenarios skipped as `@pending`).
+- **Assumption:** other exports use the same columns and crop codes. Only one file was checked.
+- **Approval boundaries:** the commit is Radu's. Next step (suggestion): build story 1.2.
+
 ## Story 1.2: client tree
 
-Updated: 2026-12-13. Base revision `982baf6`; the story file and its `tickets.toml` entry are
-uncommitted.
+Updated: 2026-12-13. Committed as `39cc199`.
 
 - **State:** refined and approved by Radu on 2026-12-13 (`refined: true`). No code changed and no
   plan file exists. Ticket: `story-client-tree.md` in
@@ -28,16 +45,15 @@ uncommitted.
 - **Verified locally:** node counts calculated from `generateSeed` with reference date 2026-12-13;
   `spec_lint.py` reports no findings; `tickets.py trace` is clean; a fresh-context ticket check
   found no error in the ticket.
-- **Prerequisite:** story 1.1 is committed as `982baf6`; its plan still says `built`. The board
+- **Prerequisite:** story 1.1 is committed as `982baf6` and marked `done`. The board
   (`tickets.py next`) lists story 1.2 as ready to start.
-- **Approval boundaries:** starting the build, the status of 1.1 and the commit are Radu's.
+- **Approval boundaries:** starting the build is Radu's decision.
 
 ## Story 1.1: demo accounts and reset
 
-Updated: 2026-12-13. Base revision `ba35d32`; this story is uncommitted.
+Updated: 2026-12-13. Committed as `982baf6`.
 
-- **State:** built and reviewed (four reviewers, 31 findings, 7 fixes); waits for Radu's review and
-  commit. The plan, `story-demo-accounts-plan.md` in
+- **State:** done (four reviewers, 31 findings, 7 fixes). The plan, `story-demo-accounts-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
 - **Built:** `UserMenu` replaces `RoleSwitcher`; `resetDemoData` works; `RequirePermission` guards
   `/import`; `ConfirmDialog` is the first shared dialog (story 1.7 completes the set).
@@ -65,19 +81,13 @@ Updated: 2026-12-13. Committed as `ba35d32`.
   figures on the dashboard in Phase 1. Recorded in the initiative file.
 - **Verified locally:** `npm run check` passes (47 unit tests). `npm run test:e2e`: 4 smoke tests
   pass, 8 scenarios are skipped as `@pending`. Block positions checked by eye on satellite images.
-- **Not verified:** Terra Draw editing, SHP import in the app, a real state SHP file, Google Maps,
-  browsers other than Chromium.
-- **Open questions:** a real parcel SHP file. `rou_admin_boundaries.shp.zip` in the
-  root holds county borders, not parcels; it is untracked and unused.
+- **Not verified:** Terra Draw editing, SHP import in the app, Google Maps, browsers other than Chromium.
+- **Removed from the root:** `rou_admin_boundaries.shp.zip` and `Test.zip`, both unused. They are still
+  in the git history; clean it before the repository is shared.
 - **Worktrees:** `.agents/`, `.claude/` and `_bmad/custom/config.user.toml` (active initiative) are
   git-ignored, so worktrees for parallel phases must get them separately.
-- **Waiting for the data owner (decide before story 1.7 freezes the contracts):** `Test.zip` in the
-  root (untracked) comes from an app the owner used: WGS84, columns `Name` and `descriptio`, no RO
-  code, one test shape. Unknown: which app, and whether imports come from it, from APIA, or both.
-  Story 4.3 is unchanged on purpose. Known gap: `ImportParcel` does not carry the parcel number.
 - **Google key:** a file `google_apy_key_demo` appeared in the repository root during Phase 0. It was
   not read or used, and is now git-ignored. If it is the key, story 5.4 can be unblocked.
-- **Next step (suggestion):** commit story 1.1, approve the story files of epic 1, then story 1.2.
 
 ## BMad and agent instruction setup
 

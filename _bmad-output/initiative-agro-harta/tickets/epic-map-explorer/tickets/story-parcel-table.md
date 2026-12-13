@@ -54,3 +54,7 @@ Verify: Select five parcels alternately on the map and in the table; the two vie
 - scenario — tests/e2e/features/c-agricultural-data.feature, steps C1
 - scenario — tests/e2e/features/e-insurance-coverage.feature, steps E3
 - scenario — tests/e2e/features/f-farmer-access.feature, steps F2, F5
+
+## Notes
+
+- The county and crop filters list only the values found in the parcels the user can see. Story 1.7 extends the lists to 42 counties and 10 crops.

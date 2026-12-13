@@ -54,4 +54,4 @@ Verify: Give the company user a second company, switch to that user and see both
 
 ## Notes
 
-- Assumption: the RO code format is `RO` plus nine digits. Confirm it with a real example.
+- The RO code format, `RO` plus nine digits, was confirmed with a real file on 2026-12-13.

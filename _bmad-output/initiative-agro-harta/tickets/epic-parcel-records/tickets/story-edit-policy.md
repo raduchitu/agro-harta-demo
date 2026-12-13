@@ -25,7 +25,7 @@ The insurance tab edits the policy, and every view follows the new status.
 - **E02-REQ-18 — Save policy:** WHEN an administrator saves a valid policy, the store shall keep one policy for that parcel.
 - **E02-REQ-19 — Update the dashboard:** WHEN a policy is saved, the dashboard shall add its insured area to the insured figure.
 - **E02-REQ-20 — Show expiry:** The insurance tab shall show whether the policy is active, ends within 30 days, has expired or has not started.
-- **E02-REQ-21 — Reject invalid data:** IF the end date is before the start date or the area exceeds the parcel, THEN the form shall save nothing.
+- **E02-REQ-21 — Reject invalid data:** IF the end date is before the start date or the insured area exceeds the parcel area, both rounded to two decimals, THEN the form shall save nothing.
 - **E02-REQ-22 — Keep others read-only:** IF the user lacks the `insurance.edit` permission, THEN the insurance tab shall show the policy without edit controls.
 
 ## Invariants & Boundaries
@@ -41,6 +41,7 @@ The insurance tab edits the policy, and every view follows the new status.
 | E02-REQ-19 | Insure a 20 ha parcel | The insured area grows by 20 ha | E2E |
 | E02-REQ-20 | Seeded parcels of each kind | Four different texts | Unit |
 | E02-REQ-21 | End date before start date | Error message; data unchanged | Unit, E2E |
+| E02-REQ-21, rounding | 20.00 ha and 20.01 ha on a parcel of 19.996 ha | Saved; error message | Unit |
 | E02-REQ-22 | Farmer, own parcel | Policy is visible, no save button | E2E |
 
 Verify: Run scenario E by hand.
@@ -55,3 +56,4 @@ Verify: Run scenario E by hand.
 ## Notes
 
 - Decision: the status is calculated, not typed by the user (AD-7). This differs from spec section 5.2, which lists the status among the editable fields.
+- Decision: 2026-12-13, owner — areas are compared at two decimals (AD-8). Declared areas are rounded, so an exact comparison rejects about half of the correct values.

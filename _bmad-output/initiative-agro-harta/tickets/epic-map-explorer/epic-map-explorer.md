@@ -51,6 +51,9 @@ An administrator, a company user and a farmer each explore exactly their own par
 - **E01-REQ-26 — Share scenario steps:** The common step definitions shall cover sign-in, parcel selection and page reload.
 - **E01-REQ-27 — Prove the edit session:** A throwaway trial shall drag a vertex with Terra Draw through `startEdit` on the fallback map.
 - **E01-REQ-28 — Freeze contracts:** The architecture document shall record the date on which the shared files were frozen.
+- **E01-REQ-29 — Know every county:** The domain shall list the 41 counties and Bucharest with their official codes.
+- **E01-REQ-30 — Cover declared crops:** The domain crop types shall include two-row barley, fodder plants and uncultivated land.
+- **E01-REQ-31 — Carry parcel data:** The import contract shall carry the number of each parcel and an optional crop with type, season and declared hectares.
 
 ## Story Coverage Matrix
 
@@ -62,7 +65,7 @@ An administrator, a company user and a farmer each explore exactly their own par
 | **1.4** | Users inspect a physical block | E01-REQ-13 to 16 | INV-3 | D2, D3 |
 | **1.5** | Users select a parcel on the map or in the table | E01-REQ-17 to 21 | INV-1, INV-3 | B1, C1, E3, F2, F5 |
 | **1.6** | The dashboard shows insured and uninsured area | E01-REQ-22 to 24 | INV-1 | E6 |
-| **1.7** | Shared components and contracts are ready for parallel work | E01-REQ-25 to 28 | INV-3 | none (enabler) |
+| **1.7** | Shared components and contracts are ready for parallel work | E01-REQ-25 to 31 | INV-3 | none (enabler) |
 
 ## Done when
 
@@ -85,3 +88,4 @@ An administrator, a company user and a farmer each explore exactly their own par
 ## Notes
 
 - Decision: 2026-12-13 — stories run in table order by one agent, because several share the map explorer files.
+- Decision: 2026-12-13, owner — replan after a real parcel file arrived: story 1.7 extends the counties, the crop types and the import contract before the freeze (E01-REQ-29 to 31). See AD-13.

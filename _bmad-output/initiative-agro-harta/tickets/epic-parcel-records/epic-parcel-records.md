@@ -28,7 +28,7 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 - **E02-REQ-03 — Use both places:** The details screen shall show the same content as the map side panel.
 - **E02-REQ-04 — Save crop:** WHEN the user saves a crop, the store shall keep one crop for that parcel and season.
 - **E02-REQ-05 — Colour by crop:** The parcel layer shall give each crop type its own colour with a legend entry.
-- **E02-REQ-06 — Reject excess area:** IF the cultivated area exceeds the parcel area, THEN the form shall show an error and save nothing.
+- **E02-REQ-06 — Reject excess area:** IF the cultivated area exceeds the parcel area, both rounded to two decimals, THEN the form shall show an error and save nothing.
 - **E02-REQ-07 — Refuse foreign parcels:** IF the user cannot edit the parcel, THEN the store shall refuse the change.
 - **E02-REQ-08 — Add treatment:** WHEN the user saves a valid treatment, the treatments tab shall list it by date, newest first.
 - **E02-REQ-09 — Edit and delete:** WHEN the user confirms a deletion, the store shall remove only that treatment.
@@ -43,7 +43,7 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 - **E02-REQ-18 — Save policy:** WHEN an administrator saves a valid policy, the store shall keep one policy for that parcel.
 - **E02-REQ-19 — Update the dashboard:** WHEN a policy is saved, the dashboard shall add its insured area to the insured figure.
 - **E02-REQ-20 — Show expiry:** The insurance tab shall show whether the policy is active, ends within 30 days, has expired or has not started.
-- **E02-REQ-21 — Reject invalid data:** IF the end date is before the start date or the area exceeds the parcel, THEN the form shall save nothing.
+- **E02-REQ-21 — Reject invalid data:** IF the end date is before the start date or the insured area exceeds the parcel area, both rounded to two decimals, THEN the form shall save nothing.
 - **E02-REQ-22 — Keep others read-only:** IF the user lacks the `insurance.edit` permission, THEN the insurance tab shall show the policy without edit controls.
 
 ## Story Coverage Matrix
@@ -73,3 +73,7 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 - parent — _bmad-output/initiative-agro-harta/initiative-agro-harta.md, section Capabilities
 - spec — docs/spec/agro-harta-spec.md
 - architecture — _bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md, File ownership
+
+## Notes
+
+- Decision: 2026-12-13, owner — areas are compared at two decimals (AD-8). Declared areas are rounded, so an exact comparison rejects about half of the correct values.
