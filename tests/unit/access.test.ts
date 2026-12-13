@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AccessDeniedError } from '@/auth/permissions';
 import { generateSeed } from '@/data/generateSeed';
 import { createAppStore, STORAGE_KEY, STORE_VERSION } from '@/store/createAppStore';
@@ -139,6 +139,47 @@ describe('session', () => {
       physicalBlocks: false,
       parcels: true,
       insurance: false,
+    });
+  });
+});
+
+describe('demo data reset', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('replaces every table with a seed for today and persists it', () => {
+    vi.useFakeTimers({ now: new Date(2027, 2, 15, 12) });
+    const storage = memoryStorage();
+    const emptyTables = Object.fromEntries(Object.keys(data).map((table) => [table, []]));
+    // The same ids, so that the current account still exists.
+    const users = data.users.map((user) => ({ ...user, permissions: [], scope: [] }));
+    const changed = { ...data, ...emptyTables, users };
+    const store = createAppStore(changed, () => storage);
+
+    store.getState().resetDemoData();
+
+    const expected = generateSeed({ referenceDate: '2027-03-15' });
+    expect(store.getState().data).toEqual(expected);
+    expect(createAppStore(changed, () => storage).getState().data).toEqual(expected);
+  });
+
+  it('keeps the account and the layers, and clears the selections', () => {
+    // The farmer has the fewest permissions: every demo account may reset.
+    const store = storeFor('user-farmer');
+    store.getState().setLayerVisible('insurance', true);
+    store.getState().selectParcel(parcelOf('farmer-01').id);
+    store.getState().selectBlock('IL-0001');
+    store.getState().setClientFilter({ kind: 'farmer', id: 'farmer-01' });
+
+    store.getState().resetDemoData();
+
+    expect(store.getState()).toMatchObject({
+      currentUserId: 'user-farmer',
+      visibleLayers: { physicalBlocks: true, parcels: true, insurance: true },
+      selectedParcelId: null,
+      selectedBlockId: null,
+      clientFilter: null,
     });
   });
 });

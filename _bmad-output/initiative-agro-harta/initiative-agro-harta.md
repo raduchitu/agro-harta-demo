@@ -34,7 +34,7 @@ The owner decided one epic per delivery phase. Each phase ends in something that
 
 ## Invariants
 
-- **INV-1 — Scoped access:** The store shall limit every parcel read and write by the current user's role and ownership.
+- **INV-1 — Scoped access:** The store shall limit every parcel read and write by the current user's role and ownership. Exception: every demo account may reset the demo data (AD-2).
 - **INV-2 — Both geometries kept:** The store shall keep `geometryOriginal` unchanged after import.
 - **INV-3 — Adapter only:** Features shall reach the map through the `MapAdapter` interface only.
 - **INV-4 — Demo label:** The application shall label generated data as demonstration data on every screen.

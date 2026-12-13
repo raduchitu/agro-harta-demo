@@ -3,7 +3,7 @@ title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
 version: 1.0.0
-status: draft
+status: final
 created: 2026-12-13
 updated: 2026-12-13
 sources: [docs/spec/agro-harta-spec.md, _bmad-output/initiative-agro-harta/initiative-agro-harta.md]
@@ -68,6 +68,7 @@ flowchart TD
 - **Binds:** all
 - **Prevents:** A screen that hides a button but still leaks or changes another client's data.
 - **Rule:** Features read through the scoped hooks exported by `@/store`. Raw state is not exported. Every writing action calls `requirePermission` or `requireParcelAccess` first; both throw `AccessDeniedError`.
+- **Exception:** `resetDemoData` checks no permission. It is a demo tool that every demo account may use (Radu, 2026-12-13).
 - **Why:** Scenario F asks the reviewer to verify exactly this.
 
 Default permissions, taken from spec §2. An administrator may change them per user.

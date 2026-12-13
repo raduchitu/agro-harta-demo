@@ -44,27 +44,11 @@ test('the map explorer shows the map between its three panels', async ({ page })
   await expect(page.getByText('Hartă demo', { exact: true })).toBeVisible();
 });
 
-test('switching the demo account changes the visible parcels and survives a reload', async ({
-  page,
-}) => {
-  await openMap(page);
-  const count = page.getByRole('status');
-  const account = page.getByLabel('Cont demo');
-  await expect(count).toHaveText('40 de parcele vizibile');
-
-  await account.selectOption('user-company');
-  await expect(count).toHaveText('10 parcele vizibile');
-
-  await account.selectOption('user-farmer');
-  await expect(count).toHaveText('4 parcele vizibile');
-
-  await page.reload();
-  await expect(count).toHaveText('4 parcele vizibile');
-});
-
 test('the import screen offers the sample files', async ({ page, request }) => {
   await page.goto('/import');
-  for (const link of await page.getByRole('link', { name: /\.zip$/ }).all()) {
+  const links = page.getByRole('link', { name: /\.zip$/ });
+  await expect(links).toHaveCount(3);
+  for (const link of await links.all()) {
     const response = await request.get((await link.getAttribute('href')) ?? '');
     expect(response.ok()).toBe(true);
     expect((await response.body()).subarray(0, 2).toString()).toBe('PK');

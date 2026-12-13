@@ -3,8 +3,8 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phase 0.** The shell, the role switcher and a read-only map work. The other screens are
-placeholders until their phase.
+**Status: Phase 1 in progress.** The shell, the demo accounts, the data reset and a read-only map
+work. The other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -15,17 +15,19 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173/harta and change "Cont demo" at the top right. The visible parcels change
-with the account.
+Open http://localhost:5173/harta, open the account menu at the top right and change "Cont demo". The
+menu shows the role and the clients it can access, and the visible parcels change with the account.
 
 | Account | Sees |
 | --- | --- |
 | Administrator | All 40 parcels |
 | Utilizator companie (Agro Farm SRL) | 10 parcels |
-| Fermier (Ion Popescu) | 4 parcels |
+| Fermier (Ion Popescu) | 4 parcels, and no "Import SHP" screen |
 
-Data is kept in the browser's `localStorage`. To start again, delete the key `agro-harta-demo`
-(a reset button arrives with story 1.1).
+Data is kept in the browser's `localStorage`. To start again, choose "Resetează datele demo" in the
+account menu and confirm. The reset restores the data of every account and keeps you signed in.
+If the app does not open, delete the `localStorage` key `agro-harta-demo` in the browser's developer
+tools and reload the page.
 
 ## Commands
 
@@ -73,8 +75,8 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection and the sample SHP files.
-- Browser tests (Playwright) in `tests/e2e/` cover the skeleton. Scenarios tagged `@pending` are
-  reported as skipped until a story implements them.
+- Browser tests (Playwright) in `tests/e2e/` cover the skeleton and the demo accounts.
+  Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo
 

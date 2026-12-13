@@ -3,6 +3,20 @@ export default {
   demoData: 'Date demonstrative',
   demoDataHint: 'Toate datele sunt inventate pentru demonstrație, nu sunt înregistrări oficiale.',
   demoAccount: 'Cont demo',
+  cancel: 'Renunță',
+  userMenu: {
+    trigger: 'Cont: {{name}}, {{role}}',
+    label: 'Meniul contului',
+    role: 'Rol',
+    scope: 'Acces la',
+    allClients: 'Toți clienții',
+  },
+  reset: {
+    action: 'Resetează datele demo',
+    title: 'Resetezi datele demo?',
+    text: 'Modificările din toate conturile se pierd și revin datele inițiale.',
+    confirm: 'Resetează',
+  },
   plannedForPhase: 'Planificat pentru faza {{phase}}',
   nav: {
     label: 'Navigare principală',

@@ -26,7 +26,7 @@ export function useCurrentUser(): User {
   return useAppStore(currentUser);
 }
 
-/** Demo accounts for the role switcher. */
+/** Demo accounts for the user menu. */
 export function useDemoUsers(): User[] {
   return useAppStore((state) => state.data.users);
 }

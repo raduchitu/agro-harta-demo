@@ -1,7 +1,15 @@
-import { NotImplementedError } from '@/lib/errors';
+import { generateSeed } from '@/data/generateSeed';
+import { today } from '@/lib/dates';
 import type { SessionSlice, SliceCreator } from '../types';
 
 export const DEFAULT_USER_ID = 'user-admin';
+
+/** Selections may point at data the next user must not see, or at records that a reset replaced. */
+const CLEARED_SELECTIONS = {
+  selectedParcelId: null,
+  selectedBlockId: null,
+  clientFilter: null,
+};
 
 export const createSessionSlice: SliceCreator<SessionSlice> = (set) => ({
   currentUserId: DEFAULT_USER_ID,
@@ -9,21 +17,13 @@ export const createSessionSlice: SliceCreator<SessionSlice> = (set) => ({
   switchUser: (userId) => {
     set((state) =>
       state.data.users.some(({ id }) => id === userId)
-        ? {
-            currentUserId: userId,
-            // Selections may point at data the next user must not see.
-            selectedParcelId: null,
-            selectedBlockId: null,
-            clientFilter: null,
-          }
+        ? { currentUserId: userId, ...CLEARED_SELECTIONS }
         : state,
     );
   },
 
-  /* v8 ignore start -- stub */
-  // TODO(1.1): generate the seed again, clear selections, confirm in the user menu.
+  // No permission check: the reset is a demo tool for every account (AD-2, exception).
   resetDemoData: () => {
-    throw new NotImplementedError('1.1');
+    set({ data: generateSeed({ referenceDate: today() }), ...CLEARED_SELECTIONS });
   },
-  /* v8 ignore stop */
 });
