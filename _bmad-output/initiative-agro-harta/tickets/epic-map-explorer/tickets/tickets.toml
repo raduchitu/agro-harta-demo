@@ -1,0 +1,97 @@
+[[entry]]
+id = 1
+type = "story"
+title = "A reviewer switches demo accounts and resets the demo"
+description = "The Phase 0 role switcher becomes a user menu with the role, the scope and a reset, and hides screens the role cannot use."
+verify = "Switch to each account in turn and confirm the visible parcel count; reset and confirm the original data returns."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04"]
+invariants = ["INV-1", "INV-4"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature", "tests/e2e/features/f-farmer-access.feature"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users filter the map with the client tree"
+description = "An expandable tree shows holdings, companies, farmers and RO identifiers with parcel counts, and filters the map and the table."
+verify = "As administrator, select a holding, a company and an RO identifier; the parcel count changes each time."
+covers = ["E01-REQ-05", "E01-REQ-06", "E01-REQ-07", "E01-REQ-08"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/f-farmer-access.feature"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users choose layers, base map and panel sizes"
+description = "Each layer gets its own toggle, the base map switches between satellite and street, a legend explains the styles, and panels collapse."
+verify = "Turn blocks and parcels on and off in every combination, in both base maps."
+covers = ["E01-REQ-09", "E01-REQ-10", "E01-REQ-11", "E01-REQ-12"]
+invariants = ["INV-3", "INV-4"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/d-physical-blocks.feature"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users inspect a physical block"
+description = "A click on a block highlights it and shows its id, locality and county."
+verify = "With only blocks visible, click three blocks in different counties and read the details."
+covers = ["E01-REQ-13", "E01-REQ-14", "E01-REQ-15", "E01-REQ-16"]
+invariants = ["INV-3"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/d-physical-blocks.feature"]
+after = [3]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users select a parcel on the map or in the table"
+description = "A sortable, searchable table lists the visible parcels with crop, area and coverage status, and shares one selection with the map."
+verify = "Select five parcels alternately on the map and in the table; the two views always agree."
+covers = ["E01-REQ-17", "E01-REQ-18", "E01-REQ-19", "E01-REQ-20", "E01-REQ-21"]
+invariants = ["INV-1", "INV-3"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/b-edit-boundaries.feature", "tests/e2e/features/c-agricultural-data.feature", "tests/e2e/features/e-insurance-coverage.feature", "tests/e2e/features/f-farmer-access.feature"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "The dashboard shows insured and uninsured area"
+description = "Two figures calculated from the store, so that scenario E can finish in Phase 2 before the full dashboard exists."
+verify = "Compare the two figures with a manual sum from `npm run data:dump`."
+covers = ["E01-REQ-22", "E01-REQ-23", "E01-REQ-24"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/e-insurance-coverage.feature"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Shared components and contracts are ready for parallel work"
+description = "The shared form components exist, and a trial of each stub by its future owner shows that epics 2, 3 and 4 need no change to a frozen file."
+verify = "Read the stubs of epics 2, 3 and 4 and confirm that each can be filled without editing a frozen file."
+covers = ["E01-REQ-25", "E01-REQ-26", "E01-REQ-27", "E01-REQ-28"]
+invariants = ["INV-3"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md"]
+after = [5, 6]
+hitl = false
+risk = "high"
+refine = true

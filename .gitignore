@@ -1,3 +1,17 @@
 .agents/
 .claude/
 .idea/
+
+node_modules/
+dist/
+coverage/
+demo-data/
+.features-gen/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+
+# API keys belong in .env.local
+google_apy_key_demo

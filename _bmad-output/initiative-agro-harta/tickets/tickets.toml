@@ -1,0 +1,40 @@
+# Build order. Epics 2, 3 and 4 run in parallel after epic 1.
+
+[[epic]]
+id = 1
+slug = "epic-map-explorer"
+title = "Users explore clients, parcels and blocks on one map"
+description = "An administrator, a company user and a farmer each explore exactly their own parcels on the map and in the table."
+covers = ["CAP-1"]
+
+[[epic]]
+id = 2
+slug = "epic-parcel-records"
+title = "Users record crops, treatments, observations and insurance"
+description = "A user updates the agricultural and insurance records of a parcel and sees the change on the map, in the table and on the dashboard."
+covers = ["CAP-2"]
+after = [{ epic = 1, needs = "the frozen contracts of story 1.7" }]
+
+[[epic]]
+id = 3
+slug = "epic-boundary-editing"
+title = "Users edit a boundary and compare it with the original"
+description = "An authorised user corrects a parcel boundary and sees exactly what changed in hectares and on the map."
+covers = ["CAP-3"]
+after = [{ epic = 1, needs = "the frozen contracts of story 1.7" }]
+
+[[epic]]
+id = 4
+slug = "epic-clients-and-import"
+title = "Administrators register clients and import their parcels"
+description = "An administrator registers a client and sees the parcels from a state SHP file on the map within one session."
+covers = ["CAP-4"]
+after = [{ epic = 1, needs = "the frozen contracts of story 1.7" }]
+
+[[epic]]
+id = 5
+slug = "epic-analytics-and-polish"
+title = "Users analyse coverage and export their data"
+description = "A reviewer completes scenarios A to F in one session and takes the parcel data away in an Excel file."
+covers = ["CAP-5"]
+after = [{ epic = 2, needs = "the crop and policy records" }, { epic = 3, needs = "the edited areas" }, { epic = 4, needs = "the import records" }]

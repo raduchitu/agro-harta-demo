@@ -1,0 +1,15 @@
+export default {
+  title: 'Hartă',
+  mapLabel: 'Hartă cu blocuri fizice și parcele',
+  demoMap: 'Hartă demo',
+  demoMapHint: 'Fără cheie Google Maps: imagini Esri și OpenStreetMap.',
+  leftPanel: 'Clienți și straturi',
+  rightPanel: 'Parcela selectată',
+  bottomPanel: 'Tabel parcele',
+  layersTitle: 'Straturi',
+  layersEmpty: 'Controalele pentru straturi vor apărea aici.',
+  tableEmpty: 'Tabelul de parcele va apărea aici.',
+  visibleParcels_one: '{{count}} parcelă vizibilă',
+  visibleParcels_few: '{{count}} parcele vizibile',
+  visibleParcels_other: '{{count}} de parcele vizibile',
+} as const;

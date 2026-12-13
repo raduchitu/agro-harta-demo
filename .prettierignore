@@ -1,0 +1,14 @@
+dist
+coverage
+.features-gen
+playwright-report
+test-results
+_bmad
+_bmad-output
+.agents
+.claude
+docs
+*.md
+package-lock.json
+skills-lock.json
+public

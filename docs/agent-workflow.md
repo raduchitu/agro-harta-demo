@@ -9,7 +9,7 @@
 2. Read `HANDOFF.md` as a dated index, then verify its pointers in the current
    checkout (`git status --short`, `git rev-parse HEAD`). Preserve existing work.
    A handoff's next step is a suggestion, not fresh authorization.
-3. Find the named ticket under `_bmad-output/` (may not exist yet): its container
+3. Find the named ticket under `_bmad-output/`: its container
    file, its entry in `tickets/tickets.toml`, its `story-<slug>.md` if present,
    and its `story-<slug>-plan.md`, which owns the status. Read the owner
    decisions, ACs and review history. Use `rg -n '<ticket title or symbol>'`

@@ -1,0 +1,79 @@
+/**
+ * The map contract. Features talk to this interface, never to a map SDK (AD-3).
+ * Frozen after Phase 1.
+ */
+import type { Polygon, Position } from 'geojson';
+import type { AreaGeometry } from '@/domain/types';
+import type { MapLayerId } from './layers/order';
+
+export type BaseMap = 'satellite' | 'street';
+
+export interface PolygonStyle {
+  fill: string;
+  /** 0 to 1. */
+  fillOpacity: number;
+  stroke: string;
+  /** Pixels. */
+  strokeWidth: number;
+}
+
+export interface LayerFeature {
+  id: string;
+  geometry: AreaGeometry;
+  style: PolygonStyle;
+}
+
+export interface PolygonLayer {
+  id: MapLayerId;
+  features: LayerFeature[];
+  visible: boolean;
+  /** Whether a click on this layer reports a feature. */
+  interactive: boolean;
+  dashed: boolean;
+}
+
+export interface FeatureClick {
+  layerId: MapLayerId;
+  featureId: string;
+}
+
+/** `[west, south, east, north]`. */
+export type Bounds = [number, number, number, number];
+
+export interface EditCallbacks {
+  /** Called with the draft after each change, for a live comparison. */
+  onChange(draft: Polygon): void;
+}
+
+/** One boundary edit. It owns the draft; saving is the caller's job (AD-5). */
+export interface EditSession {
+  /** The draft as it stands. */
+  draft(): Polygon;
+  /** Replaces the draft, for example with the original boundary. */
+  replace(geometry: Polygon): void;
+  /** Ends the session and removes the handles. The draft is discarded. */
+  stop(): void;
+}
+
+export interface MapAdapter {
+  /** Adds the layer, or replaces it when the id exists. */
+  setLayer(layer: PolygonLayer): void;
+  setBaseMap(baseMap: BaseMap): void;
+  /** Highlights one feature of a layer, or none. */
+  setSelection(layerId: MapLayerId, featureId: string | null): void;
+  fitBounds(bounds: Bounds): void;
+  /** Reports the topmost interactive feature, or `null` for empty map. Returns "unsubscribe". */
+  onClick(handler: (click: FeatureClick | null) => void): () => void;
+  startEdit(geometry: Polygon, callbacks: EditCallbacks): EditSession;
+  destroy(): void;
+}
+
+export interface MapOptions {
+  container: HTMLElement;
+  centre: Position;
+  zoom: number;
+  baseMap: BaseMap;
+}
+
+/** Resolves when the map accepts layers. */
+export type CreateMapAdapter = (options: MapOptions) => Promise<MapAdapter>;

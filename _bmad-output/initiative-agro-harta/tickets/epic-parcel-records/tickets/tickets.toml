@@ -1,0 +1,83 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Users read all details of a parcel in tabs"
+description = "The panel and the details screen show six tabs for the selected parcel, starting with general information and the imported attributes."
+verify = "Select a parcel on the map, open the details screen and compare the two."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/c-agricultural-data.feature"]
+after = ["1.7"]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users assign the current crop"
+description = "The crops tab edits the crop per season, and each crop type has its own colour on the map."
+verify = "Set a crop and see it in the tab, in the table and in the map colour."
+covers = ["E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/c-agricultural-data.feature"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users keep a list of treatments"
+description = "The treatments tab lists, adds, edits and deletes treatments."
+verify = "Add, edit and delete a treatment, then reload the page."
+covers = ["E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/c-agricultural-data.feature"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users record observations"
+description = "The observations tab adds dated notes with the author and optional labels."
+verify = "Add an observation with two labels and read it after a page reload."
+covers = ["E02-REQ-12", "E02-REQ-13", "E02-REQ-14"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/c-agricultural-data.feature"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users see insurance coverage on the map"
+description = "A coverage layer colours parcels green, red or orange, with a legend."
+verify = "Compare the colours of five parcels with the status column of the table."
+covers = ["E02-REQ-15", "E02-REQ-16", "E02-REQ-17"]
+invariants = ["INV-1", "INV-3"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/e-insurance-coverage.feature"]
+after = ["1.7"]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Administrators add and edit a policy"
+description = "The insurance tab edits the policy, and every view follows the new status."
+verify = "Run scenario E by hand."
+covers = ["E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21", "E02-REQ-22"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/e-insurance-coverage.feature"]
+after = [5, "1.6"]
+hitl = false
+risk = "medium"
+refine = true

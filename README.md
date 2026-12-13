@@ -1,0 +1,88 @@
+# Agro harta (demo)
+
+A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
+the browser only: there is no backend, and all data is generated and invented.
+
+**Status: Phase 0.** The shell, the role switcher and a read-only map work. The other screens are
+placeholders until their phase.
+
+## Quick start
+
+Needs Node 22.22 or later and an internet connection for the base map.
+
+```bash
+npm install
+npm run dev
+```
+
+Open http://localhost:5173/harta and change "Cont demo" at the top right. The visible parcels change
+with the account.
+
+| Account | Sees |
+| --- | --- |
+| Administrator | All 40 parcels |
+| Utilizator companie (Agro Farm SRL) | 10 parcels |
+| Fermier (Ion Popescu) | 4 parcels |
+
+Data is kept in the browser's `localStorage`. To start again, delete the key `agro-harta-demo`
+(a reset button arrives with story 1.1).
+
+## Commands
+
+| Command | Does |
+| --- | --- |
+| `npm run dev` | Development server |
+| `npm run check` | Lint, typecheck, unit tests with coverage, build |
+| `npm run test:e2e` | Browser tests. Run `npx playwright install chromium` once before |
+| `npm run data:shp` | Rewrites the sample SHP files in `public/samples/` |
+| `npm run data:dump` | Writes the mock data to `demo-data/`, for example to open in QGIS |
+| `npm run format` | Formats the code |
+
+## Where things are
+
+| Path | Holds |
+| --- | --- |
+| `docs/spec/agro-harta-spec.md` | Product spec, the source of truth |
+| `_bmad-output/initiative-agro-harta/arch-spine-agro-harta/` | Architecture, decisions and file ownership per epic |
+| `_bmad-output/initiative-agro-harta/tickets/` | Epics and stories |
+| `tests/e2e/features/` | Demo scenarios A to F, the Definition of Done |
+| `src/app/` | Shell, routes, composition of screens |
+| `src/domain/` | Types and pure rules |
+| `src/data/` | Mock data generator |
+| `src/store/`, `src/auth/` | State, guarded actions, access rules |
+| `src/map/` | Map adapter interface, demo map, Google stub, layers |
+| `src/gis/` | Stereo 70 projection, area, SHP import |
+| `src/features/` | One folder per capability |
+| `scripts/` | Data and sample file generators |
+
+`TODO(2.3)` in the code means epic 2, story 3.
+
+## Configuration
+
+Everything is optional. Copy `.env.example` to `.env.local` to set values.
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `VITE_GOOGLE_MAPS_API_KEY` | empty | Google Maps JavaScript API key |
+
+To use Google Maps later: create a key in the Google Cloud console, enable the Maps JavaScript API,
+restrict the key to your addresses, and put it in `.env.local`. **The key has no effect yet:** the
+Google adapter is a stub until story 5.4, and the app uses the labelled demo map.
+
+## Tests
+
+- Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
+  projection and the sample SHP files.
+- Browser tests (Playwright) in `tests/e2e/` cover the skeleton. Scenarios tagged `@pending` are
+  reported as skipped until a story implements them.
+
+## Running a demo
+
+```bash
+npm run build
+npm run preview
+```
+
+This serves the production build on http://localhost:4173. The result in `dist/` is static. Before
+hosting it publicly, configure the host to send unknown paths to `index.html`, and check the terms
+of the Esri and OpenStreetMap tiles.

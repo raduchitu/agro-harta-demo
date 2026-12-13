@@ -1,0 +1,115 @@
+/**
+ * The whole store contract. Frozen after Phase 1: each epic implements the actions of its own
+ * slice file and changes nothing here without a coordinated story (AD-1).
+ */
+import type { StateCreator } from 'zustand';
+import type { ParsedParcel } from '@/gis/shpImport';
+import type {
+  AreaGeometry,
+  Company,
+  Crop,
+  CrsSource,
+  DemoData,
+  Farmer,
+  Holding,
+  InsurancePolicy,
+  Observation,
+  OwnerRef,
+  Parcel,
+  Permission,
+  RoIdentifier,
+  Treatment,
+} from '@/domain/types';
+
+/** A new record has no id; the action creates it. */
+export type Draft<T extends { id: string }> = Omit<T, 'id'> & { id?: string };
+
+export type LayerId = 'physicalBlocks' | 'parcels' | 'insurance';
+
+/** Tree or filter selection that narrows the visible parcels. */
+export type ClientFilter =
+  { kind: 'holding'; id: string } | { kind: 'roIdentifier'; id: string } | OwnerRef;
+
+// Phase 1, E01
+export interface SessionSlice {
+  currentUserId: string;
+  switchUser(userId: string): void;
+  resetDemoData(): void;
+}
+
+// Phase 1, E01
+export interface UiSlice {
+  selectedParcelId: string | null;
+  selectedBlockId: string | null;
+  clientFilter: ClientFilter | null;
+  visibleLayers: Record<LayerId, boolean>;
+  selectParcel(parcelId: string | null): void;
+  selectBlock(blockId: string | null): void;
+  setClientFilter(filter: ClientFilter | null): void;
+  setLayerVisible(layer: LayerId, visible: boolean): void;
+}
+
+// Phase 2, E02
+export interface RecordsSlice {
+  saveCrop(crop: Draft<Crop>): void;
+  saveTreatment(treatment: Draft<Treatment>): void;
+  deleteTreatment(treatmentId: string): void;
+  /** The action sets the author and the date. */
+  addObservation(observation: Pick<Observation, 'parcelId' | 'text' | 'labels'>): void;
+}
+
+// Phase 2, E02
+export interface InsuranceSlice {
+  savePolicy(policy: Draft<InsurancePolicy>): void;
+  deletePolicy(policyId: string): void;
+}
+
+// Phase 3, E03
+export interface GeometrySlice {
+  saveBoundary(parcelId: string, geometry: AreaGeometry): void;
+  /** Sets `geometryModified` back to `null`. */
+  resetBoundary(parcelId: string): void;
+}
+
+// Phase 4, E04. Save actions return the record id, so a form can select the new record.
+export interface ClientsSlice {
+  saveHolding(holding: Draft<Holding>): string;
+  saveCompany(company: Draft<Company>): string;
+  saveFarmer(farmer: Draft<Farmer>): string;
+  addRoIdentifier(roIdentifier: Draft<RoIdentifier>): string;
+  updateUserAccess(
+    userId: string,
+    access: { permissions: Permission[]; scope: 'all' | OwnerRef[] },
+  ): void;
+}
+
+/** The preview resolves the location: from the physical block, or else from the user. */
+export type ImportParcel = ParsedParcel & Pick<Parcel, 'county' | 'locality'>;
+
+export interface ImportRequest {
+  roIdentifierId: string;
+  fileName: string;
+  crsSource: CrsSource;
+  warnings: string[];
+  parcels: ImportParcel[];
+}
+
+// Phase 4, E04
+export interface ImportsSlice {
+  /** Adds the import record and its parcels together. Returns the import id. */
+  confirmImport(request: ImportRequest): string;
+}
+
+export interface AppState
+  extends
+    SessionSlice,
+    UiSlice,
+    RecordsSlice,
+    InsuranceSlice,
+    GeometrySlice,
+    ClientsSlice,
+    ImportsSlice {
+  data: DemoData;
+}
+
+export type SliceCreator<T> = StateCreator<AppState, [['zustand/persist', unknown]], [], T>;

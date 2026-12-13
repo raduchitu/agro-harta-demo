@@ -1,0 +1,268 @@
+---
+title: "Agro harta demo: architecture"
+template: arch-spine
+label: "Architecture Spine"
+version: 1.0.0
+status: draft
+created: 2026-12-13
+updated: 2026-12-13
+sources: [docs/spec/agro-harta-spec.md, _bmad-output/initiative-agro-harta/initiative-agro-harta.md]
+---
+
+# Agro harta demo: architecture
+
+The decisions that agents working in parallel must share. Each `AD-n` is a short ADR.
+Detail that only one epic needs is left to that epic.
+
+## Context and inherited invariants
+
+- Requirements: the [spec](../../../docs/spec/agro-harta-spec.md). Scope and invariants INV-1 to INV-6: the
+  [initiative](../initiative-agro-harta.md).
+- There is no backend. The whole application is a static bundle plus `localStorage`.
+- Phases 2, 3 and 4 are built at the same time by separate agents. Most rules below exist to keep
+  those agents out of each other's files.
+
+## Design paradigm and boundaries
+
+A layered single-page application. Dependencies point one way, and ESLint enforces the important edges.
+
+```mermaid
+flowchart TD
+  app["app: shell, routes, screen composition"] --> features["features/*: UI per capability"]
+  app --> map
+  features --> store["store: state, guarded actions, scoped hooks"]
+  features --> map["map: MapAdapter, layer builders"]
+  features --> ui["components/ui, lib"]
+  store --> auth["auth: permission and ownership checks"]
+  store --> data["data: seeded mock generator"]
+  store --> gis["gis: SHP import, projection, area"]
+  map --> domain
+  auth --> domain["domain: types and pure rules"]
+  data --> auth
+  data --> gis
+  gis --> domain
+```
+
+| Folder | Holds | Must not import |
+| --- | --- | --- |
+| `domain/` | Types and pure rules | Anything else in `src/` |
+| `gis/` | SHP parsing, projection, area, difference | `store`, `features`, `map` |
+| `auth/` | Permission and ownership checks | `store`, `features` |
+| `data/` | Mock generator | `store`, `features` |
+| `store/` | State, guarded actions, scoped hooks | `features`, `map` |
+| `map/` | Adapter contract, implementations, layer builders | `store`, `features` |
+| `features/x/` | UI for one capability | Another feature, a map SDK, `data`, store internals |
+| `app/` | Shell, routes, composition of features into screens | Store internals |
+
+## Invariants and decisions
+
+### AD-1 — One store of flat tables, split into slices [ADOPTED]
+
+- **Binds:** all
+- **Prevents:** Two agents storing the same fact twice or editing the same store file.
+- **Rule:** Entities live in flat tables keyed by id. Children hold the parent id. Each epic implements actions only in its own slice file. `store/types.ts` declares every slice.
+- **Why:** Zustand is enough for one browser tab; a repository layer would wrap nothing.
+
+### AD-2 — Access control sits in the store, for reads and writes [ADOPTED]
+
+- **Binds:** all
+- **Prevents:** A screen that hides a button but still leaks or changes another client's data.
+- **Rule:** Features read through the scoped hooks exported by `@/store`. Raw state is not exported. Every writing action calls `requirePermission` or `requireParcelAccess` first; both throw `AccessDeniedError`.
+- **Why:** Scenario F asks the reviewer to verify exactly this.
+
+Default permissions, taken from spec §2. An administrator may change them per user.
+
+| Permission | Administrator | Company user | Farmer |
+| --- | --- | --- | --- |
+| `clients.manage`, `users.manage` | yes | no | no |
+| `shp.import` | yes | yes | no |
+| `parcels.editBoundary`, `parcels.editRecords` | yes | yes | yes |
+| `insurance.edit` | yes | no | no |
+
+Ownership is separate: `User.scope` is `'all'` or a list of companies and farmers.
+
+### AD-3 — Features use one `MapAdapter`; layers are data [ADOPTED]
+
+- **Binds:** E01, E02, E03, E05
+- **Prevents:** Map SDK calls spread through features, which would block the later Google Maps switch.
+- **Rule:** A feature builds a `PolygonLayer` (features plus resolved styles) and passes it to the adapter. Only `map/fallback/` and `map/google/` import a map SDK. Layer order comes from `LAYER_ORDER`, never from call order.
+
+### AD-4 — MapLibre is the fallback map; the Google adapter is a stub [ADOPTED]
+
+- **Binds:** E01, E03, E05
+- **Prevents:** Work that waits for an API key.
+- **Rule:** `createMapAdapter` returns the MapLibre adapter, shown under a visible "Hartă demo" label. Story 5.4 implements `map/google/`.
+- **Why:** MapLibre draws vector polygons on the GPU and has a maintained Terra Draw adapter. Leaflet also works, but it draws polygons as SVG by default.
+
+### AD-5 — Terra Draw runs inside an adapter edit session [ADOPTED]
+
+- **Binds:** E03
+- **Prevents:** Draft geometry reaching the store before the user saves.
+- **Rule:** `adapter.startEdit` returns an `EditSession`. The session owns the draft. Only the `saveBoundary` action writes `geometryModified`. Multi-part parcels are read-only in the editor.
+- **Why:** Google deprecated its Drawing Library in August 2025; Terra Draw has adapters for both maps.
+
+### AD-6 — The importer handles projection itself, with a pinned EPSG:3844 definition
+
+- **Binds:** E04, mock data
+- **Prevents:** Parcels drawn about 120 m from their true position.
+- **Rule:** The importer unzips the files, classifies the `.prj`, and projects with `gis/projection.ts`. It never uses the automatic projection in shpjs. A missing `.prj` means EPSG:3844 plus a visible warning.
+- **Why:** An ESRI Stereo 70 `.prj` has no datum shift. Measured on 2026-12-13, trusting it moves parcels by 122 to 125 m. The proj4 string published by epsg.io also has its rotation signs reversed for proj4js, an error of about 38 m. The pinned definition is tested against PROJ 9 results.
+
+| `.prj` content | Result |
+| --- | --- |
+| Stereo 70, under either datum name | Pinned EPSG:3844 |
+| WGS84 geographic | No conversion |
+| Another system that proj4 can read | Converted, with an "unverified system" warning |
+| Missing | EPSG:3844 assumed, with a warning |
+| Unreadable | Import stops with an error |
+
+### AD-7 — Coverage status is calculated, never stored
+
+- **Binds:** E02, E05
+- **Prevents:** A stored status that contradicts the policy dates or insured area.
+- **Rule:** `coverageStatus(policy, parcelAreaHa, today)` is the only source of `insured`, `uninsured` and `attention`. Users edit the policy, not the status.
+- **Why:** The map, table, dashboard and filters must agree after one save (scenario E).
+
+| Policy | Status |
+| --- | --- |
+| None, or expired | `uninsured` |
+| Not started, ends within 30 days, or insures less than 95% of the parcel | `attention` |
+| Otherwise | `insured` |
+
+### AD-8 — Derived values are calculated from the geometry in use
+
+- **Binds:** all
+- **Prevents:** A stale hectare figure after a boundary edit.
+- **Rule:** The geometry in use is `geometryModified ?? geometryOriginal`. `null` means "never edited". Area comes only from `gis/area.ts` and is never stored on a parcel. It is measured in the Stereo 70 plane.
+- **Why:** Official Romanian areas use that plane. `@turf/area` measures on a sphere and reads 0.2 to 0.3% lower. The owner approved the change from Turf on 2026-12-13.
+
+### AD-9 — Mock data comes from code and is seeded once
+
+- **Binds:** all
+- **Prevents:** Hand-edited fixtures, and policies that have all expired by the demo date.
+- **Rule:** `generateSeed({ seed, referenceDate })` is pure. The application calls it on first load with today's date. Tests pass a fixed date. "Reset demo data" calls it again.
+
+### AD-10 — Persistence is versioned and disposable
+
+- **Binds:** E01, E04
+- **Prevents:** A stale browser state breaking a demo after a type change.
+- **Rule:** Only entity tables and the current user id persist. A change to a persisted type raises `STORE_VERSION`, and an older state is replaced by a new seed. An import that exceeds the browser quota must fail with a message and leave the state unchanged.
+
+### AD-11 — Screens are composed in `app/`, through slots that already exist
+
+- **Binds:** E01 to E04
+- **Prevents:** Three agents editing the Map Explorer screen at once.
+- **Rule:** Features never import each other. `app/screens/` places each feature's exported component. The Phase 2, 3 and 4 components exist as stubs from Phase 0, so those epics fill files and do not add wiring.
+
+### AD-12 — No component library
+
+- **Binds:** all
+- **Prevents:** Each parallel agent inventing its own dialog and form field.
+- **Rule:** `components/ui/` holds a small set of Tailwind components over native elements (`dialog`, `select`). Story 1.7 completes the set and freezes it.
+- **Why:** The demo needs about eight primitives. shadcn/ui would add Radix and generated code for little gain.
+
+## Consistency conventions
+
+| Concern | Convention |
+| --- | --- |
+| Language | Code, tickets and scenarios in English. UI text in Romanian, through `t()` only |
+| UI strings | `features/<x>/locale.ro.ts`, one i18next namespace per feature |
+| Ids | Strings with a type prefix: `parcel-001`, `company-01`. Created by `newId(prefix)` |
+| Today | `today()` from `lib/dates.ts`, so that every status uses the same day |
+| Dates | ISO `YYYY-MM-DD`; timestamps in ISO UTC. Formatted as `ro-RO` in the UI only |
+| Geometry | GeoJSON, WGS84, `[longitude, latitude]`. Stereo 70 exists only inside `gis/` and `scripts/` |
+| Area | Hectares, as unrounded numbers. Rounded to two decimals in the UI |
+| Errors | Typed error classes. Actions throw; the calling component shows the message |
+| Unfinished code | `TODO(<epic>.<story>)`. A stubbed action throws `NotImplementedError` with the story id |
+| Demo data | Names carry the "(demo)" suffix and the shell shows a permanent "Date demonstrative" label |
+
+### File ownership
+
+An epic changes only the files in its row. Folders are under `src/` unless stated.
+
+| Epic | Owns |
+| --- | --- |
+| E01, Phase 1 | `app/`, `auth/`, `features/map-explorer/`, `components/ui/`, `data/`, `map/` except the files below, `store/` root, `store/slices/session.ts`, `store/slices/ui.ts`, the read-only tree in `features/clients/ClientTree.tsx`, the two coverage figures in `features/dashboard/` |
+| E02, Phase 2 | `features/parcel-details/`, `features/insurance/`, `store/slices/records.ts`, `store/slices/insurance.ts`, `map/layers/insurance.ts`, `map/layers/cropStyle.ts` |
+| E03, Phase 3 | `features/boundary-editing/`, `store/slices/geometry.ts`, `gis/areaDiff.ts`, `map/fallback/editSession.ts`, `map/layers/comparison.ts` |
+| E04, Phase 4 | `features/clients/`, `features/shp-import/`, `store/slices/clients.ts`, `store/slices/imports.ts`, `gis/shpImport.ts` |
+| E05, Phase 5 | `features/dashboard/`, `features/insurance/`, `lib/export.ts`, `map/google/` |
+
+- Each epic also owns its tests and removes `@pending` from the scenarios it completes.
+- `features/boundary-editing/` is an addition to the suggested layout. It gives Phase 3 a folder of its own.
+- **Frozen after Phase 1:** `domain/`, `store/types.ts`, `store/index.ts`, `store/hooks.ts`, `map/adapter.ts`, `map/index.ts`, `map/layers/order.ts`, `auth/`, `app/`, `components/ui/`, `package.json`. A change needs a coordinated story that lands before the parallel work continues.
+
+## Stack
+
+Versions read from the npm registry on 2026-12-13. `package-lock.json` is the exact record.
+
+| Name | Version | Note |
+| --- | --- | --- |
+| Node | 22.22 or later | Required by React Router 8 |
+| TypeScript | 6.0 | Version 7 is current, but typescript-eslint 8 supports versions below 6.1 only |
+| Vite, React | 8.4, 19.3 | |
+| React Router | 8.5 | |
+| Zustand | 5.1 | |
+| TanStack Table | 9.3 | Version 9 changed its API; do not copy version 8 examples |
+| MapLibre GL | 6.22 | |
+| Terra Draw, MapLibre adapter | 1.40, 1.5 | Installed in Phase 0, first used by story 3.1 |
+| shpjs, proj4, fflate | 6.2, 2.23, 0.8 | |
+| Turf | 7.5 | Single packages (`@turf/difference`), not the bundle. Not used for area (AD-8) |
+| SheetJS | 0.20.3 | From `cdn.sheetjs.com`. The npm package stopped at 0.18.5, which has known vulnerabilities |
+| Recharts | 3.11 | |
+| Tailwind CSS | 4.3 | |
+| i18next, react-i18next | 27.2, 18.0 | Handles the three Romanian plural forms |
+| Vitest, Playwright, playwright-bdd | 5.1, 1.66, 9.2 | playwright-bdd runs the `.feature` files |
+
+## Structural seed and operations
+
+- **Environment:** local only. `npm run dev` for work, `npm run build && npm run preview` for a demo. The result is a static bundle, so a static host stays possible.
+- **Network:** base-map tiles need the internet. Parcels and blocks still draw without it.
+- **Cost:** none. No metered service is used until a Google Maps key is added.
+- **Scenarios:** an unfinished scenario carries `@pending` and is reported as skipped. `@fixme` is not used, because playwright-bdd then leaves the file out of the report.
+- **Gate:** `npm run check` runs lint, typecheck, unit tests and build. `npm run test:e2e` runs the browser tests.
+- **Telemetry:** none.
+
+```mermaid
+erDiagram
+  HOLDING |o--o{ COMPANY : groups
+  COMPANY ||--o{ RO_IDENTIFIER : registers
+  FARMER ||--o{ RO_IDENTIFIER : registers
+  RO_IDENTIFIER ||--o{ SHP_IMPORT : receives
+  SHP_IMPORT ||--o{ PARCEL : creates
+  PARCEL ||--o{ CROP : "one per season"
+  PARCEL ||--o{ TREATMENT : has
+  PARCEL ||--o{ OBSERVATION : has
+  PARCEL ||--o| INSURANCE_POLICY : "covered by"
+  USER }o--o{ COMPANY : "scoped to"
+  USER }o--o{ FARMER : "scoped to"
+  PHYSICAL_BLOCK
+```
+
+A parcel reaches its owner through its RO identifier. It stores no second owner field. Physical
+blocks relate to parcels by position only.
+
+## Capability map
+
+| Epic | Main location | Governed by |
+| --- | --- | --- |
+| E01 Map explorer | `app/`, `features/map-explorer/`, `map/` | AD-1 to AD-4, AD-11, AD-12 |
+| E02 Parcel records | `features/parcel-details/`, `features/insurance/` | AD-2, AD-7, AD-8 |
+| E03 Boundary editing | `features/boundary-editing/`, `map/fallback/editSession.ts` | AD-2, AD-5, AD-8 |
+| E04 Clients and import | `features/clients/`, `features/shp-import/`, `gis/` | AD-2, AD-6, AD-10 |
+| E05 Analytics and polish | `features/dashboard/`, `lib/export.ts`, `map/google/` | AD-3, AD-4, AD-7 |
+
+## Explicitly deferred decisions
+
+| Decision | Owner | Revisit when |
+| --- | --- | --- |
+| Google base map, map id and styling | E05, story 5.4 | A key exists |
+| Editing multi-part parcels and parcels with holes | E03 | Real files contain them |
+| Moving persistence to IndexedDB | E04, story 4.4 | A real import exceeds the `localStorage` quota |
+| Attribute mapping for real APIA or LPIS exports | E04, story 4.3 | A real file is available |
+| Terms of the Esri and OpenStreetMap tiles | Radu | The demo leaves the local machine |
+| English UI strings | None | The owner asks |
+
+## Open questions
+
+- **Real parcel file (Radu; before story 4.3).** The generated files follow the standard format. A real parcel export may use other attribute names. `rou_admin_boundaries.shp.zip`, supplied on 2026-12-13, holds county borders in WGS84 and no parcels, so it does not answer this.

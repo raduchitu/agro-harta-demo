@@ -1,0 +1,74 @@
+import { useEffect, useRef, useState } from 'react';
+import type { Bounds, MapAdapter, PolygonLayer } from './adapter';
+import { createMapAdapter } from './createMapAdapter';
+
+/** Southern Romania, shown until the first fit. */
+const INITIAL_CENTRE = [26.8, 44.3];
+const INITIAL_ZOOM = 7;
+
+interface MapViewProps {
+  /** Pass memoised layers: a layer is sent to the map again when its object changes. */
+  layers: PolygonLayer[];
+  /** The map fits these bounds when their values change. */
+  bounds: Bounds | null;
+  label: string;
+  /** Gives the adapter to the parent once the map is ready. */
+  onReady?: (adapter: MapAdapter) => void;
+}
+
+/** Mounts a map adapter and keeps its layers in step with React state. */
+export function MapView({ layers, bounds, label, onReady }: MapViewProps) {
+  const container = useRef<HTMLDivElement>(null);
+  const [adapter, setAdapter] = useState<MapAdapter | null>(null);
+
+  useEffect(() => {
+    if (!container.current) return;
+    // Strict Mode unmounts before the map is ready, so destroy a late adapter too.
+    let cancelled = false;
+    let created: MapAdapter | null = null;
+    void createMapAdapter({
+      container: container.current,
+      centre: INITIAL_CENTRE,
+      zoom: INITIAL_ZOOM,
+      baseMap: 'satellite',
+    }).then((ready) => {
+      if (cancelled) {
+        ready.destroy();
+        return;
+      }
+      created = ready;
+      setAdapter(ready);
+    });
+    return () => {
+      cancelled = true;
+      created?.destroy();
+      setAdapter(null);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (adapter) onReady?.(adapter);
+  }, [adapter, onReady]);
+
+  useEffect(() => {
+    layers.forEach((layer) => adapter?.setLayer(layer));
+  }, [adapter, layers]);
+
+  const [west, south, east, north] = bounds ?? [];
+  useEffect(() => {
+    if (west === undefined || south === undefined || east === undefined || north === undefined) {
+      return;
+    }
+    adapter?.fitBounds([west, south, east, north]);
+  }, [adapter, west, south, east, north]);
+
+  return (
+    <div
+      ref={container}
+      role="region"
+      aria-label={label}
+      data-ready={adapter !== null}
+      className="h-full w-full"
+    />
+  );
+}

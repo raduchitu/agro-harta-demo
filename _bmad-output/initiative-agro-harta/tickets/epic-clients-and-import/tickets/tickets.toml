@@ -1,0 +1,69 @@
+[[entry]]
+id = 1
+type = "story"
+title = "Administrators create and edit clients"
+description = "The clients screen creates and edits holdings, companies and farmers in the tree."
+verify = "Create a holding with one company and find both in the map explorer tree."
+covers = ["E04-REQ-01", "E04-REQ-02", "E04-REQ-03", "E04-REQ-04"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature"]
+after = ["1.7"]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Administrators add RO identifiers and set user access"
+description = "A client gets one or more RO identifiers, and an administrator sets what each user may see and do."
+verify = "Give the company user a second company, switch to that user and see both companies."
+covers = ["E04-REQ-05", "E04-REQ-06", "E04-REQ-07", "E04-REQ-08", "E04-REQ-09"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users upload an SHP file and preview it"
+description = "A guided import takes a zipped shapefile for a client and RO identifier, checks it, and previews the parcels on a map and in a table."
+verify = "Import each of the three files in `public/samples/` up to the preview."
+covers = ["E04-REQ-10", "E04-REQ-11", "E04-REQ-12", "E04-REQ-13", "E04-REQ-14", "E04-REQ-15", "E04-REQ-16", "E04-REQ-17"]
+invariants = ["INV-1", "INV-6"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature"]
+after = ["1.7"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users confirm an import and see the parcels"
+description = "Confirming stores the import and its parcels together, then opens them on the map."
+verify = "Run scenario A by hand."
+covers = ["E04-REQ-18", "E04-REQ-19", "E04-REQ-20", "E04-REQ-21"]
+invariants = ["INV-1", "INV-2"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature"]
+after = [2, 3]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users review past imports"
+description = "The import screen lists earlier imports with the file, client, user, date, parcel count and warnings."
+verify = "Import a file and find it at the top of the history."
+covers = ["E04-REQ-22", "E04-REQ-23"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature"]
+after = [4]
+hitl = false
+risk = "low"
+refine = true
