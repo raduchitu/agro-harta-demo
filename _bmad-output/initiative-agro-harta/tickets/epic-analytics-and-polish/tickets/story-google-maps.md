@@ -50,3 +50,4 @@ Verify: Run scenarios B, D and E once with a key and once without.
 ## Notes
 
 - Unknown: Is there a Google Maps JavaScript API key for the demo?
+- The base map has three choices: satellite, street and off (story 1.3, spec 4.1). The Google adapter must support all three. With "off", the visible layers appear on a plain background.

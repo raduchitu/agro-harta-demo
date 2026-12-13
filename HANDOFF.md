@@ -3,6 +3,25 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.3: layers, base map and panels
+
+Updated: 2026-12-13. Base revision `708b264`; the changes are uncommitted.
+
+- **State:** approved by Radu, `refined: true`. Not started. The ticket,
+  `story-map-layers.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`,
+  holds the criteria and four owner decisions (legend, parcel count, outline colour, reset on leaving).
+- **Base map "off":** added after the approval, because spec 4.1 asks for it and Radu leaned towards it
+  without being sure. It adds a value to `BaseMap` in `map/adapter.ts`; the Notes of story 5.4
+  say that the Google adapter must support it too.
+- **Checked in the app (Chromium, throwaway script):** with OpenStreetMap tiles the white parcel outline
+  disappears; the map grows from 864 x 673 to 1440 x 849 when the panels give up their space.
+- **Checked on the ticket:** `spec_lint.py` and `tickets.py trace` are clean. An independent check gave
+  6 findings on wording and test cases; all 6 are fixed in the ticket.
+- **For later refinements:** the crop colours of story 2.2 must also be readable on the street map.
+  Stories 1.4 and 1.5 do not say what happens when the user selects something while the right panel is
+  collapsed.
+- **Approval boundaries:** the start of the build and the commit are Radu's.
+
 ## Replan: real parcel file
 
 Updated: 2026-12-13. Committed as `5b9086b`.
