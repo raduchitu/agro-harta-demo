@@ -3,10 +3,12 @@
  * Frozen after Phase 1.
  */
 import type { Polygon, Position } from 'geojson';
+import type { FlatNamespace, ParseKeysWithoutVariables } from 'i18next';
 import type { AreaGeometry } from '@/domain/types';
 import type { MapLayerId } from './layers/order';
 
-export type BaseMap = 'satellite' | 'street';
+/** `'off'` shows the layers on a plain background. */
+export type BaseMap = 'satellite' | 'street' | 'off';
 
 export interface PolygonStyle {
   fill: string;
@@ -23,6 +25,19 @@ export interface LayerFeature {
   style: PolygonStyle;
 }
 
+/** A translation key with its namespace, so that each feature keeps its own texts. */
+export type LegendLabel = {
+  [Namespace in FlatNamespace]: `${Namespace}:${ParseKeysWithoutVariables<Namespace>}`;
+}[FlatNamespace];
+
+export interface LegendItem {
+  label: LegendLabel;
+  style: PolygonStyle;
+}
+
+/** Dash and gap of a dashed layer, in line widths. */
+export const DASH_PATTERN = [3, 2];
+
 export interface PolygonLayer {
   id: MapLayerId;
   features: LayerFeature[];
@@ -30,6 +45,8 @@ export interface PolygonLayer {
   /** Whether a click on this layer reports a feature. */
   interactive: boolean;
   dashed: boolean;
+  /** What the legend shows while the layer is visible. */
+  legend: LegendItem[];
 }
 
 export interface FeatureClick {

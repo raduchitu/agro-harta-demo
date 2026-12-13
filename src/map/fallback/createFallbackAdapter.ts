@@ -5,7 +5,13 @@ import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { NotImplementedError } from '@/lib/errors';
-import type { BaseMap, CreateMapAdapter, MapAdapter, PolygonLayer } from '../adapter';
+import {
+  DASH_PATTERN,
+  type BaseMap,
+  type CreateMapAdapter,
+  type MapAdapter,
+  type PolygonLayer,
+} from '../adapter';
 import { LAYER_ORDER, type MapLayerId } from '../layers/order';
 import { startEditSession } from './editSession';
 
@@ -13,7 +19,8 @@ import { startEditSession } from './editSession';
 setWorkerUrl(workerUrl);
 
 const FIT_PADDING_PX = 48;
-const DASH_PATTERN = [3, 2];
+/** Seen when the base map is off or its tiles do not load. */
+const PLAIN_BACKGROUND = '#44403c';
 
 const BASE_STYLE: StyleSpecification = {
   version: 8,
@@ -36,6 +43,7 @@ const BASE_STYLE: StyleSpecification = {
     },
   },
   layers: [
+    { id: 'background', type: 'background', paint: { 'background-color': PLAIN_BACKGROUND } },
     { id: 'satellite', type: 'raster', source: 'satellite' },
     { id: 'street', type: 'raster', source: 'street' },
   ],

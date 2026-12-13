@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 interface MapExplorerLayoutProps {
@@ -8,29 +8,107 @@ interface MapExplorerLayoutProps {
   bottom: ReactNode;
 }
 
-// TODO(1.3): collapse and expand each panel.
+/** The arrow points where the panel's edge will move. */
+const BAR_STYLE = {
+  left: { bar: 'w-6 border-r', open: 'rotate-180', collapsed: '' },
+  right: { bar: 'w-6 border-l', open: '', collapsed: 'rotate-180' },
+  bottom: { bar: 'h-6 border-t', open: 'rotate-90', collapsed: '-rotate-90' },
+};
+
+interface PanelBarProps {
+  side: keyof typeof BAR_STYLE;
+  name: string;
+  panelId: string;
+  open: boolean;
+  onToggle: () => void;
+}
+
+/** A narrow bar between a panel and the map: one button that collapses and expands the panel. */
+function PanelBar({ side, name, panelId, open, onToggle }: PanelBarProps) {
+  const { t } = useTranslation('mapExplorer');
+  const style = BAR_STYLE[side];
+  return (
+    <button
+      type="button"
+      aria-label={t('panelToggle', { name })}
+      title={t('panelToggle', { name })}
+      aria-expanded={open}
+      aria-controls={panelId}
+      className={`flex shrink-0 items-center justify-center border-stone-200 bg-stone-100 text-stone-600 hover:bg-stone-200 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-green-700 ${style.bar}`}
+      onClick={onToggle}
+    >
+      <span aria-hidden className={open ? style.open : style.collapsed}>
+        ›
+      </span>
+    </button>
+  );
+}
+
+/** The map between three panels. A collapsed panel is hidden, not removed, so it keeps its content. */
 export function MapExplorerLayout({ left, map, right, bottom }: MapExplorerLayoutProps) {
   const { t } = useTranslation('mapExplorer');
+  // Local state, so that leaving the screen opens the panels again.
+  const [leftOpen, setLeftOpen] = useState(true);
+  const [rightOpen, setRightOpen] = useState(true);
+  const [bottomOpen, setBottomOpen] = useState(true);
+  const id = useId();
+  const leftId = `${id}-left`;
+  const rightId = `${id}-right`;
+  const bottomId = `${id}-bottom`;
+
   return (
-    <div className="grid h-full grid-cols-[16rem_minmax(0,1fr)_20rem]">
+    <div className="flex h-full">
       <aside
+        id={leftId}
         aria-label={t('leftPanel')}
-        className="overflow-auto border-r border-stone-200 bg-white"
+        hidden={!leftOpen}
+        className="w-64 shrink-0 overflow-auto bg-white"
       >
         {left}
       </aside>
-      <div className="grid min-h-0 grid-rows-[minmax(0,1fr)_11rem]">
-        {map}
+      <PanelBar
+        side="left"
+        name={t('leftPanel')}
+        panelId={leftId}
+        open={leftOpen}
+        onToggle={() => {
+          setLeftOpen(!leftOpen);
+        }}
+      />
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="min-h-0 flex-1">{map}</div>
+        <PanelBar
+          side="bottom"
+          name={t('bottomPanel')}
+          panelId={bottomId}
+          open={bottomOpen}
+          onToggle={() => {
+            setBottomOpen(!bottomOpen);
+          }}
+        />
         <section
+          id={bottomId}
           aria-label={t('bottomPanel')}
-          className="overflow-auto border-t border-stone-200 bg-white"
+          hidden={!bottomOpen}
+          className="h-44 shrink-0 overflow-auto bg-white"
         >
           {bottom}
         </section>
       </div>
+      <PanelBar
+        side="right"
+        name={t('rightPanel')}
+        panelId={rightId}
+        open={rightOpen}
+        onToggle={() => {
+          setRightOpen(!rightOpen);
+        }}
+      />
       <aside
+        id={rightId}
         aria-label={t('rightPanel')}
-        className="overflow-auto border-l border-stone-200 bg-white"
+        hidden={!rightOpen}
+        className="w-80 shrink-0 overflow-auto bg-white"
       >
         {right}
       </aside>

@@ -5,22 +5,27 @@ or approval; see `AGENTS.md`.
 
 ## Story 1.3: layers, base map and panels
 
-Updated: 2026-12-13. Base revision `708b264`; the changes are uncommitted.
+Updated: 2026-12-13. Base revision `77e7775`; the changes are uncommitted.
 
-- **State:** approved by Radu, `refined: true`. Not started. The ticket,
-  `story-map-layers.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`,
-  holds the criteria and four owner decisions (legend, parcel count, outline colour, reset on leaving).
-- **Base map "off":** added after the approval, because spec 4.1 asks for it and Radu leaned towards it
-  without being sure. It adds a value to `BaseMap` in `map/adapter.ts`; the Notes of story 5.4
-  say that the Google adapter must support it too.
-- **Checked in the app (Chromium, throwaway script):** with OpenStreetMap tiles the white parcel outline
-  disappears; the map grows from 864 x 673 to 1440 x 849 when the panels give up their space.
-- **Checked on the ticket:** `spec_lint.py` and `tickets.py trace` are clean. An independent check gave
-  6 findings on wording and test cases; all 6 are fixed in the ticket.
+- **State:** done, marked with Radu's approval (one reviewer, 1 finding, 1 fix). The plan, `story-map-layers-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** two layer toggles and the base map choice (satellite, street, off) in `LayerControls`, the
+  legend box `MapLegend`, and a collapse bar beside each panel in `MapExplorerLayout`.
+- **Contract for later stories:** `PolygonLayer` has a required `legend` list, whose labels are
+  translation keys with their namespace. Story 2.2 extends `PARCEL_LEGEND` in `cropStyle.ts`; stories
+  2.5 and 3.3 fill `legend` in their own layer. The insurance toggle appears when `extraLayers` holds
+  a layer with the id `insurance`, so `useInsuranceLayers` must return that layer also while it is
+  off (`visible: false`). Story 5.4 must support the base map `'off'`.
+- **Builder decisions:** parcel outline magenta `#f21bd8`, plain background dark grey `#44403c`, legend
+  at the bottom left. The yellow block outline needs a dark background, so the legend samples have one too.
+- **Verified locally:** `npm run check` passes (66 unit tests). `npm run test:e2e`: 30 browser tests pass, 8
+  scenarios stay skipped as `@pending`. Outlines, legend and labels checked by eye with real tiles on
+  satellite, street and off, at 1440 x 900.
+- **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
 - **For later refinements:** the crop colours of story 2.2 must also be readable on the street map.
   Stories 1.4 and 1.5 do not say what happens when the user selects something while the right panel is
   collapsed.
-- **Approval boundaries:** the start of the build and the commit are Radu's.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Replan: real parcel file
 

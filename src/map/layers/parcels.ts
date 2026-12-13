@@ -1,7 +1,7 @@
 import { currentCrop, effectiveGeometry } from '@/domain/parcel';
 import type { Crop, Parcel } from '@/domain/types';
 import type { PolygonLayer } from '../adapter';
-import { parcelStyle } from './cropStyle';
+import { PARCEL_LEGEND, parcelStyle } from './cropStyle';
 
 export function parcelsLayer(parcels: Parcel[], crops: Crop[], visible: boolean): PolygonLayer {
   return {
@@ -14,5 +14,6 @@ export function parcelsLayer(parcels: Parcel[], crops: Crop[], visible: boolean)
     visible,
     interactive: true,
     dashed: false,
+    legend: PARCEL_LEGEND,
   };
 }

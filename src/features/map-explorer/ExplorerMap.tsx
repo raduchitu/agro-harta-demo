@@ -6,12 +6,15 @@ import {
   MapView,
   parcelsLayer,
   physicalBlocksLayer,
+  type BaseMap,
   type MapAdapter,
   type PolygonLayer,
 } from '@/map';
 import { useFilteredParcels, usePhysicalBlocks, useScopedData, useUi } from '@/store';
+import { MapLegend } from './MapLegend';
 
 interface ExplorerMapProps {
+  baseMap: BaseMap;
   /** Layers owned by other features. Must be memoised. */
   extraLayers: PolygonLayer[];
   /** Controls that need the adapter, such as the boundary editor. */
@@ -20,7 +23,7 @@ interface ExplorerMapProps {
 
 /** The map with the physical blocks and the user's parcels, narrowed by the client tree. */
 // TODO(1.4, 1.5): connect adapter.onClick and setSelection to the store.
-export function ExplorerMap({ extraLayers, overlay }: ExplorerMapProps) {
+export function ExplorerMap({ baseMap, extraLayers, overlay }: ExplorerMapProps) {
   const { t } = useTranslation('mapExplorer');
   const blocks = usePhysicalBlocks();
   const { crops } = useScopedData();
@@ -46,6 +49,7 @@ export function ExplorerMap({ extraLayers, overlay }: ExplorerMapProps) {
   return (
     <div className="relative h-full">
       <MapView
+        baseMap={baseMap}
         layers={layers}
         bounds={bounds}
         // Two clients can have the same parcels, so each selection must fit the map by itself.
@@ -62,10 +66,16 @@ export function ExplorerMap({ extraLayers, overlay }: ExplorerMapProps) {
             {t('demoMap')}
           </span>
         )}
-        <span className="rounded bg-white px-2 py-1 text-xs text-stone-700 shadow" role="status">
-          {t('visibleParcels', { count: parcels.length })}
-        </span>
+        {visibleLayers.parcels && (
+          <span className="rounded bg-white px-2 py-1 text-xs text-stone-700 shadow" role="status">
+            {t('visibleParcels', { count: parcels.length })}
+          </span>
+        )}
         {adapter && overlay(adapter)}
+      </div>
+      {/* Above the scale bar; the map's other corners are taken. */}
+      <div className="absolute bottom-10 left-3">
+        <MapLegend layers={layers} />
       </div>
     </div>
   );

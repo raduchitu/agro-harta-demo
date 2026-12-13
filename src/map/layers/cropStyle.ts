@@ -1,14 +1,20 @@
 import type { CropType } from '@/domain/types';
-import type { PolygonStyle } from '../adapter';
+import type { LegendItem, PolygonStyle } from '../adapter';
 
+/** Magenta outline, visible on both base maps and free in the block and insurance colours. */
 export const PARCEL_STYLE: PolygonStyle = {
   fill: '#16a34a',
   fillOpacity: 0.35,
-  stroke: '#ffffff',
+  stroke: '#f21bd8',
   strokeWidth: 1.5,
 };
 
-// TODO(2.2): one colour per crop type, with a legend.
+/** The legend of the parcel layer. */
+export const PARCEL_LEGEND: LegendItem[] = [
+  { label: 'mapExplorer:layers.parcels', style: PARCEL_STYLE },
+];
+
+// TODO(2.2): one colour per crop type, each with an entry in PARCEL_LEGEND.
 export function parcelStyle(_crop: CropType | undefined): PolygonStyle {
   return PARCEL_STYLE;
 }

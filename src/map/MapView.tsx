@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Bounds, MapAdapter, PolygonLayer } from './adapter';
+import type { BaseMap, Bounds, MapAdapter, PolygonLayer } from './adapter';
 import { createMapAdapter } from './createMapAdapter';
 
 /** Southern Romania, shown until the first fit. */
@@ -7,6 +7,7 @@ const INITIAL_CENTRE = [26.8, 44.3];
 const INITIAL_ZOOM = 7;
 
 interface MapViewProps {
+  baseMap: BaseMap;
   /** Pass memoised layers: a layer is sent to the map again when its object changes. */
   layers: PolygonLayer[];
   /** The map fits these bounds when their values change. */
@@ -19,8 +20,10 @@ interface MapViewProps {
 }
 
 /** Mounts a map adapter and keeps its layers in step with React state. */
-export function MapView({ layers, bounds, fitTrigger, label, onReady }: MapViewProps) {
+export function MapView({ baseMap, layers, bounds, fitTrigger, label, onReady }: MapViewProps) {
   const container = useRef<HTMLDivElement>(null);
+  // Fixed at the first render: a later change must not create the map again.
+  const [initialBaseMap] = useState(baseMap);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
 
   useEffect(() => {
@@ -32,7 +35,7 @@ export function MapView({ layers, bounds, fitTrigger, label, onReady }: MapViewP
       container: container.current,
       centre: INITIAL_CENTRE,
       zoom: INITIAL_ZOOM,
-      baseMap: 'satellite',
+      baseMap: initialBaseMap,
     }).then((ready) => {
       if (cancelled) {
         ready.destroy();
@@ -46,11 +49,15 @@ export function MapView({ layers, bounds, fitTrigger, label, onReady }: MapViewP
       created?.destroy();
       setAdapter(null);
     };
-  }, []);
+  }, [initialBaseMap]);
 
   useEffect(() => {
     if (adapter) onReady?.(adapter);
   }, [adapter, onReady]);
+
+  useEffect(() => {
+    adapter?.setBaseMap(baseMap);
+  }, [adapter, baseMap]);
 
   useEffect(() => {
     layers.forEach((layer) => adapter?.setLayer(layer));

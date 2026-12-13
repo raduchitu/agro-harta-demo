@@ -4,7 +4,8 @@ A clickable prototype of a GIS platform for agricultural land and insurance in R
 the browser only: there is no backend, and all data is generated and invented.
 
 **Status: Phase 1 in progress.** The shell, the demo accounts, the data reset, the client tree
-and a read-only map work. The other screens are placeholders until their phase.
+and a read-only map with layer, base map and panel controls work. The other screens are placeholders
+until their phase.
 
 ## Quick start
 
@@ -28,6 +29,11 @@ The client tree to the left of the map lists the account's holdings, companies, 
 identifiers with their parcel counts. Select a name to show only its parcels on the map, and
 "Șterge filtrul" to show all of them again. An account switch, a data reset and a page reload also
 clear the filter.
+
+Below the tree, "Straturi" turns the physical blocks and the parcels on and off, and "Hartă de bază"
+switches between satellite images, the street map and a plain background. The legend on the map
+explains the visible layers. The narrow bars beside the map collapse and expand the three panels.
+Leaving the map screen resets the base map and the panels; only a page reload resets the layers.
 
 Data is kept in the browser's `localStorage`. To start again, choose "Resetează datele demo" in the
 account menu and confirm. The reset restores the data of every account and keeps you signed in.
@@ -80,9 +86,9 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 ## Tests
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
-  projection and the sample SHP files.
-- Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts and the
-  client tree.
+  projection, the map legend and the sample SHP files.
+- Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
+  client tree and the map controls.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo

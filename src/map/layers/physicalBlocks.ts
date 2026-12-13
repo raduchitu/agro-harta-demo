@@ -16,5 +16,6 @@ export function physicalBlocksLayer(blocks: PhysicalBlock[], visible: boolean): 
     visible,
     interactive: true,
     dashed: true,
+    legend: [{ label: 'mapExplorer:layers.physicalBlocks', style: BLOCK_STYLE }],
   };
 }
