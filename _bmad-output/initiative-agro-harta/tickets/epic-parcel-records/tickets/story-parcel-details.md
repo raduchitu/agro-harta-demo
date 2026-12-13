@@ -47,3 +47,9 @@ Verify: Select a parcel on the map, open the details screen and compare the two.
 - spec — docs/spec/agro-harta-spec.md, sections 3.5 and 7, screen 5
 - architecture — _bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md, AD-8, AD-11
 - scenario — tests/e2e/features/c-agricultural-data.feature, steps C1
+
+## Notes
+
+- Decision: 2026-12-13, owner — this story, the first of epic 2, handles the scenario C conflict below.
+- Source conflict: scenario C signs in as the company user and selects parcel "001". That parcel belongs to "Maria Ionescu (demo)", so INV-1 hides it from this user, and steps C1 to C6 cannot pass.
+- Proposed correction, to confirm when this story is refined: use parcel "016" in the three places of the scenario file that name "001". It belongs to "Agro Farm SRL (demo)" and grows wheat, so the change to "Rapiță" in step C2 is visible.

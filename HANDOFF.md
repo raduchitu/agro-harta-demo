@@ -3,6 +3,23 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.5: parcel table and selection
+
+Updated: 2026-12-13. Base revision `f26e419`; the changes are uncommitted.
+
+- **State:** ticket refined and approved by Radu (`refined: true`); not started. No code changed. The ticket is
+  `story-parcel-table.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **Owner decisions:** turning the parcel layer off clears the parcel selection, and selecting a row turns
+  the layer on; the table's filters never narrow the map, and a click on a parcel that they hide clears
+  them; a client filter that excludes the selected parcel clears it; selecting a row always zooms to it.
+- **Also decided:** a parcel stays selected when the table's filters hide its row; no typo tolerance; columns, search fields, status names, collapsed table, what resets on leaving the screen,
+  and an exception to the file ownership table for the parcel summary. All are in the ticket Notes.
+- **For story 2.1:** scenario C cannot pass as written. The company user selects parcel 001, which is outside
+  that user's scope. Radu decided that story 2.1 handles it; its Notes hold the proposed correction.
+- **Verified:** the ticket lint and the trace are clean; the expected values come from `generateSeed`.
+- **Reviewed:** one fresh-context check, 6 findings (2 medium, 4 low), no blocker; all 6 are fixed in the ticket.
+- **Approval boundaries:** the commit and the start of the build are Radu's.
+
 ## Story 1.4: physical block details
 
 Updated: 2026-12-13. Base revision `68c8ff2`; the changes are uncommitted.
