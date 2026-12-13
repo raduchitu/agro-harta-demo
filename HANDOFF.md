@@ -3,9 +3,25 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.4: physical block details
+
+Updated: 2026-12-13. Base revision `6a4fc44`; documents only, uncommitted.
+
+- **State:** refined and approved by Radu (`refined: true`). No code and no plan yet. The ticket is `story-physical-block-details.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **Owner decisions:** details in the right panel, renamed "Detalii"; turning the blocks layer off clears
+  the selection; the client filter and a change of screen keep it.
+  Shared with story 1.5, in the epic Notes: one selection at a time, and a collapsed right panel opens
+  on a selection.
+- **Verified:** the requirement lint and the trace of epic 1 report no finding. Nothing was run in the
+  application.
+- **For later refinements:** story 1.5 must say whether turning the parcel layer off clears the parcel
+  selection. Story 3.1 must say what a map click does during a boundary edit.
+- **Approval boundaries:** the start of the build and the commit are Radu's.
+
 ## Story 1.3: layers, base map and panels
 
-Updated: 2026-12-13. Base revision `77e7775`; the changes are uncommitted.
+Updated: 2026-12-13. Committed as `6a4fc44`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 1 finding, 1 fix). The plan, `story-map-layers-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
@@ -23,8 +39,6 @@ Updated: 2026-12-13. Base revision `77e7775`; the changes are uncommitted.
   satellite, street and off, at 1440 x 900.
 - **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
 - **For later refinements:** the crop colours of story 2.2 must also be readable on the street map.
-  Stories 1.4 and 1.5 do not say what happens when the user selects something while the right panel is
-  collapsed.
 - **Approval boundaries:** the commit is Radu's.
 
 ## Replan: real parcel file

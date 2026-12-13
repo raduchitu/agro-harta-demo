@@ -89,3 +89,5 @@ An administrator, a company user and a farmer each explore exactly their own par
 
 - Decision: 2026-12-13 — stories run in table order by one agent, because several share the map explorer files.
 - Decision: 2026-12-13, owner — replan after a real parcel file arrived: story 1.7 extends the counties, the crop types and the import contract before the freeze (E01-REQ-29 to 31). See AD-13.
+- Decision: 2026-12-13, owner — a block and a parcel are never selected together: selecting one clears the other (stories 1.4 and 1.5).
+- Decision: 2026-12-13, owner — a collapsed right panel opens when the user selects a block (story 1.4) or a parcel (story 1.5).
