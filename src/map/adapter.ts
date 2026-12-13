@@ -38,6 +38,13 @@ export interface LegendItem {
 /** Dash and gap of a dashed layer, in line widths. */
 export const DASH_PATTERN = [3, 2];
 
+/** The solid outline of a layer's selected feature. The fill stays as it is. */
+export interface HighlightStyle {
+  stroke: string;
+  /** Pixels. */
+  strokeWidth: number;
+}
+
 export interface PolygonLayer {
   id: MapLayerId;
   features: LayerFeature[];
@@ -45,6 +52,8 @@ export interface PolygonLayer {
   /** Whether a click on this layer reports a feature. */
   interactive: boolean;
   dashed: boolean;
+  /** Without it, `setSelection` shows nothing on this layer. */
+  highlight?: HighlightStyle;
   /** What the legend shows while the layer is visible. */
   legend: LegendItem[];
 }
@@ -76,7 +85,7 @@ export interface MapAdapter {
   /** Adds the layer, or replaces it when the id exists. */
   setLayer(layer: PolygonLayer): void;
   setBaseMap(baseMap: BaseMap): void;
-  /** Highlights one feature of a layer, or none. */
+  /** Highlights one feature of a layer, or none. Call it after `setLayer` added the layer. */
   setSelection(layerId: MapLayerId, featureId: string | null): void;
   fitBounds(bounds: Bounds): void;
   /** Reports the topmost interactive feature, or `null` for empty map. Returns "unsubscribe". */

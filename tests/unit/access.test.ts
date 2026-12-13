@@ -149,8 +149,8 @@ describe('write guards', () => {
 describe('session', () => {
   it('clears selections when the account changes', () => {
     const store = storeFor('user-admin');
-    store.getState().selectParcel(parcelOf('company-01').id);
-    store.getState().selectBlock('IL-0001');
+    // Set directly: the actions never select a parcel and a block together.
+    store.setState({ selectedParcelId: parcelOf('company-01').id, selectedBlockId: 'IL-0001' });
     store.getState().setClientFilter({ kind: 'company', id: 'company-01' });
     store.getState().switchUser('user-farmer');
     expect(store.getState()).toMatchObject({
@@ -203,8 +203,8 @@ describe('demo data reset', () => {
     // The farmer has the fewest permissions: every demo account may reset.
     const store = storeFor('user-farmer');
     store.getState().setLayerVisible('insurance', true);
-    store.getState().selectParcel(parcelOf('farmer-01').id);
-    store.getState().selectBlock('IL-0001');
+    // Set directly: the actions never select a parcel and a block together.
+    store.setState({ selectedParcelId: parcelOf('farmer-01').id, selectedBlockId: 'IL-0001' });
     store.getState().setClientFilter({ kind: 'farmer', id: 'farmer-01' });
 
     store.getState().resetDemoData();

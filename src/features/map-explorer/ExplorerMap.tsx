@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   boundsOf,
@@ -19,17 +19,22 @@ interface ExplorerMapProps {
   extraLayers: PolygonLayer[];
   /** Controls that need the adapter, such as the boundary editor. */
   overlay: (adapter: MapAdapter) => ReactNode;
+  /** Called for each click on a physical block, also when it is already selected. */
+  onBlockClick: () => void;
 }
 
 /** The map with the physical blocks and the user's parcels, narrowed by the client tree. */
-// TODO(1.4, 1.5): connect adapter.onClick and setSelection to the store.
-export function ExplorerMap({ baseMap, extraLayers, overlay }: ExplorerMapProps) {
+// TODO(1.5): highlight the selected parcel, as for the blocks.
+export function ExplorerMap({ baseMap, extraLayers, overlay, onBlockClick }: ExplorerMapProps) {
   const { t } = useTranslation('mapExplorer');
   const blocks = usePhysicalBlocks();
   const { crops } = useScopedData();
   const parcels = useFilteredParcels();
   const clientFilter = useUi((state) => state.clientFilter);
   const visibleLayers = useUi((state) => state.visibleLayers);
+  const selectedBlockId = useUi((state) => state.selectedBlockId);
+  const selectBlock = useUi((state) => state.selectBlock);
+  const selectParcel = useUi((state) => state.selectParcel);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
 
   const layers = useMemo(
@@ -44,6 +49,26 @@ export function ExplorerMap({ baseMap, extraLayers, overlay }: ExplorerMapProps)
   const bounds = useMemo(
     () => boundsOf(parcels.map(({ geometryOriginal }) => geometryOriginal)),
     [parcels],
+  );
+
+  useEffect(() => {
+    adapter?.setSelection('physicalBlocks', selectedBlockId);
+  }, [adapter, selectedBlockId]);
+
+  useEffect(
+    () =>
+      adapter?.onClick((click) => {
+        if (!click) {
+          selectBlock(null);
+          selectParcel(null);
+        } else if (click.layerId === 'physicalBlocks') {
+          selectBlock(click.featureId);
+          onBlockClick();
+        } else if (click.layerId === 'parcels') {
+          selectParcel(click.featureId);
+        }
+      }),
+    [adapter, selectBlock, selectParcel, onBlockClick],
   );
 
   return (

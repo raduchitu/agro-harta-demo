@@ -1,154 +1,34 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import {
+  baseMap,
+  blocks,
+  box,
+  client,
+  drawnOnMap,
+  expectDrawn,
+  map,
+  openMap,
+  pan,
+  panel,
+  panelBar,
+  parcelCount,
+  parcels,
+  PLAIN_COLOUR,
+  scale,
+  settledMapImage,
+  stubTiles,
+  TILES,
+  zoomOut,
+} from './support/map';
 
-// One-colour tiles, so that a test can tell the base map from the layers.
-const TILES = {
-  satellite: {
-    url: 'https://server.arcgisonline.com/**',
-    colour: '30,58,95',
-    png: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGOQs4oHAAExALh6BwjnAAAAAElFTkSuQmCC',
-  },
-  street: {
-    url: 'https://tile.openstreetmap.org/**',
-    colour: '219,234,254',
-    png: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGO4/eofAAVnAsSX3K5QAAAAAElFTkSuQmCC',
-  },
-};
-const PLAIN_COLOUR = '68,64,60';
-const PANELS = ['Clienți și straturi', 'Tabel parcele', 'Parcela selectată'] as const;
+const PANELS = ['Clienți și straturi', 'Tabel parcele', 'Detalii'] as const;
 /** Two upright bars, and the one above the table. */
 const BARS_PX = { width: 48, height: 24 };
 
-const map = (page: Page) =>
-  page.getByRole('region', { name: 'Hartă cu blocuri fizice și parcele' });
 const layerToggles = (page: Page) =>
   page.getByRole('group', { name: 'Straturi' }).getByRole('checkbox');
-const blocks = (page: Page) => page.getByRole('checkbox', { name: 'Blocuri fizice' });
-const parcels = (page: Page) => page.getByRole('checkbox', { name: 'Parcele' });
-const baseMap = (page: Page, name: string) => page.getByRole('radio', { name });
-const parcelCount = (page: Page) => page.getByRole('status');
 const legend = (page: Page) => page.getByRole('region', { name: 'Legendă' });
 const credit = (page: Page) => map(page).locator('.maplibregl-ctrl-attrib');
-const scale = (page: Page) => map(page).locator('.maplibregl-ctrl-scale');
-const panel = (page: Page, name: string) =>
-  page.getByRole(name === 'Tabel parcele' ? 'region' : 'complementary', { name });
-const panelBar = (page: Page, name: string) => page.getByRole('button', { name: `Panou: ${name}` });
-const client = (page: Page, name: string) =>
-  page.getByRole('list', { name: 'Ierarhie clienți' }).getByRole('button', { name: `${name}, ` });
-
-async function box(locator: Locator) {
-  const result = await locator.boundingBox();
-  if (!result) throw new Error('The element is not visible');
-  return result;
-}
-
-/** The middle of the map, without labels, legend, buttons, scale bar and credit. */
-async function mapImage(page: Page) {
-  const { x, y, width, height } = await box(map(page));
-  const clip = { x: x + 160, y: y + 10, width: width - 220, height: height - 50 };
-  return (await page.screenshot({ clip })).toString('base64');
-}
-
-/** The map image once two in a row are equal. */
-async function settledMapImage(page: Page) {
-  let previous = '';
-  let current = await mapImage(page);
-  await expect(async () => {
-    previous = current;
-    current = await mapImage(page);
-    expect(current === previous).toBe(true);
-  }).toPass();
-  return current;
-}
-
-/** The most common colour of the map, and where the parcel and block outlines are. */
-async function drawnOnMap(page: Page) {
-  return page.evaluate(
-    async (png) => {
-      const image = new Image();
-      image.src = `data:image/png;base64,${png}`;
-      await image.decode();
-      const context = new OffscreenCanvas(image.width, image.height).getContext('2d');
-      if (!context) throw new Error('No canvas');
-      context.drawImage(image, 0, 0);
-      const { data } = context.getImageData(0, 0, image.width, image.height);
-
-      const colours = new Map<string, number>();
-      const points: Record<'parcels' | 'blocks', { x: number; y: number }[]> = {
-        parcels: [],
-        blocks: [],
-      };
-      for (let offset = 0; offset < data.length; offset += 4) {
-        const [red = 0, green = 0, blue = 0] = data.subarray(offset, offset + 3);
-        const colour = [red, green, blue].join();
-        colours.set(colour, (colours.get(colour) ?? 0) + 1);
-        const pixel = offset / 4;
-        const point = { x: pixel % image.width, y: Math.floor(pixel / image.width) };
-        // Loose limits, because the outlines are blended with what is under them.
-        if (red > 170 && green < 110 && blue > 140) points.parcels.push(point);
-        if (red > 170 && green > 130 && blue < 110) points.blocks.push(point);
-      }
-      const edges = (list: { x: number; y: number }[]) =>
-        list.length === 0
-          ? null
-          : list.reduce(
-              (found, { x, y }) => ({
-                left: Math.min(found.left, x),
-                top: Math.min(found.top, y),
-                right: Math.max(found.right, x),
-                bottom: Math.max(found.bottom, y),
-              }),
-              { left: Infinity, top: Infinity, right: 0, bottom: 0 },
-            );
-      return {
-        background: [...colours].sort(([, a], [, b]) => b - a)[0]?.[0],
-        colours: colours.size,
-        parcels: edges(points.parcels),
-        blocks: edges(points.blocks),
-      };
-    },
-    await settledMapImage(page),
-  );
-}
-
-/** Waits until the map shows this background and only these layers. */
-async function expectDrawn(
-  page: Page,
-  expected: { background: string; parcels: boolean; blocks: boolean },
-) {
-  await expect
-    .poll(async () => {
-      const drawn = await drawnOnMap(page);
-      return {
-        background: drawn.background,
-        parcels: drawn.parcels !== null,
-        blocks: drawn.blocks !== null,
-      };
-    })
-    .toEqual(expected);
-}
-
-async function zoomOut(page: Page) {
-  const before = (await scale(page).textContent()) ?? '';
-  await map(page).getByRole('button', { name: 'Zoom out' }).click();
-  await expect(scale(page)).not.toHaveText(before);
-  await settledMapImage(page);
-}
-
-async function pan(page: Page) {
-  const { x, y, width, height } = await box(map(page));
-  const before = await settledMapImage(page);
-  await page.mouse.move(x + width / 2, y + height / 2);
-  await page.mouse.down();
-  await page.mouse.move(x + width / 2 + 40, y + height / 2 + 30, { steps: 5 });
-  await page.mouse.up();
-  await expect.poll(() => mapImage(page)).not.toBe(before);
-  await settledMapImage(page);
-}
-
-async function openMap(page: Page) {
-  await page.goto('/harta');
-  await expect(map(page)).toHaveAttribute('data-ready', 'true');
-}
 
 async function expectStartState(page: Page) {
   await expect(baseMap(page, 'Satelit')).toBeChecked();
@@ -159,15 +39,7 @@ async function expectStartState(page: Page) {
 }
 
 test.beforeEach(async ({ page }) => {
-  for (const { url, png } of Object.values(TILES)) {
-    await page.route(url, (route) =>
-      route.fulfill({
-        contentType: 'image/png',
-        headers: { 'access-control-allow-origin': '*' },
-        body: Buffer.from(png, 'base64'),
-      }),
-    );
-  }
+  await stubTiles(page);
   await openMap(page);
 });
 

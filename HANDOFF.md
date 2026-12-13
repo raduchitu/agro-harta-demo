@@ -5,19 +5,33 @@ or approval; see `AGENTS.md`.
 
 ## Story 1.4: physical block details
 
-Updated: 2026-12-13. Base revision `6a4fc44`; documents only, uncommitted.
+Updated: 2026-12-13. Base revision `68c8ff2`; the changes are uncommitted.
 
-- **State:** refined and approved by Radu (`refined: true`). No code and no plan yet. The ticket is `story-physical-block-details.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
-- **Owner decisions:** details in the right panel, renamed "Detalii"; turning the blocks layer off clears
-  the selection; the client filter and a change of screen keep it.
-  Shared with story 1.5, in the epic Notes: one selection at a time, and a collapsed right panel opens
-  on a selection.
-- **Verified:** the requirement lint and the trace of epic 1 report no finding. Nothing was run in the
-  application.
+- **State:** done, marked with Radu's approval (one reviewer, 4 findings, 2 fixes). The plan, `story-physical-block-details-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** a click on the map selects the topmost drawn block or parcel. A block gets a highlight and
+  its details (`BlockDetails`) in the right panel, renamed "Detalii". Scenario D runs without `@pending`.
+- **Contract for later stories:** `PolygonLayer` has an optional `highlight` outline, and
+  `adapter.setSelection` draws it. Story 1.5 adds one to `parcelsLayer` and calls `setSelection` in
+  `ExplorerMap`, which already stores a clicked parcel. `selectParcel` and `selectBlock` clear each other;
+  with `null` they clear only their own kind. `MapExplorerScreen` holds `rightOpen`. Story 5.4 must support
+  `highlight`, `setSelection` and `onClick`.
+- **Owner decisions:** details in the right panel; turning the blocks layer off clears the selection; the
+  client filter and a change of screen keep it. Shared with story 1.5, in the epic Notes: one selection at
+  a time, and a collapsed right panel opens on a selection.
+- **Builder decision:** the highlight is a solid cyan outline, `#22d3ee`, 5 pixels wide.
+- **Tests:** `tests/e2e/support/map.ts` holds the map helpers. `fitTo` calculates where a block or parcel
+  is on the screen. `common.steps.ts` has only the administrator sign-in; story 1.7 completes it.
+- **Verified locally:** `npm run check` passes (71 unit tests). `npm run test:e2e`: 44 browser tests pass,
+  scenario D included; 7 scenarios stay skipped as `@pending`. Highlight and details checked by eye with
+  real tiles on satellite, street and off, at 1440 x 900.
+- **Known limits:** a double-click on empty map zooms and also clears the selection. A block can be
+  selected only with a pointer, not with the keyboard. A clicked parcel is stored but not shown, and no
+  automated test covers that click until story 1.5.
+- **Not verified:** browsers other than Chromium, and screen readers.
 - **For later refinements:** story 1.5 must say whether turning the parcel layer off clears the parcel
   selection. Story 3.1 must say what a map click does during a boundary edit.
-- **Approval boundaries:** the start of the build and the commit are Radu's.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 1.3: layers, base map and panels
 

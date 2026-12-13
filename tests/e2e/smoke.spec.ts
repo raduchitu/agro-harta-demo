@@ -37,7 +37,7 @@ test('the navigation opens all six screens without console errors', async ({ pag
 
 test('the map explorer shows the map between its three panels', async ({ page }) => {
   await openMap(page);
-  for (const name of ['Clienți și straturi', 'Parcela selectată']) {
+  for (const name of ['Clienți și straturi', 'Detalii']) {
     await expect(page.getByRole('complementary', { name })).toBeVisible();
   }
   await expect(page.getByRole('region', { name: 'Tabel parcele' })).toBeVisible();

@@ -1,10 +1,14 @@
 /** Demo map without an API key: MapLibre with Esri satellite and OpenStreetMap tiles (AD-4). */
 import type { FeatureCollection } from 'geojson';
 import { Map as MapLibreMap, NavigationControl, ScaleControl, setWorkerUrl } from 'maplibre-gl';
-import type { GeoJSONSource, StyleSpecification } from 'maplibre-gl';
+import type {
+  FilterSpecification,
+  GeoJSONSource,
+  MapMouseEvent,
+  StyleSpecification,
+} from 'maplibre-gl';
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import 'maplibre-gl/dist/maplibre-gl.css';
-import { NotImplementedError } from '@/lib/errors';
 import {
   DASH_PATTERN,
   type BaseMap,
@@ -51,6 +55,14 @@ const BASE_STYLE: StyleSpecification = {
 
 const fillId = (id: MapLayerId): string => `${id}-fill`;
 const lineId = (id: MapLayerId): string => `${id}-line`;
+const highlightId = (id: MapLayerId): string => `${id}-highlight`;
+
+/** Matches one feature, or nothing: no feature has an empty id. */
+const selectionFilter = (featureId: string | null): FilterSpecification => [
+  '==',
+  ['get', 'id'],
+  featureId ?? '',
+];
 
 function toFeatureCollection(layer: PolygonLayer): FeatureCollection {
   return {
@@ -95,6 +107,21 @@ function addLayer(map: MapLibreMap, layer: PolygonLayer): void {
     },
     before,
   );
+  if (!layer.highlight) return;
+  map.addLayer(
+    {
+      id: highlightId(layer.id),
+      type: 'line',
+      source: layer.id,
+      filter: selectionFilter(null),
+      layout: { 'line-join': 'round' },
+      paint: {
+        'line-color': layer.highlight.stroke,
+        'line-width': layer.highlight.strokeWidth,
+      },
+    },
+    before,
+  );
 }
 
 function showBaseMap(map: MapLibreMap, baseMap: BaseMap): void {
@@ -124,28 +151,51 @@ export const createFallbackAdapter: CreateMapAdapter = async (options) => {
   });
   showBaseMap(map, options.baseMap);
 
+  const layers = new Map<MapLayerId, PolygonLayer>();
+
   const adapter: MapAdapter = {
     setLayer: (layer) => {
       const source = map.getSource<GeoJSONSource>(layer.id);
       if (source) source.setData(toFeatureCollection(layer));
       else addLayer(map, layer);
+      layers.set(layer.id, layer);
       const visibility = layer.visible ? 'visible' : 'none';
-      map.setLayoutProperty(fillId(layer.id), 'visibility', visibility);
-      map.setLayoutProperty(lineId(layer.id), 'visibility', visibility);
+      for (const id of [fillId(layer.id), lineId(layer.id), highlightId(layer.id)]) {
+        if (map.getLayer(id)) map.setLayoutProperty(id, 'visibility', visibility);
+      }
     },
     setBaseMap: (baseMap) => {
       showBaseMap(map, baseMap);
     },
-    // TODO(1.4) for blocks, TODO(1.5) for parcels: highlight style.
-    setSelection: () => {
-      throw new NotImplementedError('1.4');
+    setSelection: (layerId, featureId) => {
+      const id = highlightId(layerId);
+      if (map.getLayer(id)) map.setFilter(id, selectionFilter(featureId));
     },
     fitBounds: (bounds) => {
       map.fitBounds(bounds, { padding: FIT_PADDING_PX, animate: false });
     },
-    // TODO(1.4): query the interactive layers, topmost first.
-    onClick: () => {
-      throw new NotImplementedError('1.4');
+    onClick: (handler) => {
+      const report = ({ point, originalEvent }: MapMouseEvent): void => {
+        // The first click can open a panel and move the map, so the second click of a double-click
+        // may hit something else.
+        if (originalEvent.detail > 1) return;
+        const clickable = [...layers.values()].filter(
+          (layer) => layer.visible && layer.interactive,
+        );
+        // Only what is drawn, topmost first.
+        const [top] = map.queryRenderedFeatures(point, {
+          layers: clickable.map(({ id }) => fillId(id)),
+        });
+        // Each layer has a source with its own id.
+        const layer = clickable.find(({ id }) => id === top?.source);
+        handler(
+          top && layer ? { layerId: layer.id, featureId: String(top.properties['id']) } : null,
+        );
+      };
+      map.on('click', report);
+      return () => {
+        map.off('click', report);
+      };
     },
     startEdit: (geometry, callbacks) => startEditSession(map, geometry, callbacks),
     destroy: () => {

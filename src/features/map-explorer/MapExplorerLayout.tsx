@@ -6,6 +6,9 @@ interface MapExplorerLayoutProps {
   map: ReactNode;
   right: ReactNode;
   bottom: ReactNode;
+  /** Held by the parent, because a click on the map also opens this panel. */
+  rightOpen: boolean;
+  onRightOpenChange: (open: boolean) => void;
 }
 
 /** The arrow points where the panel's edge will move. */
@@ -45,11 +48,17 @@ function PanelBar({ side, name, panelId, open, onToggle }: PanelBarProps) {
 }
 
 /** The map between three panels. A collapsed panel is hidden, not removed, so it keeps its content. */
-export function MapExplorerLayout({ left, map, right, bottom }: MapExplorerLayoutProps) {
+export function MapExplorerLayout({
+  left,
+  map,
+  right,
+  bottom,
+  rightOpen,
+  onRightOpenChange,
+}: MapExplorerLayoutProps) {
   const { t } = useTranslation('mapExplorer');
   // Local state, so that leaving the screen opens the panels again.
   const [leftOpen, setLeftOpen] = useState(true);
-  const [rightOpen, setRightOpen] = useState(true);
   const [bottomOpen, setBottomOpen] = useState(true);
   const id = useId();
   const leftId = `${id}-left`;
@@ -101,7 +110,7 @@ export function MapExplorerLayout({ left, map, right, bottom }: MapExplorerLayou
         panelId={rightId}
         open={rightOpen}
         onToggle={() => {
-          setRightOpen(!rightOpen);
+          onRightOpenChange(!rightOpen);
         }}
       />
       <aside

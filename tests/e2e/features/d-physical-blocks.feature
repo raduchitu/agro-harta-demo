@@ -1,6 +1,5 @@
 # Spec section 10, scenario D. Tickets cite the steps as D1 to D5, in this order.
-# Remove @pending when every step works (epic 1).
-@pending @epic-1
+@epic-1
 Feature: D - Physical blocks
 
   Scenario: A user inspects a block and then adds the client parcels
