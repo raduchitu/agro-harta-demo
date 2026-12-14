@@ -5,20 +5,35 @@ or approval; see `AGENTS.md`.
 
 ## Story 1.5: parcel table and selection
 
-Updated: 2026-12-13. Base revision `f26e419`; the changes are uncommitted.
+Updated: 2026-12-13. Base revision `69230dd`; the changes are uncommitted.
 
-- **State:** ticket refined and approved by Radu (`refined: true`); not started. No code changed. The ticket is
-  `story-parcel-table.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
-- **Owner decisions:** turning the parcel layer off clears the parcel selection, and selecting a row turns
-  the layer on; the table's filters never narrow the map, and a click on a parcel that they hide clears
-  them; a client filter that excludes the selected parcel clears it; selecting a row always zooms to it.
-- **Also decided:** a parcel stays selected when the table's filters hide its row; no typo tolerance; columns, search fields, status names, collapsed table, what resets on leaving the screen,
-  and an exception to the file ownership table for the parcel summary. All are in the ticket Notes.
+- **State:** done, marked with Radu's approval (one reviewer, 5 findings, 2 fixes). The plan,
+  `story-parcel-table-plan.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** `ParcelTable` with sort, search and three filters; one selection shared by map and table; a
+  parcel summary in `ParcelPanel`. The first scenario F runs without `@pending`.
+- **Owner decisions:** in the ticket Notes. One changed during the build, and the ticket now has it: a click on
+  a row shows the parcel at the scale where the scale bar reads "500 m", not as large as possible. A parcel
+  too large for that gets a smaller scale; a very small one is enlarged to about half of the map.
+- **Contract for later stories:** `useParcelSummaries` gives owner, RO code, area, crop and status of each
+  scoped parcel. `parcelFilters` is in the store and not persisted. Crop and status names are in
+  `common:crop` and `common:coverage`, for the legends of 2.2 and 2.5. `fitBounds` has an optional
+  `maxZoom`, in MapLibre levels: story 5.4 must add 1 for Google Maps. `ExplorerMap` treats a click on
+  the `insurance` layer as a click on the parcel and sends that layer the selection, so story 2.5 must
+  use parcel ids as feature ids and set `highlight`.
+- **Builder decisions:** the block highlight is shared (`SELECTION_HIGHLIGHT`); the table panel is 256
+  pixels high; "very small" means a longer side under 300 m (`parcelView` in `src/map/bounds.ts`).
+- **Verified locally:** `npm run check` passes (112 unit tests). `npm run test:e2e`: 70 pass, scenario D and
+  the first scenario F included; 6 scenarios stay skipped as `@pending`. Highlight, table and summary
+  checked by eye with real tiles on satellite, street and off, at 1440 x 900.
+- **Known limits:** the keyboard must pass every row's number button to leave the table. The demo data has no
+  parcel under 300 m or too large for the "500 m" view: a browser test covers the first, none the second.
+- **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
+- **For epic 4 and story 2.2:** a client without parcels gets the "no match" message, with a button that does
+  nothing. A crop filter stays active when the last parcel with that crop gets another one. Neither can
+  happen yet; `ParcelTable.tsx` and `ParcelFilterBar.tsx` belong to epic 1.
 - **For story 2.1:** scenario C cannot pass as written. The company user selects parcel 001, which is outside
   that user's scope. Radu decided that story 2.1 handles it; its Notes hold the proposed correction.
-- **Verified:** the ticket lint and the trace are clean; the expected values come from `generateSeed`.
-- **Reviewed:** one fresh-context check, 6 findings (2 medium, 4 low), no blocker; all 6 are fixed in the ticket.
-- **Approval boundaries:** the commit and the start of the build are Radu's.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 1.4: physical block details
 

@@ -87,7 +87,11 @@ export interface MapAdapter {
   setBaseMap(baseMap: BaseMap): void;
   /** Highlights one feature of a layer, or none. Call it after `setLayer` added the layer. */
   setSelection(layerId: MapLayerId, featureId: string | null): void;
-  fitBounds(bounds: Bounds): void;
+  /**
+   * Shows the bounds in the middle of the map, as large as possible but not above `maxZoom`.
+   * Zoom levels are those of MapLibre, with 512-pixel tiles: Google Maps counts one more.
+   */
+  fitBounds(bounds: Bounds, maxZoom?: number): void;
   /** Reports the topmost interactive feature, or `null` for empty map. Returns "unsubscribe". */
   onClick(handler: (click: FeatureClick | null) => void): () => void;
   startEdit(geometry: Polygon, callbacks: EditCallbacks): EditSession;

@@ -8,6 +8,7 @@ import {
   physicalBlocksLayer,
   type BaseMap,
   type MapAdapter,
+  type ParcelView,
   type PolygonLayer,
 } from '@/map';
 import { useFilteredParcels, usePhysicalBlocks, useScopedData, useUi } from '@/store';
@@ -21,11 +22,21 @@ interface ExplorerMapProps {
   overlay: (adapter: MapAdapter) => ReactNode;
   /** Called for each click on a physical block, also when it is already selected. */
   onBlockClick: () => void;
+  /** Called for each click on a parcel, also when it is already selected. */
+  onParcelClick: (parcelId: string) => void;
+  /** From a click on a table row. The map moves for each new object, even with the same values. */
+  rowView: ParcelView | null;
 }
 
 /** The map with the physical blocks and the user's parcels, narrowed by the client tree. */
-// TODO(1.5): highlight the selected parcel, as for the blocks.
-export function ExplorerMap({ baseMap, extraLayers, overlay, onBlockClick }: ExplorerMapProps) {
+export function ExplorerMap({
+  baseMap,
+  extraLayers,
+  overlay,
+  onBlockClick,
+  onParcelClick,
+  rowView,
+}: ExplorerMapProps) {
   const { t } = useTranslation('mapExplorer');
   const blocks = usePhysicalBlocks();
   const { crops } = useScopedData();
@@ -33,6 +44,7 @@ export function ExplorerMap({ baseMap, extraLayers, overlay, onBlockClick }: Exp
   const clientFilter = useUi((state) => state.clientFilter);
   const visibleLayers = useUi((state) => state.visibleLayers);
   const selectedBlockId = useUi((state) => state.selectedBlockId);
+  const selectedParcelId = useUi((state) => state.selectedParcelId);
   const selectBlock = useUi((state) => state.selectBlock);
   const selectParcel = useUi((state) => state.selectParcel);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
@@ -55,6 +67,15 @@ export function ExplorerMap({ baseMap, extraLayers, overlay, onBlockClick }: Exp
     adapter?.setSelection('physicalBlocks', selectedBlockId);
   }, [adapter, selectedBlockId]);
 
+  useEffect(() => {
+    adapter?.setSelection('parcels', selectedParcelId);
+    adapter?.setSelection('insurance', selectedParcelId);
+  }, [adapter, selectedParcelId]);
+
+  useEffect(() => {
+    if (rowView) adapter?.fitBounds(rowView.bounds, rowView.maxZoom);
+  }, [adapter, rowView]);
+
   useEffect(
     () =>
       adapter?.onClick((click) => {
@@ -64,11 +85,13 @@ export function ExplorerMap({ baseMap, extraLayers, overlay, onBlockClick }: Exp
         } else if (click.layerId === 'physicalBlocks') {
           selectBlock(click.featureId);
           onBlockClick();
-        } else if (click.layerId === 'parcels') {
+        } else if (click.layerId === 'parcels' || click.layerId === 'insurance') {
+          // The coverage layer lies above the parcels and has the same feature ids.
           selectParcel(click.featureId);
+          onParcelClick(click.featureId);
         }
       }),
-    [adapter, selectBlock, selectParcel, onBlockClick],
+    [adapter, selectBlock, selectParcel, onBlockClick, onParcelClick],
   );
 
   return (

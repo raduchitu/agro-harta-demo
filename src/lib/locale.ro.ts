@@ -32,4 +32,18 @@ export default {
     companyUser: 'Utilizator companie',
     farmer: 'Fermier',
   },
+  crop: {
+    wheat: 'Grâu',
+    corn: 'Porumb',
+    sunflower: 'Floarea-soarelui',
+    rapeseed: 'Rapiță',
+    barley: 'Orz',
+    soybean: 'Soia',
+    alfalfa: 'Lucernă',
+  },
+  coverage: {
+    insured: 'Asigurată',
+    uninsured: 'Neasigurată',
+    attention: 'Necesită atenție',
+  },
 } as const;

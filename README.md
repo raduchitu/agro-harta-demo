@@ -3,9 +3,10 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phase 1 in progress.** The shell, the demo accounts, the data reset, the client tree
-and a read-only map work. The map has layer, base map and panel controls, and shows physical block
-details. The other screens are placeholders until their phase.
+**Status: Phase 1 in progress.** The shell, the demo accounts, the data reset, the client tree,
+a read-only map and the parcel table work. The map has layer, base map and panel controls, and shows
+physical block details and a summary of the selected parcel. The other screens are placeholders until
+their phase.
 
 ## Quick start
 
@@ -26,9 +27,9 @@ menu shows the role and the clients it can access, and the visible parcels chang
 | Fermier (Ion Popescu) | 4 parcels, and no "Import SHP" screen |
 
 The client tree to the left of the map lists the account's holdings, companies, farmers and RO
-identifiers with their parcel counts. Select a name to show only its parcels on the map, and
-"Șterge filtrul" to show all of them again. An account switch, a data reset and a page reload also
-clear the filter.
+identifiers with their parcel counts. Select a name to show only its parcels on the map and in the
+table, and "Șterge filtrul" to show all of them again. An account switch, a data reset and a page
+reload also clear the filter.
 
 Below the tree, "Straturi" turns the physical blocks and the parcels on and off, and "Hartă de bază"
 switches between satellite images, the street map and a plain background. The legend on the map
@@ -37,9 +38,22 @@ Leaving the map screen resets the base map and the panels; only a page reload re
 
 Click a physical block to highlight it and see its id, locality and county in the "Detalii" panel,
 which opens if it is collapsed. At the opening zoom a block is only a few pixels wide, so select a
-client in the tree first. Where a visible parcel covers the block, the click goes to the parcel;
-parcels have no details yet. A click outside all polygons clears the selection, and so does turning
-the blocks off, an account switch, a data reset or a page reload.
+client in the tree first. Where a visible parcel covers the block, the click goes to the parcel. A
+click outside all polygons clears the selection, and so does turning the blocks off, an account
+switch, a data reset or a page reload.
+
+The table below the map lists the same parcels as the map. Click a column name to sort, and again to
+reverse the order. The search finds text in the number, owner, RO identifier and locality, and
+ignores case and diacritics; county, crop and insurance status have their own filters. The search
+and filters do not change the map, and leaving the map screen clears them.
+
+Select a parcel on the map or in the table: both highlight it, and "Detalii" shows its owner, area,
+crop and insurance status. A click on a row also turns the parcel layer on and shows the parcel in
+the middle of the map, at the scale where the scale bar reads "500 m", so that its surroundings stay
+visible. A parcel too large for that view gets a smaller scale, and one under 300 m long is enlarged
+to about half of the map. A click on the map does not move the map; it scrolls the table to the row,
+and clears a search or filter that hides it. Turning the parcels off clears the selected parcel, and
+so does a client in the tree that does not have it.
 
 Data is kept in the browser's `localStorage`. To start again, choose "Resetează datele demo" in the
 account menu and confirm. The reset restores the data of every account and keeps you signed in.
@@ -92,9 +106,11 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 ## Tests
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
-  projection, the map selection, the map legend and the sample SHP files.
+  projection, the map selection, the view of a parcel, the map legend, the parcel summary, the
+  filter and order of the parcel table, and the sample SHP files.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
-  client tree, the map controls and the physical blocks. Scenario D also runs.
+  client tree, the map controls, the physical blocks and the parcel table. Scenario D and the first
+  scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo

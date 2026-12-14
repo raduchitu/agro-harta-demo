@@ -7,7 +7,10 @@ import type { ParsedParcel } from '@/gis/shpImport';
 import type {
   AreaGeometry,
   Company,
+  County,
+  CoverageStatus,
   Crop,
+  CropType,
   CrsSource,
   DemoData,
   Farmer,
@@ -30,6 +33,14 @@ export type LayerId = 'physicalBlocks' | 'parcels' | 'insurance';
 export type ClientFilter =
   { kind: 'holding'; id: string } | { kind: 'roIdentifier'; id: string } | OwnerRef;
 
+/** Search and filters of the parcel table. They never narrow the map. `null` means "all". */
+export interface ParcelFilters {
+  search: string;
+  county: County | null;
+  crop: CropType | null;
+  status: CoverageStatus | null;
+}
+
 // Phase 1, E01
 export interface SessionSlice {
   currentUserId: string;
@@ -42,10 +53,13 @@ export interface UiSlice {
   selectedParcelId: string | null;
   selectedBlockId: string | null;
   clientFilter: ClientFilter | null;
+  parcelFilters: ParcelFilters;
   visibleLayers: Record<LayerId, boolean>;
   selectParcel(parcelId: string | null): void;
   selectBlock(blockId: string | null): void;
   setClientFilter(filter: ClientFilter | null): void;
+  /** Changes the given filters and keeps the others. */
+  setParcelFilters(filters: Partial<ParcelFilters>): void;
   setLayerVisible(layer: LayerId, visible: boolean): void;
 }
 

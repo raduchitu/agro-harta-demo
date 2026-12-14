@@ -9,7 +9,7 @@ export type {
   PolygonStyle,
 } from './adapter';
 export { DASH_PATTERN } from './adapter';
-export { boundsOf } from './bounds';
+export { boundsOf, parcelView, type ParcelView } from './bounds';
 export { IS_DEMO_MAP } from './createMapAdapter';
 export { comparisonLayers } from './layers/comparison';
 export { insuranceLayer } from './layers/insurance';

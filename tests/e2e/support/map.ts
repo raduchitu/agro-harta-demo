@@ -22,6 +22,9 @@ export const PLAIN_COLOUR = '68,64,60';
 /** The padding of `fitBounds` in the fallback adapter. */
 const FIT_PADDING_PX = 48;
 
+/** A row click zooms to level 13 at most; the world is 512 pixels wide at level 0. */
+const WORLD_PX_AT_ROW_ZOOM = 512 * 2 ** 13;
+
 /** The application has the same blocks and parcels: only dates depend on the reference date. */
 export const SEED = generateSeed({ referenceDate: '2026-06-01' });
 
@@ -163,9 +166,12 @@ export async function expectDrawn(
     .toEqual(expected);
 }
 
-export async function zoomOut(page: Page) {
+export const zoomOut = (page: Page) => zoom(page, 'Zoom out');
+export const zoomIn = (page: Page) => zoom(page, 'Zoom in');
+
+async function zoom(page: Page, button: 'Zoom in' | 'Zoom out') {
   const before = (await scale(page).textContent()) ?? '';
-  await map(page).getByRole('button', { name: 'Zoom out' }).click();
+  await map(page).getByRole('button', { name: button }).click();
   await expect(scale(page)).not.toHaveText(before);
   await settledMapImage(page);
 }
@@ -210,6 +216,12 @@ export function blockGeometry(blockId: string) {
   return block.geometry;
 }
 
+export function parcelGeometry(number: string) {
+  const parcel = SEED.parcels.find((candidate) => candidate.number === number);
+  if (!parcel) throw new Error(`No parcel ${number}`);
+  return parcel.geometryOriginal;
+}
+
 /** The RO identifier codes with parcels in the block, and the boundary of each parcel. */
 export function parcelsInBlock(blockId: string) {
   return SEED.parcels
@@ -221,32 +233,29 @@ export function parcelsInBlock(blockId: string) {
 }
 
 /**
- * Fits the map to the parcels of an RO identifier, then presses "Zoom out" `zoomOuts` times.
- * Returns a function that calculates where the map shows a geometry. It stays correct when a panel
- * collapses, because the map keeps its centre, but not after a pan or another zoom.
+ * For a map that was fitted to these geometries at its present size, then zoomed out `zoomOuts`
+ * times. Returns a function that calculates where the map shows a geometry. It stays correct when
+ * a panel collapses, because the map keeps its centre, but not after a pan or another zoom.
  */
-export async function fitTo(page: Page, roCode: string, zoomOuts = 0) {
-  const ro = SEED.roIdentifiers.find(({ code }) => code === roCode);
-  const fitted = mercatorArea(
-    SEED.parcels
-      .filter(({ roIdentifierId }) => roIdentifierId === ro?.id)
-      .map(({ geometryOriginal }) => geometryOriginal),
-  );
-  await client(page, roCode).click();
-  await expect(client(page, roCode)).toHaveAttribute('aria-current', 'true');
-  await settledMapImage(page);
+export async function fittedView(page: Page, geometries: AreaGeometry[], zoomOuts = 0) {
+  const fitted = mercatorArea(geometries);
   const { width, height } = await box(map(page));
-  for (let click = 0; click < zoomOuts; click += 1) await zoomOut(page);
-
   const scaleToFit = Math.min(
     (width - 2 * FIT_PADDING_PX) / (fitted.right - fitted.left),
     (height - 2 * FIT_PADDING_PX) / (fitted.bottom - fitted.top),
   );
-  const pixels = scaleToFit / 2 ** zoomOuts;
+  return viewAround(page, fitted, scaleToFit / 2 ** zoomOuts);
+}
+
+/**
+ * For a map with the middle of this area in its middle. `pixels` is the width of the world.
+ * Returns a function that calculates where the map shows a geometry.
+ */
+function viewAround(page: Page, centred: Area, pixels: number) {
   return async (geometry: AreaGeometry): Promise<Area> => {
     const { x, y, width, height } = await box(map(page));
-    const originX = x + width / 2 - ((fitted.left + fitted.right) / 2) * pixels;
-    const originY = y + height / 2 - ((fitted.top + fitted.bottom) / 2) * pixels;
+    const originX = x + width / 2 - ((centred.left + centred.right) / 2) * pixels;
+    const originY = y + height / 2 - ((centred.top + centred.bottom) / 2) * pixels;
     const { left, top, right, bottom } = mercatorArea([geometry]);
     return {
       left: originX + left * pixels,
@@ -257,9 +266,55 @@ export async function fitTo(page: Page, roCode: string, zoomOuts = 0) {
   };
 }
 
+/** For a map that a click on the row of this parcel moved, then zoomed in `zoomIns` times. */
+export const rowView = (page: Page, number: string, zoomIns = 0) =>
+  viewAround(page, mercatorArea([parcelGeometry(number)]), WORLD_PX_AT_ROW_ZOOM * 2 ** zoomIns);
+
+/** Selects an RO identifier in the tree, which fits the map, and presses "Zoom out". */
+export async function fitTo(page: Page, roCode: string, zoomOuts = 0) {
+  const ro = SEED.roIdentifiers.find(({ code }) => code === roCode);
+  const geometries = SEED.parcels
+    .filter(({ roIdentifierId }) => roIdentifierId === ro?.id)
+    .map(({ geometryOriginal }) => geometryOriginal);
+  await client(page, roCode).click();
+  await expect(client(page, roCode)).toHaveAttribute('aria-current', 'true');
+  await settledMapImage(page);
+  for (let click = 0; click < zoomOuts; click += 1) await zoomOut(page);
+  return fittedView(page, geometries, zoomOuts);
+}
+
 export async function clickMiddle(page: Page, { left, top, right, bottom }: Area) {
   await page.mouse.click((left + right) / 2, (top + bottom) / 2);
 }
 
+const detailValues = (page: Page, title: string) =>
+  panel(page, 'Detalii')
+    .locator('section')
+    .filter({ has: page.getByRole('heading', { name: title, exact: true }) })
+    .getByRole('definition');
+
 /** The values in the block details: id, locality and county. */
-export const blockDetails = (page: Page) => panel(page, 'Detalii').getByRole('definition');
+export const blockDetails = (page: Page) => detailValues(page, 'Bloc fizic');
+/** The values in the parcel summary: number, owner, RO identifier, area, crop and status. */
+export const parcelSummary = (page: Page) => detailValues(page, 'Parcelă');
+
+export const table = (page: Page) => panel(page, 'Tabel parcele').getByRole('table');
+export const tableSearch = (page: Page) => page.getByRole('searchbox', { name: 'Caută în tabel' });
+export const tableFilter = (page: Page, name: 'Județ' | 'Cultură' | 'Asigurare') =>
+  panel(page, 'Tabel parcele').getByRole('combobox', { name });
+/** The rows of parcels, without the column names. */
+export const tableRows = (page: Page) => table(page).locator('tbody').getByRole('row');
+export const tableRow = (page: Page, number: string) =>
+  tableRows(page).filter({ has: page.getByRole('button', { name: number, exact: true }) });
+
+/** The parcel numbers in the table, from top to bottom. */
+export async function expectRows(page: Page, numbers: string[]) {
+  await expect(tableRows(page).getByRole('button')).toHaveText(numbers);
+}
+
+export async function switchAccount(page: Page, userId: string) {
+  await page.getByRole('button', { name: /^Cont:/ }).click();
+  await page.getByLabel('Cont demo').selectOption(userId);
+  await page.keyboard.press('Escape');
+  await expect(page.getByLabel('Cont demo')).toBeHidden();
+}

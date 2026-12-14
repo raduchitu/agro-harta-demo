@@ -17,8 +17,10 @@ import {
   parcelCount,
   parcels,
   parcelsInBlock,
+  parcelSummary,
   settledMapImage,
   stubTiles,
+  switchAccount,
   zoomOut,
   type Area,
 } from './support/map';
@@ -67,13 +69,6 @@ async function selectIl0001(page: Page) {
   await clickMiddle(page, area);
   await expect(blockDetails(page)).toHaveText(IL_0001);
   return { areaOf, area };
-}
-
-async function switchAccount(page: Page, userId: string) {
-  await page.getByRole('button', { name: /^Cont:/ }).click();
-  await page.getByLabel('Cont demo').selectOption(userId);
-  await page.keyboard.press('Escape');
-  await expect(page.getByLabel('Cont demo')).toBeHidden();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -154,7 +149,8 @@ test('a click on a visible parcel clears the block, a hidden parcel does not cou
   await parcels(page).check();
   await settledMapImage(page);
   await clickMiddle(page, parcel);
-  await expectNoBlock(page);
+  await expect(parcelSummary(page).nth(2)).toHaveText(FARMER_RO);
+  await expect(blockDetails(page)).toHaveCount(0);
 
   await parcels(page).uncheck();
   await settledMapImage(page);

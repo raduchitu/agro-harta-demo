@@ -2,7 +2,7 @@
 # The first scenario belongs to epic 1, the second to epic 3.
 Feature: F - Farmer access
 
-  @pending @epic-1
+  @epic-1
   Scenario: A farmer sees only authorised parcels
     # F1
     Given I am signed in as the farmer "Ion Popescu"

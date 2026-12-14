@@ -64,7 +64,7 @@ Every case starts as administrator at 1440 x 900, with satellite view, both laye
 | E01-REQ-17, hidden row | Search "Nuci"; click parcel 001 on the map | The search is empty; row 001 is highlighted and in view | E2E |
 | E01-REQ-17, row not hidden | Search "Moara"; click parcel 001 on the map | The search stays "Moara"; row 001 is highlighted | E2E |
 | E01-REQ-17, collapsed table | Select "Teleorman Cereale SRL (demo)" and collapse the table; click parcel 033 on the map; open the table | The table stays collapsed after the click; row 033 is in view after opening | E2E |
-| E01-REQ-18 | Select row 030 | Parcel 030 is highlighted, completely in view and fills most of the map height or width | E2E |
+| E01-REQ-18 | Select row 030 | Parcel 030 is highlighted and completely in view; the scale bar reads "500 m" | E2E |
 | E01-REQ-18, same row | Select row 030; drag the map away; select row 030 again | Parcel 030 is completely in view again | E2E |
 | E01-REQ-18, layer off | Parcels off; select row 030 | The "Parcele" box is checked; parcel 030 is highlighted | E2E |
 | E01-REQ-18, visible | Select row 017 on satellite, street and off | Parcel 017 differs from parcels 016 and 018 each time | By eye |
@@ -107,7 +107,7 @@ Verify: Select five parcels alternately on the map and in the table; the two vie
 - Decision: 2026-12-13, owner — the table's search and filters narrow the table only. A click on a parcel that they hide clears them.
 - Decision: 2026-12-13, owner — when the table's search or filters hide the row of the selected parcel, the parcel stays selected on the map and in the right panel.
 - Decision: 2026-12-13, owner — the client filter clears the selection of a parcel that it excludes. Clearing the filter does not bring the selection back.
-- Decision: 2026-12-13, owner — selecting a row always zooms the map to the parcel.
+- Decision: 2026-12-13, owner — selecting a row always zooms the map to the parcel, at the scale where the scale bar reads "500 m". A parcel under 300 m long takes about half of the map, and one too large for that view is shown whole.
 - The epic Notes hold two owner decisions that this story shares with story 1.4: one selection at a time, and a collapsed right panel opens on a selection. The second one also applies to a selection in the table.
 - Decision: 2026-12-13, owner — the columns are number, owner, RO identifier, county, locality, area, crop and coverage status. The first sort order is by number.
 - Decision: 2026-12-13, owner — the text search finds the typed text anywhere in number, owner, RO identifier or locality, so "001" also finds RO900000001. It does not tolerate typos, because codes and parcel numbers differ by one character. County, crop and status have their own filters.

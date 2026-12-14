@@ -1,7 +1,15 @@
 export default {
   title: 'Detalii parcelă',
   noSelectionTitle: 'Nicio parcelă selectată',
-  noSelectionText: 'Selectarea unei parcele de pe hartă va afișa detaliile ei aici.',
+  noSelectionText: 'Selectează o parcelă pe hartă sau în tabel pentru a-i vedea datele.',
+  summaryTitle: 'Parcelă',
+  number: 'Număr',
+  owner: 'Proprietar',
+  roCode: 'Cod RO',
+  area: 'Suprafață',
+  areaValue: '{{area}} ha',
+  crop: 'Cultură',
+  coverage: 'Asigurare',
   tabs: {
     general: 'General',
     crops: 'Culturi',

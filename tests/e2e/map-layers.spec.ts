@@ -244,8 +244,8 @@ test('an account switch keeps the layer choices and a reload resets them', async
 
 test('the keyboard alone sets layers, base map and panels', async ({ page }) => {
   const tabTo = async (target: Locator) => {
-    // More than the controls between any two targets.
-    for (let presses = 0; presses < 15; presses += 1) {
+    // More than the controls between any two targets: the table alone has over 50.
+    for (let presses = 0; presses < 70; presses += 1) {
       await page.keyboard.press('Tab');
       if (await target.evaluate((element) => element === document.activeElement)) return;
     }

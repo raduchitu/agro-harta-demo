@@ -9,6 +9,9 @@ interface MapExplorerLayoutProps {
   /** Held by the parent, because a click on the map also opens this panel. */
   rightOpen: boolean;
   onRightOpenChange: (open: boolean) => void;
+  /** Held by the parent, because the table scrolls to the selected parcel when it opens. */
+  bottomOpen: boolean;
+  onBottomOpenChange: (open: boolean) => void;
 }
 
 /** The arrow points where the panel's edge will move. */
@@ -55,11 +58,12 @@ export function MapExplorerLayout({
   bottom,
   rightOpen,
   onRightOpenChange,
+  bottomOpen,
+  onBottomOpenChange,
 }: MapExplorerLayoutProps) {
   const { t } = useTranslation('mapExplorer');
-  // Local state, so that leaving the screen opens the panels again.
+  // Local state, so that leaving the screen opens the panel again.
   const [leftOpen, setLeftOpen] = useState(true);
-  const [bottomOpen, setBottomOpen] = useState(true);
   const id = useId();
   const leftId = `${id}-left`;
   const rightId = `${id}-right`;
@@ -92,14 +96,14 @@ export function MapExplorerLayout({
           panelId={bottomId}
           open={bottomOpen}
           onToggle={() => {
-            setBottomOpen(!bottomOpen);
+            onBottomOpenChange(!bottomOpen);
           }}
         />
         <section
           id={bottomId}
           aria-label={t('bottomPanel')}
           hidden={!bottomOpen}
-          className="h-44 shrink-0 overflow-auto bg-white"
+          className="h-64 shrink-0 bg-white"
         >
           {bottom}
         </section>

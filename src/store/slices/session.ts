@@ -1,14 +1,16 @@
 import { generateSeed } from '@/data/generateSeed';
 import { today } from '@/lib/dates';
 import type { SessionSlice, SliceCreator } from '../types';
+import { NO_PARCEL_FILTERS } from './ui';
 
 export const DEFAULT_USER_ID = 'user-admin';
 
-/** Selections may point at data the next user must not see, or at records that a reset replaced. */
+/** They may point at data the next user must not see, or at records that a reset replaced. */
 const CLEARED_SELECTIONS = {
   selectedParcelId: null,
   selectedBlockId: null,
   clientFilter: null,
+  parcelFilters: NO_PARCEL_FILTERS,
 };
 
 export const createSessionSlice: SliceCreator<SessionSlice> = (set) => ({

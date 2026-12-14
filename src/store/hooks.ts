@@ -9,6 +9,7 @@ import type { Parcel, Permission, PhysicalBlock, User } from '@/domain/types';
 import { today } from '@/lib/dates';
 import { createAppStore } from './createAppStore';
 import { currentUser } from './guards';
+import { summarizeParcel, type ParcelSummary } from './parcelSummary';
 import { filterParcels, scopeData, type ScopedData } from './scope';
 import type { AppState } from './types';
 
@@ -47,6 +48,16 @@ export function useFilteredParcels(): Parcel[] {
   const scoped = useScopedData();
   const filter = useAppStore((state) => state.clientFilter);
   return useMemo(() => filterParcels(scoped, filter), [scoped, filter]);
+}
+
+/** One summary per scoped parcel. Ignores the client filter, like `useScopedData`. */
+export function useParcelSummaries(): ParcelSummary[] {
+  const scoped = useScopedData();
+  const day = today();
+  return useMemo(
+    () => scoped.parcels.map((parcel) => summarizeParcel(parcel, scoped, day)),
+    [scoped, day],
+  );
 }
 
 /** Physical blocks are public reference data, so every role sees all of them. */

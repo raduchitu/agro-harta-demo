@@ -171,8 +171,15 @@ export const createFallbackAdapter: CreateMapAdapter = async (options) => {
       const id = highlightId(layerId);
       if (map.getLayer(id)) map.setFilter(id, selectionFilter(featureId));
     },
-    fitBounds: (bounds) => {
-      map.fitBounds(bounds, { padding: FIT_PADDING_PX, animate: false });
+    fitBounds: (bounds, maxZoom) => {
+      // MapLibre notices a new container size only later, for example when a panel has just opened.
+      map.resize();
+      map.fitBounds(bounds, {
+        padding: FIT_PADDING_PX,
+        animate: false,
+        // Left out when missing: MapLibre would take `undefined` in place of its own limit.
+        ...(maxZoom === undefined ? {} : { maxZoom }),
+      });
     },
     onClick: (handler) => {
       const report = ({ point, originalEvent }: MapMouseEvent): void => {
