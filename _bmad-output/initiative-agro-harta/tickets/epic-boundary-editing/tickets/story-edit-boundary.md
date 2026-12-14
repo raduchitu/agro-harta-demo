@@ -58,4 +58,4 @@ Verify: As the farmer, move one point of an owned parcel, save and reload.
 ## Notes
 
 - Extra check for the high risk: compare `geometryOriginal` byte for byte before and after a save in a unit test.
-- Selecting another parcel or leaving the screen during an edit must ask before the draft is lost.
+- Decision: 2026-12-14, owner — during an edit the parcel table, client tree, layer toggles and account menu are locked until the user saves or cancels, and opening another screen asks before the draft is lost. Story 1.7 builds the lock (E01-REQ-32 to 34); this story opens and closes it, and adds its browser tests.

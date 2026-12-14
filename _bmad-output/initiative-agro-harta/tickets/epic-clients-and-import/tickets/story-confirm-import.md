@@ -55,3 +55,4 @@ Verify: Run scenario A by hand.
 ## Notes
 
 - The parcel number, county, locality and crop come from the preview of story 4.3 through `ImportParcel`. This story does not read the attributes again.
+- Decision: 2026-12-14, owner — "show the new parcels" filters the map by the RO identifier. Parcels of an earlier import for the same RO identifier are shown too.

@@ -3,6 +3,24 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.7: shared components and contracts (refinement)
+
+Updated: 2026-12-14. Base revision `beb52ea`; the changes are uncommitted. Documents only, no code.
+
+- **State:** approved by Radu and `refined: true`. Not started. The ticket is
+  `story-shared-contracts.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **Why it grew:** a check of every story in epics 2 to 4 against the code found things that the freeze would
+  have blocked. They are E01-REQ-32 to 35 and the list "Contracts that this story must add" in its Notes.
+- **Owner decisions:** in the ticket Notes; also recorded in the epic and in stories 3.1 and 4.4.
+- **Independent check:** one reviewer, 5 findings and 2 suspicions. All are handled in the ticket; the one
+  about existing tests became an owner decision.
+- **Verified:** `spec_lint.py` has no findings and `tickets.py trace` is clean. A temporary unit test, now
+  removed, showed that a save to a full browser storage throws, keeps the old stored data and leaves the
+  new data in memory; story 4.4 must restore the memory itself.
+- **Not verified:** the Terra Draw trial. It is part of the story.
+- **Next step:** build the story with `bmad-build` in a fresh chat.
+- **Approval boundaries:** the start of the story, its status and the commit are Radu's.
+
 ## Story 1.6: insured and uninsured area
 
 Updated: 2026-12-14. Base revision `37e20cb`; the changes are uncommitted.

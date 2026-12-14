@@ -48,12 +48,16 @@ An administrator, a company user and a farmer each explore exactly their own par
 - **E01-REQ-23 — Count partial cover:** The dashboard shall count only the insured area of a parcel with partial cover as insured.
 - **E01-REQ-24 — Follow changes:** WHEN a policy changes, the dashboard shall show the new figures without a page reload.
 - **E01-REQ-25 — Provide components:** The component library shall provide button, text field, select, date field, tabs, dialog, confirmation and message components.
-- **E01-REQ-26 — Share scenario steps:** The common step definitions shall cover sign-in, parcel selection and page reload.
+- **E01-REQ-26 — Share scenario steps:** The common step definitions shall cover sign-in and parcel selection.
 - **E01-REQ-27 — Prove the edit session:** A throwaway trial shall drag a vertex with Terra Draw through `startEdit` on the fallback map.
 - **E01-REQ-28 — Freeze contracts:** The architecture document shall record the date on which the shared files were frozen.
 - **E01-REQ-29 — Know every county:** The domain shall list the 41 counties and Bucharest with their official codes.
 - **E01-REQ-30 — Cover declared crops:** The domain crop types shall include two-row barley, fodder plants and uncultivated land.
 - **E01-REQ-31 — Carry parcel data:** The import contract shall carry the number of each parcel and an optional crop with type, season and declared hectares.
+- **E01-REQ-32 — Lock other controls:** WHILE a boundary edit is open, the application shall disable the parcel table, the client tree, the layer toggles and the account menu.
+- **E01-REQ-33 — Keep clicks in the editor:** WHILE a boundary edit is open, the map shall report no click to the application.
+- **E01-REQ-34 — Ask before leaving:** IF the user opens another screen while a boundary edit is open, THEN the application shall ask before it discards the draft.
+- **E01-REQ-35 — Share form rules:** The shared code shall provide date formats, decimal input, the two-decimal area check, the policy term and typed refusal errors.
 
 ## Story Coverage Matrix
 
@@ -65,7 +69,7 @@ An administrator, a company user and a farmer each explore exactly their own par
 | **1.4** | Users inspect a physical block | E01-REQ-13 to 16 | INV-3 | D2, D3 |
 | **1.5** | Users select a parcel on the map or in the table | E01-REQ-17 to 21 | INV-1, INV-3 | B1, C1, E3, F2, F5 |
 | **1.6** | The dashboard shows insured and uninsured area | E01-REQ-22 to 24 | INV-1 | E6 |
-| **1.7** | Shared components and contracts are ready for parallel work | E01-REQ-25 to 31 | INV-3 | none (enabler) |
+| **1.7** | Shared components and contracts are ready for parallel work | E01-REQ-25 to 35 | INV-3 | none (enabler) |
 
 ## Done when
 
@@ -92,3 +96,4 @@ An administrator, a company user and a farmer each explore exactly their own par
 - Decision: 2026-12-13, owner — a block and a parcel are never selected together: selecting one clears the other (stories 1.4 and 1.5).
 - Decision: 2026-12-13, owner — a collapsed right panel opens when the user selects a block (story 1.4) or a parcel (story 1.5).
 - Decision: 2026-12-14, owner — the client filter also narrows the two dashboard figures, and the dashboard names the filtered client (E01-REQ-22). This answers the open question in story 1.2.
+- Decision: 2026-12-14, owner — a boundary edit locks the other controls of the application, and opening another screen asks first (E01-REQ-32 to 34). Story 1.7 builds this, because epic 3 does not own those files.
