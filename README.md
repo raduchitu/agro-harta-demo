@@ -4,9 +4,9 @@ A clickable prototype of a GIS platform for agricultural land and insurance in R
 the browser only: there is no backend, and all data is generated and invented.
 
 **Status: Phase 1 in progress.** The shell, the demo accounts, the data reset, the client tree,
-a read-only map and the parcel table work. The map has layer, base map and panel controls, and shows
-physical block details and a summary of the selected parcel. The other screens are placeholders until
-their phase.
+a read-only map, the parcel table and two dashboard figures work. The map has layer, base map and
+panel controls, and shows physical block details and a summary of the selected parcel. The rest of
+the dashboard and the other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -54,6 +54,12 @@ visible. A parcel too large for that view gets a smaller scale, and one under 30
 to about half of the map. A click on the map does not move the map; it scrolls the table to the row,
 and clears a search or filter that hides it. Turning the parcels off clears the selected parcel, and
 so does a client in the tree that does not have it.
+
+The dashboard, "Panou general", shows the insured and uninsured hectares of the account's parcels. A
+policy counts from its start date to its end date, both included, and for at most the area of its
+parcel. A parcel with "Necesită atenție" can therefore count in full, in part or not at all. With a
+client selected in the tree, both figures cover only that client; the dashboard names it, and has its
+own "Șterge filtrul" button.
 
 Data is kept in the browser's `localStorage`. To start again, choose "Resetează datele demo" in the
 account menu and confirm. The reset restores the data of every account and keeps you signed in.
@@ -107,10 +113,11 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection, the map selection, the view of a parcel, the map legend, the parcel summary, the
-  filter and order of the parcel table, and the sample SHP files.
+  insured area, the dashboard figures, the filter and order of the parcel table, and the sample SHP
+  files.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
-  client tree, the map controls, the physical blocks and the parcel table. Scenario D and the first
-  scenario F also run.
+  client tree, the map controls, the physical blocks, the parcel table and the dashboard figures.
+  Scenario D and the first scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo

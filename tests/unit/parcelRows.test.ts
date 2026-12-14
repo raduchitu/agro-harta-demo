@@ -17,6 +17,7 @@ const row = (values: Partial<ParcelRow>): ParcelRow => ({
   county: 'Ialomița',
   locality: 'Amara',
   areaHa: 10,
+  insuredAreaHa: 10,
   crop: 'wheat',
   cropName: 'Grâu',
   status: 'insured',

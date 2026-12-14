@@ -7,7 +7,7 @@ export interface ParcelRow extends ParcelSummary {
   statusName: string;
 }
 
-export type ParcelColumn = Exclude<keyof ParcelRow, 'id' | 'crop' | 'status'>;
+export type ParcelColumn = Exclude<keyof ParcelRow, 'id' | 'insuredAreaHa' | 'crop' | 'status'>;
 
 /** Romanian alphabet, and "9" before "10". */
 const COLLATOR = new Intl.Collator('ro', { numeric: true });
