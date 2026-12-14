@@ -44,7 +44,7 @@ An administrator, a company user and a farmer each explore exactly their own par
 - **E01-REQ-19 — Sort and search:** The table shall sort by any column and filter rows by text, county, crop and coverage status.
 - **E01-REQ-20 — Show a summary:** WHEN a parcel is selected, the right panel shall show its number, owner, RO identifier, area, crop and coverage status.
 - **E01-REQ-21 — Hide foreign parcels:** IF a parcel is outside the user's scope, THEN the table shall not list or find it.
-- **E01-REQ-22 — Show area figures:** The dashboard shall show the insured and uninsured hectares of the parcels in the user's scope.
+- **E01-REQ-22 — Show area figures:** The dashboard shall show the insured and uninsured hectares of the parcels in the user's scope, narrowed by the client filter.
 - **E01-REQ-23 — Count partial cover:** The dashboard shall count only the insured area of a parcel with partial cover as insured.
 - **E01-REQ-24 — Follow changes:** WHEN a policy changes, the dashboard shall show the new figures without a page reload.
 - **E01-REQ-25 — Provide components:** The component library shall provide button, text field, select, date field, tabs, dialog, confirmation and message components.
@@ -91,3 +91,4 @@ An administrator, a company user and a farmer each explore exactly their own par
 - Decision: 2026-12-13, owner — replan after a real parcel file arrived: story 1.7 extends the counties, the crop types and the import contract before the freeze (E01-REQ-29 to 31). See AD-13.
 - Decision: 2026-12-13, owner — a block and a parcel are never selected together: selecting one clears the other (stories 1.4 and 1.5).
 - Decision: 2026-12-13, owner — a collapsed right panel opens when the user selects a block (story 1.4) or a parcel (story 1.5).
+- Decision: 2026-12-14, owner — the client filter also narrows the two dashboard figures, and the dashboard names the filtered client (E01-REQ-22). This answers the open question in story 1.2.

@@ -3,6 +3,23 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.6: insured and uninsured area (refinement)
+
+Updated: 2026-12-14. Base revision `a096e7d`; the changes are uncommitted. Documents only, no code.
+
+- **State:** refined and approved by Radu (`refined: true`); not started. The ticket is `story-coverage-figures.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **Owner decisions, 2026-12-14:** the client filter narrows both figures, and the dashboard names the client and can
+  clear the filter; only a policy in force today counts; the placeholder for the figures of story 5.1 stays, with a
+  new title. E01-REQ-22 and the epic Notes have the first one.
+- **Changed:** the ticket, its `tickets.toml` entry (now after story 1.2) and the epic.
+- **Verified:** the expected figures were calculated from the demo data with the code of the store and the area.
+  `spec_lint.py` has no findings.
+- **For later refinements:** story 5.1 must say whether its totals follow the client filter too. E02-REQ-19 (story 2.6)
+  says that a saved policy always adds its insured area; a policy that has not started adds nothing.
+- **Next step:** build the story with `bmad-build` in a fresh chat.
+- **Approval boundaries:** the start of the build and the commit are Radu's.
+
 ## Story 1.5: parcel table and selection
 
 Updated: 2026-12-13. Base revision `69230dd`; the changes are uncommitted.
@@ -121,8 +138,7 @@ Updated: 2026-12-13. Base revision `5b9086b`; the changes are uncommitted.
   unchanged.
 - **Builder decisions:** every level starts expanded; the selected row is green and has
   `aria-current`.
-- **Open for Radu, before story 1.6:** whether the tree filter narrows the dashboard figures (the
-  note in 1.2 and E01-REQ-22 disagree; Radu leans towards yes, not decided).
+- **Decided on 2026-12-14:** the tree filter narrows the dashboard figures of story 1.6.
 - **For later refinements:** no requirement says that the table of story 1.5 follows the tree
   filter; only the description of 1.2 does. The same question applies to the map layers of stories
   2.5 and 3.3, and `store/hooks.ts` is frozen by story 1.7.
