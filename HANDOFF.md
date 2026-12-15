@@ -3,9 +3,24 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 2.6: add and edit a policy, refined
+
+Updated: 2026-12-15. Base revision `06f0b9d`; the changes are uncommitted and documents only.
+
+- **State:** refined with Radu's approval, not started. The ticket is `story-edit-policy.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
+- **Owner decisions:** the earliest start date is 1 January 2000, and an amount that rounds to 0,00 RON counts as zero.
+- **Changed:** one new requirement (the start date), two sharper ones (the amount, and "add" disabled while the form is open), one
+  boundary (the "Asigurări" page stays for story 5.2) and more checks.
+- **Checked:** the ticket against the store, the status rules and the finished tabs, and its demo values with the seed for
+  2026-12-15. A script showed that a start date in year 0026 gives "insured" today. No application code changed, no test was
+  run, and there was no independent review.
+- **Next step:** Radu's commit, then `bmad-build` for story 2.6 in a fresh chat.
+- **Approval boundaries:** the commit and the start of the story are Radu's.
+
 ## Story 2.5: coverage layer
 
-Updated: 2026-12-15. Base revision `15acd1a`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `06f0b9d`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 1 low finding in this file, fixed). The plan, `story-coverage-layer-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
@@ -24,8 +39,7 @@ Updated: 2026-12-15. Base revision `15acd1a`; the changes are uncommitted.
   `@pending`. Checked by eye at 1440 x 900 with real tiles: each crop and "no crop" under each status on satellite, street and off,
   the coverage alone, a selected parcel, the legend with 15 entries, and parcels 001 to 005 against the table.
 - **Not verified:** browsers other than Chromium, and the colours for people with a colour vision deficiency.
-- **Next step:** Radu's commit, then story 2.6 in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 2.6 are Radu's.
+- **Next step:** none; see story 2.6.
 
 ## Story 2.4: observations
 
