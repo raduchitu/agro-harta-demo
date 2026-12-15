@@ -3,6 +3,22 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 2.3: treatments
+
+Updated: 2026-12-15. Base revision `5d8bbf9`; the changes are uncommitted and documents only.
+
+- **State:** the story is `refined: true` and not started. Radu approved the changes on 2026-12-15.
+- **Paths:** `story-treatments.md`, `tickets.toml` and `epic-parcel-records.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/`.
+- **Owner decisions, in the Notes of the story:** the earliest treatment date is 1 January 2000 (new E02-REQ-35); of two
+  treatments with the same date, the one added last comes first; the five Romanian category names.
+- **Test cases added:** an own treatment of another parcel, an unknown id, the last treatment deleted, and no question after a save.
+- **Verified:** the ticket against the code, the demo data, the spec and scenario C. In Chromium, a typed year "26" gives the
+  date `0026-12-15`. `tickets.py trace` and `spec_lint.py` are clean. No application code changed and no test was run.
+- **For the refinement of story 2.6:** the policy dates have the same problem with a two-digit year, and no rule refuses it.
+- **Next step:** Radu's commit, then story 2.3 in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 2.3 are Radu's.
+
 ## Story 2.2: the current crop
 
 Updated: 2026-12-15. Base revision `61c726a`; the changes are uncommitted.

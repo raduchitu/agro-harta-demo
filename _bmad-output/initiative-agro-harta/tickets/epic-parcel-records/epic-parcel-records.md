@@ -57,6 +57,7 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 - **E02-REQ-32 — Allow two crops:** Each crop record shall be either the main crop or the second crop of its season.
 - **E02-REQ-33 — Choose the current crop:** The current crop shall be the second crop of the latest recorded season, or its main crop if there is no second.
 - **E02-REQ-34 — Mark the demo crops:** The demo data shall mark each of its crops as a main crop.
+- **E02-REQ-35 — Limit the treatment date:** IF the treatment date is before 1 January 2000, THEN the form shall show an error and save nothing.
 
 ## Story Coverage Matrix
 
@@ -65,7 +66,7 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 | **2.1** | Users read all details of a parcel in tabs | E02-REQ-01 to 03, 30 | INV-1 | C1 |
 | **2.7** | A parcel can have a main and a second crop in one year | E02-REQ-32 to 34 | INV-1 | None |
 | **2.2** | Users assign the current crop | E02-REQ-04 to 07, 25 to 27, 29 | INV-1 | C2, C5, C6 |
-| **2.3** | Users keep a list of treatments | E02-REQ-08 to 11, 23, 25, 26, 29 | INV-1 | C3, C5, C6 |
+| **2.3** | Users keep a list of treatments | E02-REQ-08 to 11, 23, 25, 26, 29, 35 | INV-1 | C3, C5, C6 |
 | **2.4** | Users record observations | E02-REQ-12 to 14, 25, 28, 29 | INV-1 | C4, C5, C6 |
 | **2.5** | Users see insurance coverage on the map | E02-REQ-15 to 17 | INV-1, INV-3 | E1, E2, E3 |
 | **2.6** | Administrators add and edit a policy | E02-REQ-18 to 22, 24, 26, 29, 31 | INV-1 | E3, E4, E5, E6 |
@@ -108,5 +109,5 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 - Decision: 2026-12-15, owner — the crop legend lists only the crops on the map.
 - Decision: 2026-12-15, owner — every crop and policy field is required except the crop notes. Areas and amounts are above zero.
 - Decision: 2026-12-15, owner — a policy cannot insure uncultivated land. Nothing warns when the insured crop differs from the current crop.
-- Decision: 2026-12-15, owner — a treatment date may be in the future.
+- Decision: 2026-12-15, owner — a treatment date may be in the future. The earliest date is 1 January 2000.
 - Decision: 2026-12-15, owner — the dashboard follows the rules of story 1.6: only a policy in force today counts. E02-REQ-19 said that every saved policy adds its area, and is corrected.
