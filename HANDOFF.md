@@ -3,32 +3,35 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 2.4: observations
+## Story 2.4: observations
 
-Updated: 2026-12-15. Base revision `3852ad0`, which has story 2.3; the changes are uncommitted and documents only.
+Updated: 2026-12-15. Base revision `eae78f5`; the changes are uncommitted.
 
-- **State:** the ticket was already refined; Radu approved this second check on 2026-12-15. It stays `refined: true`, and the
-  story is not started. Ticket: `story-observations.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
-- **Owner decisions:** a fixed list of nine labels, and the form rule of story 2.2. Both are in the ticket Notes.
-- **Added to the ticket:** checks for the author's name as another user sees it, for unsaved labels, for no question after a save,
-  and for this season's crop in scenario C.
-- **Verified:** the ticket against the epic, the spec, the code and the generated demo data; `tickets.py trace` and `spec_lint.py`
-  are clean. No application code changed, and no test was run.
-- **Next step:** Radu's commit, then story 2.4 in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 2.4 are Radu's.
+- **State:** done, marked with Radu's approval (one reviewer, 1 low finding in this file, fixed). The plan, `story-observations-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** the tab "Observații" lists the observations and has one form to add a text with any of nine fixed labels.
+  `addObservation` checks the access, then adds the author and today's date. Scenario C runs without `@pending`.
+- **Owner decisions:** the nine labels and the form rule of story 2.2, in the ticket Notes. Observations can only be added.
+- **Labels:** `OBSERVATION_LABELS` in `observationForm.ts` is the list. The record stores the texts themselves, so a changed
+  spelling there does not change saved observations.
+- **For stories 2.5 and 2.6:** `tests/e2e/steps/epic-2.steps.ts` is new; the steps of scenario E go there. "I save the changes"
+  saves the three forms of scenario C only. The step for the colour of a parcel expects no coverage layer above the crop.
+- **Browser tests:** `npx playwright test` alone runs the old scenario files; `npm run test:e2e` generates them first.
+- **Verified locally:** `npm run check` passes (284 unit tests). `npm run test:e2e`: 148 pass, also scenario C; 5 scenarios stay
+  skipped as `@pending`. No existing test changed. Checked by eye at 1440 x 900: the list with all labels and a text of 120
+  letters without a space, the form with its message, and the details screen.
+- **Not verified:** browsers other than Chromium, and screen readers.
+- **Next step:** Radu's commit.
+- **Approval boundaries:** the commit and the start of another story are Radu's.
 
 ## Story 2.3: treatments
 
-Updated: 2026-12-15. Base revision `8a2b7f1`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `3852ad0`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 2 findings: 1 comment fixed, 1 deferred). The plan, `story-treatments-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
 - **Built:** the tab "Tratamente" lists the treatments, has one form to add or edit, and asks before a deletion. `saveTreatment`
   and `deleteTreatment` check the access first. The order of the stored table is the order of adding, so an edit keeps its place.
-- **For story 2.4:** the order "newest first, then added last" is in `listedTreatments` in `treatmentForm.ts`. Scenario C stays
-  `@pending`; its steps for the treatment can use the labels in `tests/e2e/treatments.spec.ts`. In `records.ts`, the `v8 ignore`
-  pair now covers only `addObservation`.
 - **For story 2.6:** `TreatmentsTab.tsx` shows a deletion with `ConfirmDialog`; `deleteTreatment` finds the record first, then
   checks its parcel, and an unknown id gives the same error. The policy dates have the same problem with a typed year "26", which
   gives year 0026, and no rule refuses it. `max="9999-12-31"` on a `DateField` stops a year of five digits.
@@ -38,8 +41,7 @@ Updated: 2026-12-15. Base revision `8a2b7f1`; the changes are uncommitted.
   screen; the list and the deletion question also with a name of 100 letters without a space.
 - **Not verified:** browsers other than Chromium, and screen readers. Open in `deferred-work.md`: whether Firefox accepts a year of
   five digits in the treatment date.
-- **Next step:** Radu's commit.
-- **Approval boundaries:** the commit and the start of another story are Radu's.
+- **Next step:** none; see story 2.4.
 
 ## Story 2.2: the current crop
 

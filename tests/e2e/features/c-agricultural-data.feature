@@ -1,6 +1,5 @@
 # Spec section 10, scenario C. Tickets cite the steps as C1 to C6, in this order.
-# Remove @pending when every step works (epic 2).
-@pending @epic-2
+@epic-2
 Feature: C - Agricultural data management
 
   Scenario: A user records a crop, a treatment and an observation

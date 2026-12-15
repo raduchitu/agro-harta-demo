@@ -1,6 +1,6 @@
 import { AccessDeniedError } from '@/auth/permissions';
-import type { Crop, Treatment } from '@/domain/types';
-import { NotImplementedError } from '@/lib/errors';
+import type { Crop, Observation, Treatment } from '@/domain/types';
+import { today } from '@/lib/dates';
 import { newId } from '@/lib/ids';
 import { requireParcelAccess } from '../guards';
 import type { RecordsSlice, SliceCreator } from '../types';
@@ -60,10 +60,18 @@ export const createRecordsSlice: SliceCreator<RecordsSlice> = (set, get) => ({
       data: { ...state.data, treatments: treatments.filter(({ id }) => id !== treatmentId) },
     });
   },
-  /* v8 ignore start -- stub: remove this pair with the story that implements it. */
-  // TODO(2.4)
-  addObservation: () => {
-    throw new NotImplementedError('2.4');
+  addObservation: ({ parcelId, text, labels }) => {
+    const state = get();
+    requireParcelAccess(state, parcelId, 'parcels.editRecords');
+    const added: Observation = {
+      id: newId('observation'),
+      parcelId,
+      text,
+      recordedOn: today(),
+      authorUserId: state.currentUserId,
+      labels,
+    };
+    // At the end, because the list needs the order of adding for observations of one day.
+    set({ data: { ...state.data, observations: [...state.data.observations, added] } });
   },
-  /* v8 ignore stop */
 });

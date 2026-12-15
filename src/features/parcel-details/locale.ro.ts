@@ -75,6 +75,20 @@ export default {
       dosageMissing: 'Completează doza.',
     },
   },
+  observations: {
+    title: 'Observații înregistrate',
+    none: 'Parcela nu are nicio observație înregistrată.',
+    dateAndAuthor: '{{date}}, {{author}}',
+    labels: 'Etichete: {{labels}}',
+    addTitle: 'Adaugă o observație',
+    fields: {
+      text: 'Text',
+      labels: 'Etichete',
+    },
+    errors: {
+      textMissing: 'Completează textul.',
+    },
+  },
   tabs: {
     general: 'General',
     crops: 'Culturi',
