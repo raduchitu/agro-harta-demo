@@ -3,6 +3,38 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 3.1: move, add and remove boundary points
+
+Updated: 2026-12-15. Base revision `f737fbd`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (four independent reviewers, 35 findings: 11 fixed, the others rejected with a reason).
+  The plan, `story-edit-boundary-plan.md` in `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/`, owns the status.
+- **Built:** `EditToolbar` on the map starts, saves and cancels an edit of the selected parcel, and warns about a crop or policy
+  larger than the parcel. `editSession.ts` runs Terra Draw. `saveBoundary` checks the access first and writes `geometryModified`
+  only. The second scenario F runs without `@pending`. No frozen file and no existing test changed.
+- **For story 3.2:** `resetBoundary` is still a stub, in its own `v8 ignore` pair. `endEdit` in `EditToolbar.tsx` ends an edit without
+  saving; a reset during an edit can use it. To drag the whole parcel, set `draggable: true` beside `selfIntersectable` in
+  `editSession.ts`; this was not tried. The session reaches 10 pixels around a point, so the inside of a parcel is free for it.
+- **For story 3.3:** the draft is local state of `BoundaryEditor` and changes once per finished change. Move it to a store in the
+  feature folder when the comparison needs it. `EditSession.replace` also calls `onChange`, but nothing uses or tests it
+  yet, and it throws when Terra Draw refuses the boundary.
+  Scenario B stays `@pending`; its steps B2 and B3 are not written. Its step "the parcel keeps the edited boundary after a page
+  reload" is in `epic-3.steps.ts`, but checks the farmer's parcel 019 only.
+- **Browser tests:** `tests/e2e/support/boundary.ts` has `startEdit`, `cornersOnMap`, `drag`, `draftOnMap` and `savedPointsOnMap`. They
+  expect a parcel with four corners, in the view of a row click on its imported boundary. Compare `geometryOriginal` only with a
+  value from the same browser: Node calculates the last decimal of the demo data differently.
+- **Verified locally:** `npm run check` passes (376 unit tests). `npm run test:e2e`: 212 pass; 3 scenarios stay skipped as `@pending`.
+  The browser tests failed as they should with the Terra Draw settings and fixes switched off. By eye at 1440 x 900 with real
+  tiles: the hint, a crossing shape and the warning beside a legend of 15 entries; the draft on satellite, street and off. A script
+  did the manual check of the ticket on the production build. All 69 parcels of the real file pass the shape check.
+- **Known limits:** with the message about a crossing shape and the warning together, the toolbar covers about 43 pixels of the top of
+  the parcel at 1440 x 900; moving the map shows the points again. Points can be changed only with the mouse. A reload of the page
+  loses the draft without a question, like the input of the other forms.
+- **Verified by Radu:** the manual check of the ticket by hand, 2026-12-15.
+- **Not verified:** browsers other than Chromium, touch screens, screen readers, and screens smaller than 1440 x 900.
+- **Next step:** Radu's commit, then story 3.2.
+- **Approval boundaries:** the commit and the start of story 3.2 are Radu's.
+
 ## Refinement of epic 3: boundary editing
 
 Updated: 2026-12-15. Committed as `8b6d143`. The second check of story 3.1 is uncommitted and changes documents only.

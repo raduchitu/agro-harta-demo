@@ -11,7 +11,7 @@ Feature: F - Farmer access
     # F5
     And I cannot open the parcel "001" of another client
 
-  @pending @epic-3
+  @epic-3
   Scenario: A farmer edits an owned parcel
     # F1
     Given I am signed in as the farmer "Ion Popescu"
