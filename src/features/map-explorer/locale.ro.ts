@@ -39,6 +39,7 @@ export default {
   allCounties: 'Toate județele',
   allCrops: 'Toate culturile',
   allStatuses: 'Toate stările',
+  tableNoParcels: 'Nu există parcele pentru selecția curentă.',
   tableNoMatch: 'Nicio parcelă nu corespunde căutării și filtrelor.',
   tableClearFilters: 'Șterge căutarea și filtrele',
   visibleParcels_one: '{{count}} parcelă vizibilă',

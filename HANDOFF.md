@@ -5,16 +5,19 @@ or approval; see `AGENTS.md`.
 
 ## Story 1.8: message for a client without parcels
 
-Updated: 2026-12-15. Base revision `2544984`; the changes are uncommitted.
+Updated: 2026-12-15. Base revision `22545fb`; the changes are uncommitted.
 
-- **State:** ticket approved by Radu on 2026-12-15 and `refined: true`. Not started. The ticket is
-  `story-client-without-parcels.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **State:** done, marked with Radu's approval (one reviewer, no findings). The plan, `story-client-without-parcels-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** the parcel table says "Nu există parcele pentru selecția curentă.", without a button, when the
+  client selection has no parcels. "No match" and its button stay for a selection with parcels.
 - **Owner decisions:** a separate story before epics 2 to 4; a message only, without a button.
-- **Verified:** the dead button was reproduced on the development server with a company added to the
-  browser's stored data. The same method works for lasting browser tests. No application code changed.
-- **Next step:** build it in a fresh chat with `bmad-build`.
-- **Approval boundaries:** the start of the story, its status and the commit are Radu's.
+- **Verified locally:** `npm run check` passes (179 unit tests). `npm run test:e2e`: 90 pass; 6 scenarios stay
+  skipped as `@pending`. The tests add a company without parcels to the browser's stored data.
+- **Not verified:** the ticket's manual check, which needs story 4.1; browsers other than Chromium.
+- **Next step:** Radu's commit. `ParcelTable.tsx` and `locale.ro.ts` then stay frozen for
+  epics 2, 3 and 4.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 1.7: shared components and contracts
 

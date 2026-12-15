@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Polygon } from 'geojson';
-import type { Parcel } from '@/domain/types';
+import type { Company, DemoData, Parcel } from '@/domain/types';
 import { STORAGE_KEY, STORE_VERSION } from '@/store/createAppStore';
 import {
   blockDetails,
@@ -41,6 +41,8 @@ const SUMMARY_001 = ['001', 'Maria Ionescu (demo)', ILFOV_RO, '30,90 ha', 'Porum
 const HIGHLIGHT_TOLERANCE_PX = 5;
 
 const treeClearFilter = (page: Page) => page.getByRole('button', { name: 'Șterge filtrul' });
+const clearFilters = (page: Page) =>
+  page.getByRole('button', { name: 'Șterge căutarea și filtrele' });
 const markedRows = (page: Page) => table(page).locator('tr[aria-current="true"]');
 const selectRow = (page: Page, number: string) =>
   tableRow(page, number).getByRole('button').click();
@@ -374,6 +376,93 @@ test('a table without matches offers to clear the search and filters', async ({ 
   await expect(tableRows(page)).toHaveCount(40);
   await expect(tableSearch(page)).toHaveValue('');
   await expect(tableFilter(page, 'Județ')).toHaveValue('');
+});
+
+test('a search without matches under a client offers to clear it', async ({ page }) => {
+  await client(page, 'Agro Farm SRL (demo)').click();
+  await tableSearch(page).fill('xyz');
+  await expect(tableRows(page)).toHaveCount(0);
+  await expect(panel(page, 'Tabel parcele')).toContainText('Nicio parcelă nu corespunde');
+  await clearFilters(page).click();
+  await expect(tableRows(page)).toHaveCount(10);
+});
+
+const EMPTY_COMPANY: Company = {
+  id: 'company-900',
+  name: 'Companie Goală (demo)',
+  taxId: 'RO90000009',
+  county: 'Ialomița',
+  holdingId: null,
+};
+const EMPTY_RO_CODE = 'RO900000099';
+
+/** The demo data has no client without parcels, so put one in the stored state and load the page. */
+async function openMapWithEmptyCompany(
+  page: Page,
+  {
+    currentUserId = 'user-admin',
+    users = SEED.users,
+  }: Partial<Pick<DemoData, 'users'>> & {
+    currentUserId?: string;
+  } = {},
+) {
+  const data: DemoData = {
+    ...SEED,
+    users,
+    companies: [...SEED.companies, EMPTY_COMPANY],
+    roIdentifiers: [
+      ...SEED.roIdentifiers,
+      { id: 'ro-900', code: EMPTY_RO_CODE, owner: { kind: 'company', id: EMPTY_COMPANY.id } },
+    ],
+  };
+  await page.addInitScript(([key, value]) => localStorage.setItem(key, value), [
+    STORAGE_KEY,
+    JSON.stringify({ state: { data, currentUserId }, version: STORE_VERSION }),
+  ] as const);
+  await openMap(page);
+}
+
+async function expectNoParcelsMessage(page: Page) {
+  await expect(panel(page, 'Tabel parcele')).toContainText(
+    'Nu există parcele pentru selecția curentă.',
+  );
+  await expect(panel(page, 'Tabel parcele')).not.toContainText('Nicio parcelă nu corespunde');
+  await expect(tableRows(page)).toHaveCount(0);
+  await expect(clearFilters(page)).toHaveCount(0);
+}
+
+for (const name of [EMPTY_COMPANY.name, EMPTY_RO_CODE]) {
+  test(`the table says that ${name} has no parcels`, async ({ page }) => {
+    await openMapWithEmptyCompany(page);
+    await expect(tableRows(page)).toHaveCount(40);
+    await client(page, name).click();
+    await expectNoParcelsMessage(page);
+  });
+}
+
+test('a client without parcels keeps the search and gets the same message', async ({ page }) => {
+  await openMapWithEmptyCompany(page);
+  await tableSearch(page).fill('Amara');
+  await expect(tableRows(page)).toHaveCount(5);
+  await client(page, EMPTY_COMPANY.name).click();
+  await expectNoParcelsMessage(page);
+  await expect(tableSearch(page)).toHaveValue('Amara');
+  await expect(table(page).getByRole('columnheader')).toHaveCount(8);
+  await treeClearFilter(page).click();
+  await expect(tableRows(page)).toHaveCount(5);
+});
+
+test('a user whose clients have no parcels reads so without a client filter', async ({ page }) => {
+  await openMapWithEmptyCompany(page, {
+    currentUserId: 'user-company',
+    users: SEED.users.map((user) =>
+      user.id === 'user-company'
+        ? { ...user, scope: [{ kind: 'company', id: EMPTY_COMPANY.id }] }
+        : user,
+    ),
+  });
+  await expect(client(page, EMPTY_COMPANY.name)).toBeVisible();
+  await expectNoParcelsMessage(page);
 });
 
 test('an account switch, a reset and another screen clear the search and filters', async ({

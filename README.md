@@ -45,7 +45,8 @@ switch, a data reset or a page reload.
 The table below the map lists the same parcels as the map. Click a column name to sort, and again to
 reverse the order. The search finds text in the number, owner, RO identifier and locality, and
 ignores case and diacritics; county, crop and insurance status have their own filters. The search
-and filters do not change the map, and leaving the map screen clears them.
+and filters do not change the map, and leaving the map screen clears them. For a client without
+parcels, the table says that there are none.
 
 Select a parcel on the map or in the table: both highlight it, and "Detalii" shows its owner, area,
 crop and insurance status. A click on a row also turns the parcel layer on and shows the parcel in

@@ -173,7 +173,10 @@ export function ParcelTable({ open, onRowClick, ref }: ParcelTableProps) {
             })}
           </tbody>
         </table>
-        {rows.length === 0 && (
+        {clientParcels.length === 0 && (
+          <p className="p-4 text-center text-sm text-stone-600">{t('tableNoParcels')}</p>
+        )}
+        {clientParcels.length > 0 && rows.length === 0 && (
           <div className="flex flex-col items-center gap-2 p-4 text-sm text-stone-600">
             <p>{t('tableNoMatch')}</p>
             <button
