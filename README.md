@@ -3,10 +3,11 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phase 1 in progress.** The shell, the demo accounts, the data reset, the client tree,
-a read-only map, the parcel table and two dashboard figures work. The map has layer, base map and
-panel controls, and shows physical block details and a summary of the selected parcel. The rest of
-the dashboard and the other screens are placeholders until their phase.
+**Status: Phase 1 done, Phase 2 in progress.** The shell, the demo accounts, the data reset, the
+client tree, a read-only map, the parcel table and two dashboard figures work. The map has layer,
+base map and panel controls, and shows physical block details and the general data of the selected
+parcel. The other five tabs of the parcel details are empty until their stories. The rest of the
+dashboard and the other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -48,13 +49,19 @@ ignores case and diacritics; county, crop and insurance status have their own fi
 and filters do not change the map, and leaving the map screen clears them. For a client without
 parcels, the table says that there are none.
 
-Select a parcel on the map or in the table: both highlight it, and "Detalii" shows its owner, area,
-crop and insurance status. A click on a row also turns the parcel layer on and shows the parcel in
-the middle of the map, at the scale where the scale bar reads "500 m", so that its surroundings stay
-visible. A parcel too large for that view gets a smaller scale, and one under 300 m long is enlarged
-to about half of the map. A click on the map does not move the map; it scrolls the table to the row,
-and clears a search or filter that hides it. Turning the parcels off clears the selected parcel, and
-so does a client in the tree that does not have it.
+Select a parcel on the map or in the table: both highlight it, and "Detalii" shows its data in six
+tabs. A click on a row also turns the parcel layer on and shows the parcel in the middle of the map,
+at the scale where the scale bar reads "500 m", so that its surroundings stay visible. A parcel too
+large for that view gets a smaller scale, and one under 300 m long is enlarged to about half of the
+map. A click on the map does not move the map; it scrolls the table to the row, and clears a search
+or filter that hides it. Turning the parcels off clears the selected parcel, and so does a client in
+the tree that does not have it.
+
+The tabs are "General", "Culturi", "Tratamente", "Observații", "Modificări contur" and "Asigurare".
+"General" shows the owner, area, crop and insurance status, then every attribute of the imported file
+under its original name. Numbers have a decimal comma, yes or no values read "Da" or "Nu", and an
+empty value is a dash. The other five tabs are still empty. Another parcel opens "General" again. The
+screen "Detalii parcelă" shows the same tabs for the selected parcel.
 
 The dashboard, "Panou general", shows the insured and uninsured hectares of the account's parcels. A
 policy counts from its start date to its end date, both included, and for at most the area of its
@@ -122,8 +129,8 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   unsaved form input is lost, the sample SHP files, the county codes, the policy term, the area
   check, the date and decimal formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
-  client tree, the map controls, the physical blocks, the parcel table, the dashboard figures and the
-  shared components.
+  client tree, the map controls, the physical blocks, the parcel table, the parcel details, the
+  dashboard figures and the shared components.
   Scenario D and the first scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 

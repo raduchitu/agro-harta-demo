@@ -3,6 +3,25 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 2.1: parcel details in tabs
+
+Updated: 2026-12-15. Base revision `08bb2a1`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (one reviewer, 2 findings, 1 fix in the README). The plan,
+  `story-parcel-details-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** `ParcelPanel` shows six tabs in the right panel and on the details screen. "General" has the summary and the
+  imported attributes; the other five tabs are empty. Scenario C uses parcel 016 and stays `@pending`.
+- **Contract for stories 2.2, 2.3, 2.4, 2.6 and 3.3:** fill the existing tab component; it receives `parcelId`. The tabs have
+  the parcel id as `key`, so another parcel opens "General" and discards the forms of the old one.
+- **Builder decision:** a parcel without imported attributes shows no attributes section.
+- **Verified locally:** `npm run check` passes (199 unit tests). `npm run test:e2e`: 98 pass; 6 scenarios stay skipped as
+  `@pending`. No existing browser test changed. Both screens checked by eye at 1440 x 900.
+- **For the refinement of story 4.3:** JavaScript lists a column whose name is only digits, such as `2024`, before the others.
+- **Not verified:** a very long imported value without spaces in the right panel; browsers other than Chromium.
+- **Next step:** Radu's commit, then story 2.2 in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 2.2 are Radu's.
+
 ## Epic 1: map explorer, closed
 
 Updated: 2026-12-15. Base revision `79fe469`; the change is uncommitted and documents only.
@@ -48,11 +67,10 @@ Updated: 2026-12-15. Committed as `79fe469`.
 
 ## Refinement of epic 2, and story 1.9
 
-Updated: 2026-12-15. Committed as `d1256f8`, except the second check of story 2.1 (base revision `79fe469`),
-which is uncommitted and documents only.
+Updated: 2026-12-15. Committed as `d1256f8`, and the second check of story 2.1 as `08bb2a1`.
 
 - **State:** approved by Radu on 2026-12-15. Epic 2, its six stories and the new story 1.9 are `refined: true`.
-  Story 1.9 is done; none of epic 2 is started.
+  Story 1.9 is done; story 2.1 has its own section above.
 - **Second check of story 2.1, after story 1.9:** Radu approved four changes to the ticket: imported values in the
   Romanian style, a dash for empty text too, a test for INV-1, and a separate heading for the imported attributes.
   Checked against the code and the demo data; no browser test was run.
@@ -71,8 +89,7 @@ which is uncommitted and documents only.
   story 2.2 refuses. Say what the import does with it.
   In a small test file, shpjs read a blank number as `NaN`, a blank date as an invalid `Date` and a blank yes/no as
   `false`. `AttributeValue` has no dates; say what the import stores for each.
-- **Next step:** Radu's commit, then story 2.1 in a fresh chat.
-- **Approval boundaries:** the start of story 2.1 and the commit are Radu's.
+- **Next step:** none; see story 2.1.
 
 ## Story 1.8: message for a client without parcels
 

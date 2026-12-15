@@ -10,6 +10,9 @@ export default {
   areaValue: '{{area}} ha',
   crop: 'Cultură',
   coverage: 'Asigurare',
+  attributesTitle: 'Atribute importate',
+  yes: 'Da',
+  no: 'Nu',
   tabs: {
     general: 'General',
     crops: 'Culturi',
