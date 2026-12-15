@@ -3,6 +3,21 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 2.4: observations
+
+Updated: 2026-12-15. Base revision `3852ad0`, which has story 2.3; the changes are uncommitted and documents only.
+
+- **State:** the ticket was already refined; Radu approved this second check on 2026-12-15. It stays `refined: true`, and the
+  story is not started. Ticket: `story-observations.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
+- **Owner decisions:** a fixed list of nine labels, and the form rule of story 2.2. Both are in the ticket Notes.
+- **Added to the ticket:** checks for the author's name as another user sees it, for unsaved labels, for no question after a save,
+  and for this season's crop in scenario C.
+- **Verified:** the ticket against the epic, the spec, the code and the generated demo data; `tickets.py trace` and `spec_lint.py`
+  are clean. No application code changed, and no test was run.
+- **Next step:** Radu's commit, then story 2.4 in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 2.4 are Radu's.
+
 ## Story 2.3: treatments
 
 Updated: 2026-12-15. Base revision `8a2b7f1`; the changes are uncommitted.
