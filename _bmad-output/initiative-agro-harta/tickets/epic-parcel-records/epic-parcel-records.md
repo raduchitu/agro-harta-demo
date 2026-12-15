@@ -7,6 +7,7 @@ invariants: ["INV-1", "INV-3"]
 sources: [docs/spec/agro-harta-spec.md]
 companions: [_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md]
 after: ["epic-map-explorer"]
+status: done
 refined: true
 risk: medium
 ---

@@ -1,12 +1,24 @@
 import { expect, type Page } from '@playwright/test';
 import { createBdd } from 'playwright-bdd';
-import { CROP_TYPES, type CropType } from '@/domain/types';
+import { currentCrop } from '@/domain/parcel';
+import { CROP_TYPES, type CoverageStatus, type CropType } from '@/domain/types';
 import { today } from '@/lib/dates';
-import { formatDate } from '@/lib/format';
+import { formatDate, parseDecimal } from '@/lib/format';
 import common from '@/lib/locale.ro';
 import { parcelStyle } from '@/map/layers/cropStyle';
+import { coverageStyle } from '@/map/layers/insurance';
 import { BLOCK_STYLE } from '@/map/layers/physicalBlocks';
-import { parcelGeometry, rowView, settledMapImage, tableRow, TILES } from '../support/map';
+import { expectColour } from '../support/colours';
+import {
+  openMap,
+  parcelGeometry,
+  parcelSummary,
+  rowView,
+  SEED,
+  settledMapImage,
+  tableRow,
+  TILES,
+} from '../support/map';
 
 const { When, Then } = createBdd();
 
@@ -19,6 +31,14 @@ const CROP = 'Rapiță';
 const TREATMENT = 'Fungicid test';
 const OBSERVATION = 'Observație test';
 const COMPANY_USER = 'Mihai Agro Farm (demo)';
+/** The parcels of scenario E in the demo data: one with a policy for its whole area, one without. */
+const INSURED_PARCEL = '001';
+const UNINSURED_PARCEL = '002';
+const UNINSURED_PARCEL_HA = 32.71;
+/** The insured area of all parcels on the dashboard, before scenario E adds a policy. */
+const DEMO_INSURED_HA = 809.34;
+/** Both figures above are rounded, so their sum can be off by one hundredth. */
+const DASHBOARD_TOLERANCE_HA = 0.011;
 /** The column of the crop in the parcel table. */
 const CROP_COLUMN = 6;
 /** MapLibre rounds each blended layer. */
@@ -138,3 +158,82 @@ Then(
       .toBeLessThanOrEqual(COLOUR_TOLERANCE);
   },
 );
+
+/** Selects the parcel in the table, and checks its colour under the coverage layer. */
+async function expectCoverageColour(page: Page, number: string, status: CoverageStatus) {
+  await tableRow(page, number).getByRole('button').click();
+  const parcel = SEED.parcels.find((candidate) => candidate.number === number);
+  const crop = currentCrop(SEED.crops, parcel?.id ?? '')?.type;
+  await expectColour(page, number, [BLOCK_STYLE, parcelStyle(crop), coverageStyle(status)]);
+}
+
+When('I activate the insurance coverage layer', async ({ page }) => {
+  await openMap(page);
+  await page.getByRole('checkbox', { name: 'Asigurări' }).check();
+});
+
+Then(
+  'insured and uninsured parcels have different colours and a legend explains them',
+  async ({ page }) => {
+    expect(coverageStyle('insured').fill).not.toBe(coverageStyle('uninsured').fill);
+    await expectCoverageColour(page, INSURED_PARCEL, 'insured');
+    await expectCoverageColour(page, UNINSURED_PARCEL, 'uninsured');
+    const legend = page.getByRole('region', { name: 'Legendă' });
+    for (const name of [common.coverage.insured, common.coverage.uninsured]) {
+      await expect(legend.getByText(name, { exact: true })).toBeVisible();
+    }
+  },
+);
+
+When('I select an uninsured parcel', async ({ page }) => {
+  const row = tableRow(page, UNINSURED_PARCEL);
+  await row.getByRole('button').click();
+  await expect(row).toHaveAttribute('aria-current', 'true');
+  await expect(parcelSummary(page).last()).toHaveText(common.coverage.uninsured);
+});
+
+When('I add a policy for its whole area', async ({ page }) => {
+  const nextYear = `${String(Number(TODAY.slice(0, 4)) + 1)}-12-31`;
+  const insurance = await openTab(page, 'Asigurare');
+  await insurance.getByRole('button', { name: 'Adaugă', exact: true }).click();
+  for (const [label, value] of [
+    ['Număr poliță', 'TEST-1'],
+    ['Asigurător', 'Asigurător test'],
+    ['Produs', 'Produs test'],
+    ['Suprafață asigurată (ha)', '32,71'],
+    ['Sumă asigurată (RON)', '150.000'],
+    ['Data de început', TODAY],
+    ['Data de sfârșit', nextYear],
+  ] as const) {
+    await insurance.getByLabel(label, { exact: true }).fill(value);
+  }
+  await insurance.getByLabel('Cultură asigurată', { exact: true }).selectOption('Porumb');
+});
+
+When('I save the policy', async ({ page }) => {
+  const insurance = await openTab(page, 'Asigurare');
+  const save = insurance.getByRole('button', { name: 'Salvează', exact: true });
+  await save.click();
+  await expect(save).toHaveCount(0);
+});
+
+Then('the parcel status is {string}', async ({ page }, status: string) => {
+  const insurance = await openTab(page, 'Asigurare');
+  await expect(insurance.getByRole('definition').first()).toHaveText(status);
+  await openTab(page, 'General');
+  await expect(parcelSummary(page).last()).toHaveText(status);
+  await expect(
+    tableRow(page, UNINSURED_PARCEL).getByRole('cell', { name: status, exact: true }),
+  ).toBeVisible();
+});
+
+Then('the insured area on the dashboard grows by the area of the parcel', async ({ page }) => {
+  const nav = page.getByRole('navigation', { name: 'Navigare principală' });
+  await nav.getByRole('link', { name: 'Panou general', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Panou general' })).toBeVisible();
+  const insured = await page.getByRole('main').getByRole('definition').first().textContent();
+  const shownHa = parseDecimal((insured ?? '').replace('ha', '')) ?? 0;
+  expect(Math.abs(shownHa - (DEMO_INSURED_HA + UNINSURED_PARCEL_HA))).toBeLessThan(
+    DASHBOARD_TOLERANCE_HA,
+  );
+});

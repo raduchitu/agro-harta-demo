@@ -1,6 +1,5 @@
 # Spec section 10, scenario E. Tickets cite the steps as E1 to E6, in this order.
-# Remove @pending when every step works (epic 2).
-@pending @epic-2
+@epic-2
 Feature: E - Insurance coverage
 
   Scenario: An administrator insures an uninsured parcel

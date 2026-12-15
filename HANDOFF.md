@@ -3,20 +3,43 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Story 2.6: add and edit a policy, refined
+## Epic 2: parcel records, closed
 
-Updated: 2026-12-15. Base revision `06f0b9d`; the changes are uncommitted and documents only.
+Updated: 2026-12-15. Base revision `b815d82`; the change is uncommitted, together with story 2.6.
 
-- **State:** refined with Radu's approval, not started. The ticket is `story-edit-policy.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
+- **State:** marked done with Radu's approval, in `epic-parcel-records.md`. All seven stories are done. No retrospective was run.
+- **"Done when" of the epic:** scenarios C and E run without `@pending` and pass. Unit tests show that the actions for crops,
+  treatments, observations and policies refuse a user without the permission or the ownership.
+- **Verified locally:** the gates of story 2.6, below, ran on the code of the whole epic.
+- **Still open in `deferred-work.md`:** whether Firefox accepts a year of five digits in the treatment and policy dates.
+- **Next step:** Radu's commit, then the refinement of epic 3 or 4. Neither they nor their stories are refined yet, so no story is
+  ready to build. After that, the two epics can run in parallel.
+- **Approval boundaries:** the commit and the start of another epic are Radu's.
+
+## Story 2.6: add and edit a policy
+
+Updated: 2026-12-15. Base revision `b815d82`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (one reviewer, 2 findings: 1 was the check by hand, since done, 1 deferred; no code change).
+  The plan, `story-edit-policy-plan.md` in `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** the tab "Asigurare" shows the status, the term and every field of the policy, has one form to add or edit it, and asks
+  before a deletion. `savePolicy` and `deletePolicy` check the access first; the parcel decides which policy is replaced.
+  Scenario E runs without `@pending`. No frozen source file and no existing test changed.
 - **Owner decisions:** the earliest start date is 1 January 2000, and an amount that rounds to 0,00 RON counts as zero.
-- **Changed:** one new requirement (the start date), two sharper ones (the amount, and "add" disabled while the form is open), one
-  boundary (the "Asigurări" page stays for story 5.2) and more checks.
-- **Checked:** the ticket against the store, the status rules and the finished tabs, and its demo values with the seed for
-  2026-12-15. A script showed that a start date in year 0026 gives "insured" today. No application code changed, no test was
-  run, and there was no independent review.
-- **Next step:** Radu's commit, then `bmad-build` for story 2.6 in a fresh chat.
-- **Approval boundaries:** the commit and the start of the story are Radu's.
+- **For story 5.2:** `policyForm.ts` in `src/features/insurance/` has `formatRon` and `INSURABLE_CROPS`. The texts of the fields and
+  of the four terms are under `policy` in `locale.ro.ts` beside it. `policyTerm` in `src/domain/coverage.ts` gives the term. The
+  "Asigurări" page is still the placeholder.
+- **Browser tests:** `policy.spec.ts` compares the dashboard before and after a change. The last step of scenario E expects the demo
+  figure of 809,34 ha plus 32,71 ha, so new demo data changes that step too.
+- **Verified locally:** `npm run check` passes (339 unit tests). `npm run test:e2e`: 175 pass, also scenario E; 4 scenarios stay
+  skipped as `@pending`. Scenario E was also walked through by a script on the production build with real tiles, and checked by eye at
+  1440 x 900: the policy, the "none" text, the form with its eight messages, the deletion question, names of 100 letters without
+  a space, and the details screen.
+- **Verified by Radu:** scenario E by hand, 2026-12-15.
+- **Not verified:** browsers other than Chromium, and screen readers. Open in `deferred-work.md`: whether
+  Firefox accepts a year of five digits in the policy dates.
+- **Next step:** Radu's commit.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 2.5: coverage layer
 
