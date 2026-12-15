@@ -1,8 +1,9 @@
 import type { Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
-import { coverageStatus } from '@/domain/coverage';
-import { currentCrop, effectiveGeometry } from '@/domain/parcel';
-import type { Crop, InsurancePolicy, Parcel } from '@/domain/types';
+import { coverageStatus, policyTerm } from '@/domain/coverage';
+import { currentCrop, effectiveGeometry, exceedsArea } from '@/domain/parcel';
+import { CROP_TYPES, type Crop, type InsurancePolicy, type Parcel } from '@/domain/types';
+import locale from '@/lib/locale.ro';
 
 const today = '2026-06-01';
 const policy: InsurancePolicy = {
@@ -31,6 +32,61 @@ describe('coverageStatus', () => {
     ['less than 95% of the area insured', { ...policy, insuredAreaHa: 9.4 }, 'attention'],
   ] as const)('for %s', (_case, given, expected) => {
     expect(coverageStatus(given, 10, today)).toBe(expected);
+  });
+});
+
+describe('policyTerm', () => {
+  it.each([
+    ['starts tomorrow', { startsOn: '2026-06-02' }, 'notStarted'],
+    [
+      'starts tomorrow and ends within 30 days',
+      { startsOn: '2026-06-02', endsOn: '2026-06-20' },
+      'notStarted',
+    ],
+    ['starts today', { startsOn: today }, 'active'],
+    ['ends in 31 days', { endsOn: '2026-07-02' }, 'active'],
+    ['ends in 30 days', { endsOn: '2026-07-01' }, 'endsSoon'],
+    ['ends today', { endsOn: today }, 'endsSoon'],
+    ['ended yesterday', { endsOn: '2026-05-31' }, 'expired'],
+  ])('of a policy that %s', (_case, dates, expected) => {
+    expect(policyTerm({ ...policy, ...dates }, today)).toBe(expected);
+  });
+});
+
+describe('exceedsArea', () => {
+  // AD-8: both areas are rounded to two decimals, so 19.996 ha counts as 20.00 ha.
+  it.each([
+    [20, false],
+    [20.004, false],
+    [20.01, true],
+  ])('compares %d ha with a parcel of 19.996 ha', (areaHa, expected) => {
+    expect(exceedsArea(areaHa, 19.996)).toBe(expected);
+  });
+});
+
+describe('crop types', () => {
+  it('are the 7 from Phase 0 and the 3 from the APIA-style export', () => {
+    expect(CROP_TYPES).toEqual([
+      'wheat',
+      'corn',
+      'sunflower',
+      'rapeseed',
+      'barley',
+      'soybean',
+      'alfalfa',
+      'twoRowBarley',
+      'fodder',
+      'uncultivated',
+    ]);
+  });
+
+  it('have the Romanian names of the architecture document', () => {
+    expect(locale.crop).toMatchObject({
+      twoRowBarley: 'Orzoaică',
+      fodder: 'Plante de nutreț',
+      uncultivated: 'Teren necultivat',
+    });
+    expect(Object.keys(locale.crop).sort()).toEqual([...CROP_TYPES].sort());
   });
 });
 

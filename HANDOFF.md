@@ -3,23 +3,62 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Story 1.7: shared components and contracts (refinement)
+## Story 1.8: message for a client without parcels
 
-Updated: 2026-12-14. Base revision `beb52ea`; the changes are uncommitted. Documents only, no code.
+Updated: 2026-12-15. Base revision `2544984`; the changes are uncommitted.
 
-- **State:** approved by Radu and `refined: true`. Not started. The ticket is
-  `story-shared-contracts.md` in `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
-- **Why it grew:** a check of every story in epics 2 to 4 against the code found things that the freeze would
-  have blocked. They are E01-REQ-32 to 35 and the list "Contracts that this story must add" in its Notes.
-- **Owner decisions:** in the ticket Notes; also recorded in the epic and in stories 3.1 and 4.4.
-- **Independent check:** one reviewer, 5 findings and 2 suspicions. All are handled in the ticket; the one
-  about existing tests became an owner decision.
-- **Verified:** `spec_lint.py` has no findings and `tickets.py trace` is clean. A temporary unit test, now
-  removed, showed that a save to a full browser storage throws, keeps the old stored data and leaves the
-  new data in memory; story 4.4 must restore the memory itself.
-- **Not verified:** the Terra Draw trial. It is part of the story.
-- **Next step:** build the story with `bmad-build` in a fresh chat.
+- **State:** ticket approved by Radu on 2026-12-15 and `refined: true`. Not started. The ticket is
+  `story-client-without-parcels.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`.
+- **Owner decisions:** a separate story before epics 2 to 4; a message only, without a button.
+- **Verified:** the dead button was reproduced on the development server with a company added to the
+  browser's stored data. The same method works for lasting browser tests. No application code changed.
+- **Next step:** build it in a fresh chat with `bmad-build`.
 - **Approval boundaries:** the start of the story, its status and the commit are Radu's.
+
+## Story 1.7: shared components and contracts
+
+Updated: 2026-12-14. Base revision `2544984`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (four reviewers, 46 findings, 9 fixes, 1 item deferred). The plan, `story-shared-contracts-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** the shared components and their sample page `/componente`; counties, crop types and import
+  contract; form rules; the lock and the question during a boundary edit; common scenario steps. The
+  architecture document has the freeze of 2026-12-14 and the complete list of frozen files.
+- **Contract for later stories:** story 3.1 calls `setBoundaryEditOpen(true)` when it starts an edit and
+  `false` when it ends. The lock, the question and the clearing on leaving then work by themselves. The
+  session must round coordinates to 9 decimals (AD-5). Fill a number field with
+  `formatHectares`, not `String(value)`: `parseDecimal` reads `12.345` as 12345. `Dialog` removes its
+  content while closed, so a form inside starts fresh. `Tabs` keeps every panel mounted: give the tabs a
+  `key` per parcel.
+- **Owner decision after the review:** a number may have a Romanian thousands point, so `5.000,23` is 5000.23
+  and `5.000` is 5000. It is in the ticket Notes.
+- **For story 4.4:** a save to a full browser storage throws, keeps the old stored data and leaves the new
+  data in memory, so story 4.4 must restore the memory itself. A temporary unit test showed this during
+  the refinement.
+- **Terra Draw trial:** passed, and its code is removed. The result is in AD-5.
+- **Outside the task list:** `Page` let tall content run out of its white box; it now grows with it.
+- **Verified locally:** `npm run check` passes (179 unit tests). `npm run test:e2e`: 85 pass; 6 scenarios stay
+  skipped as `@pending`. The demo data is identical before and after the change.
+- **Known limits:** the lock and the question have no lasting browser test until story 3.1 adds one; the
+  cases are in `_bmad-output/initiative-agro-harta/deferred-work.md`. Review found that "Back" and then
+  "Părăsește harta" often did nothing. It is fixed, and 72 of 72 exits worked in a trial. The import contract
+  is checked by the typecheck only.
+- **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
+- **Before the parallel phases:** story 1.8 must land first: it
+  changes the frozen `ParcelTable.tsx` for a client without parcels, which is possible after story 4.1.
+- **Contract review, 2026-12-15:** the store actions and types in `src/store/types.ts` were compared with the
+  tickets of epics 2 and 4 and the spec. Every form can save its fields; no change is needed. Add-only
+  observations and no crop deletion are Radu's decision, in the Notes of epic 2. The actions are still stubs.
+- **Contract review closed, 2026-12-15:** Radu accepts the raw browser error when the storage is full outside an
+  import (AD-10), and the look of the components. A UI redesign and a mobile version come after the demo.
+- **Boundary edit contract, 2026-12-15:** `src/map/adapter.ts` and AD-5 were checked against the code: one
+  draft at a time, no map clicks during an edit, and leaving the map ends it. No change is needed. Radu
+  decided that the saved boundary stays visible during an edit without the selection highlight; see the
+  Notes of epic 3, and stories 3.1 and 3.3. Not seen on a real map: the editor does not exist yet.
+- **For the refinement of story 4.3:** say what happens to a known crop code without a season or an area. The
+  contract allows only a complete crop or none.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 1.6: insured and uninsured area
 
@@ -70,7 +109,7 @@ Updated: 2026-12-13. Base revision `69230dd`; the changes are uncommitted.
   parcel under 300 m or too large for the "500 m" view: a browser test covers the first, none the second.
 - **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
 - **For epic 4 and story 2.2:** a client without parcels gets the "no match" message, with a button that does
-  nothing. A crop filter stays active when the last parcel with that crop gets another one. Neither can
+  nothing; story 1.8 fixes this. A crop filter stays active when the last parcel with that crop gets another one. Neither can
   happen yet; `ParcelTable.tsx` and `ParcelFilterBar.tsx` belong to epic 1.
 - **For story 2.1:** scenario C cannot pass as written. The company user selects parcel 001, which is outside
   that user's scope. Radu decided that story 2.1 handles it; its Notes hold the proposed correction.

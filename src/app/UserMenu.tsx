@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useCurrentUser, useDemoUsers, useScopedData, useUi } from '@/store';
@@ -11,9 +11,15 @@ export function UserMenu() {
   const { companies, farmers } = useScopedData();
   const switchUser = useUi((state) => state.switchUser);
   const resetDemoData = useUi((state) => state.resetDemoData);
+  const boundaryEditOpen = useUi((state) => state.boundaryEditOpen);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const panelId = useId();
+
+  // The keyboard can leave the menu open and start an edit, which disables only the button.
+  useEffect(() => {
+    if (boundaryEditOpen) panelRef.current?.hidePopover();
+  }, [boundaryEditOpen]);
 
   const role = t(`role.${currentUser.role}`);
   const scope =
@@ -26,7 +32,8 @@ export function UserMenu() {
       <button
         type="button"
         popoverTarget={panelId}
-        className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
+        disabled={boundaryEditOpen}
+        className="rounded border border-stone-300 bg-white px-3 py-1.5 text-sm font-medium enabled:hover:bg-stone-100 disabled:opacity-50"
       >
         {t('userMenu.trigger', { name: currentUser.name, role })}
       </button>

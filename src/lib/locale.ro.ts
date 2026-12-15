@@ -4,6 +4,12 @@ export default {
   demoDataHint: 'Toate datele sunt inventate pentru demonstrație, nu sunt înregistrări oficiale.',
   demoAccount: 'Cont demo',
   cancel: 'Renunță',
+  save: 'Salvează',
+  add: 'Adaugă',
+  edit: 'Modifică',
+  delete: 'Șterge',
+  close: 'Închide',
+  choose: 'Alege',
   userMenu: {
     trigger: 'Cont: {{name}}, {{role}}',
     label: 'Meniul contului',
@@ -16,6 +22,11 @@ export default {
     title: 'Resetezi datele demo?',
     text: 'Modificările din toate conturile se pierd și revin datele inițiale.',
     confirm: 'Resetează',
+  },
+  leaveEdit: {
+    title: 'Părăsești harta?',
+    text: 'Modificările nesalvate ale conturului se pierd.',
+    confirm: 'Părăsește harta',
   },
   plannedForPhase: 'Planificat pentru faza {{phase}}',
   nav: {
@@ -40,6 +51,9 @@ export default {
     barley: 'Orz',
     soybean: 'Soia',
     alfalfa: 'Lucernă',
+    twoRowBarley: 'Orzoaică',
+    fodder: 'Plante de nutreț',
+    uncultivated: 'Teren necultivat',
   },
   coverage: {
     insured: 'Asigurată',

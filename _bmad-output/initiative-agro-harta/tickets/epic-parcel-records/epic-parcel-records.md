@@ -77,3 +77,4 @@ A user updates the agricultural and insurance records of a parcel and sees the c
 ## Notes
 
 - Decision: 2026-12-13, owner — areas are compared at two decimals (AD-8). Declared areas are rounded, so an exact comparison rejects about half of the correct values.
+- Decision: 2026-12-15, owner — observations can only be added, not edited or deleted, and a crop cannot be deleted (stories 2.2 and 2.4). The spec says that users "manage" both; for this demo, the store actions stay as they are.

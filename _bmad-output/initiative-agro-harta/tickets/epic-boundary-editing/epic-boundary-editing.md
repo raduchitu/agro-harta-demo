@@ -60,3 +60,7 @@ An authorised user corrects a parcel boundary and sees exactly what changed in h
 - parent — _bmad-output/initiative-agro-harta/initiative-agro-harta.md, section Capabilities
 - spec — docs/spec/agro-harta-spec.md
 - architecture — _bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md, File ownership
+
+## Notes
+
+- Decision: 2026-12-15, owner — during an edit the saved boundary stays visible under the draft, without the selection highlight. It shows what "cancel" returns to (stories 3.1 and 3.3).

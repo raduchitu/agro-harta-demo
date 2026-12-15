@@ -13,6 +13,7 @@ import {
   DASH_PATTERN,
   type BaseMap,
   type CreateMapAdapter,
+  type EditSession,
   type MapAdapter,
   type PolygonLayer,
 } from '../adapter';
@@ -152,6 +153,7 @@ export const createFallbackAdapter: CreateMapAdapter = async (options) => {
   showBaseMap(map, options.baseMap);
 
   const layers = new Map<MapLayerId, PolygonLayer>();
+  let openSession: EditSession | null = null;
 
   const adapter: MapAdapter = {
     setLayer: (layer) => {
@@ -183,6 +185,7 @@ export const createFallbackAdapter: CreateMapAdapter = async (options) => {
     },
     onClick: (handler) => {
       const report = ({ point, originalEvent }: MapMouseEvent): void => {
+        if (openSession) return;
         // The first click can open a panel and move the map, so the second click of a double-click
         // may hit something else.
         if (originalEvent.detail > 1) return;
@@ -204,8 +207,27 @@ export const createFallbackAdapter: CreateMapAdapter = async (options) => {
         map.off('click', report);
       };
     },
-    startEdit: (geometry, callbacks) => startEditSession(map, geometry, callbacks),
+    startEdit: (geometry, callbacks) => {
+      openSession?.stop();
+      const started = startEditSession(map, geometry, callbacks);
+      const session: EditSession = {
+        draft: () => started.draft(),
+        replace: (replacement) => {
+          started.replace(replacement);
+        },
+        stop: () => {
+          if (openSession !== session) return;
+          openSession = null;
+          started.stop();
+        },
+      };
+      openSession = session;
+      return session;
+    },
     destroy: () => {
+      // React destroys the map before the editor can end its session, and a session cannot remove
+      // its handles from a map that is gone.
+      openSession?.stop();
       map.remove();
     },
   };

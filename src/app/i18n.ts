@@ -9,9 +9,11 @@ import mapExplorer from '@/features/map-explorer/locale.ro';
 import parcelDetails from '@/features/parcel-details/locale.ro';
 import shpImport from '@/features/shp-import/locale.ro';
 import common from '@/lib/locale.ro';
+import app from './locale.ro';
 
 const ro = {
   common,
+  app,
   boundaryEditing,
   clients,
   dashboard,

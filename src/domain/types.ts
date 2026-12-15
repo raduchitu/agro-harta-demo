@@ -5,6 +5,9 @@
  * parcel) are calculated, never stored; see AD-7 and AD-8 in the architecture document.
  */
 import type { MultiPolygon, Polygon } from 'geojson';
+import type { County } from './counties';
+
+export type { County };
 
 /** SHP files may contain multi-part parcels. */
 export type AreaGeometry = Polygon | MultiPolygon;
@@ -13,9 +16,6 @@ export type AreaGeometry = Polygon | MultiPolygon;
 export type IsoDate = string;
 /** Timestamp in ISO 8601 UTC. */
 export type IsoDateTime = string;
-
-export const COUNTIES = ['Ilfov', 'Călărași', 'Ialomița', 'Teleorman', 'Constanța'] as const;
-export type County = (typeof COUNTIES)[number];
 
 // --- Clients ---------------------------------------------------------------
 
@@ -106,6 +106,9 @@ export const CROP_TYPES = [
   'barley',
   'soybean',
   'alfalfa',
+  'twoRowBarley',
+  'fodder',
+  'uncultivated',
 ] as const;
 export type CropType = (typeof CROP_TYPES)[number];
 

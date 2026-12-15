@@ -2,7 +2,6 @@ import { booleanWithin } from '@turf/boolean-within';
 import { describe, expect, it } from 'vitest';
 import { generateSeed } from '@/data/generateSeed';
 import { coverageStatus } from '@/domain/coverage';
-import { COUNTIES } from '@/domain/types';
 import { areaHa } from '@/gis/area';
 
 const referenceDate = '2026-06-01';
@@ -26,7 +25,9 @@ describe('generateSeed', () => {
     expect(data.parcels.length).toBeLessThanOrEqual(50);
     expect(data.physicalBlocks.length).toBeGreaterThanOrEqual(15);
     expect(data.physicalBlocks.length).toBeLessThanOrEqual(20);
-    expect(new Set(data.physicalBlocks.map(({ county }) => county))).toEqual(new Set(COUNTIES));
+    expect(new Set(data.physicalBlocks.map(({ county }) => county))).toEqual(
+      new Set(['Ilfov', 'Călărași', 'Ialomița', 'Teleorman', 'Constanța']),
+    );
   });
 
   it('places every parcel inside the physical block named in its attributes', () => {
@@ -37,6 +38,11 @@ describe('generateSeed', () => {
       expect(block, parcel.id).toBeDefined();
       if (block) expect(booleanWithin(parcel.geometryOriginal, block.geometry)).toBe(true);
     }
+  });
+
+  it('grows only the 7 demo crops', () => {
+    const demoCrops = ['wheat', 'corn', 'sunflower', 'rapeseed', 'barley', 'soybean', 'alfalfa'];
+    expect(new Set(data.crops.map(({ type }) => type))).toEqual(new Set(demoCrops));
   });
 
   it('uses every id once', () => {

@@ -1,5 +1,7 @@
-import { useEffect, useId, useRef } from 'react';
+import { useId, type MouseEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from './Button';
+import { Dialog } from './Dialog';
 
 interface ConfirmDialogProps {
   open: boolean;
@@ -11,6 +13,11 @@ interface ConfirmDialogProps {
   onClose: () => void;
 }
 
+/** Closes the element itself, so that `onClose` runs once, as it does after Escape. */
+function closeDialog({ currentTarget }: MouseEvent<HTMLButtonElement>) {
+  currentTarget.closest('dialog')?.close();
+}
+
 export function ConfirmDialog({
   open,
   title,
@@ -20,50 +27,25 @@ export function ConfirmDialog({
   onClose,
 }: ConfirmDialogProps) {
   const { t } = useTranslation();
-  const dialogRef = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
   const textId = useId();
-
-  useEffect(() => {
-    if (open) dialogRef.current?.showModal();
-  }, [open]);
-
-  const close = () => dialogRef.current?.close();
-
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      aria-describedby={textId}
-      className="m-auto w-full max-w-md rounded-lg bg-white p-6 text-stone-800 shadow-xl backdrop:bg-black/40"
-      onClose={onClose}
-    >
-      <h2 id={titleId} className="text-lg font-semibold">
-        {title}
-      </h2>
+    <Dialog open={open} title={title} aria-describedby={textId} onClose={onClose}>
       <p id={textId} className="mt-2 text-sm text-stone-600">
         {text}
       </p>
       <div className="mt-6 flex justify-end gap-2">
         {/* First in the dialog, so the browser focuses the safe choice when it opens. */}
-        <button
-          type="button"
-          className="rounded border border-stone-300 px-3 py-1.5 text-sm font-medium hover:bg-stone-100"
-          onClick={close}
-        >
-          {t('cancel')}
-        </button>
-        <button
-          type="button"
-          className="rounded bg-red-700 px-3 py-1.5 text-sm font-medium text-white hover:bg-red-800"
-          onClick={() => {
+        <Button onClick={closeDialog}>{t('cancel')}</Button>
+        <Button
+          variant="danger"
+          onClick={(event) => {
             onConfirm();
-            close();
+            closeDialog(event);
           }}
         >
           {confirmLabel}
-        </button>
+        </Button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

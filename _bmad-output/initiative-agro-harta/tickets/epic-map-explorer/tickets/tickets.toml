@@ -95,3 +95,17 @@ after = [5, 6]
 hitl = false
 risk = "high"
 refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "The table says when a client has no parcels"
+description = "A user who selects a client without parcels reads that there are none, instead of \"no match\" with a button that does nothing."
+verify = "After story 4.1, create a company and select it in the map explorer tree. The table says that there are no parcels and shows no button."
+covers = ["E01-REQ-36"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md"]
+after = [5]
+hitl = false
+risk = "low"
+refine = true

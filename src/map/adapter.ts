@@ -77,7 +77,7 @@ export interface EditSession {
   draft(): Polygon;
   /** Replaces the draft, for example with the original boundary. */
   replace(geometry: Polygon): void;
-  /** Ends the session and removes the handles. The draft is discarded. */
+  /** Ends the session and removes the handles. The draft is discarded. A second call does nothing. */
   stop(): void;
 }
 
@@ -92,9 +92,14 @@ export interface MapAdapter {
    * Zoom levels are those of MapLibre, with 512-pixel tiles: Google Maps counts one more.
    */
   fitBounds(bounds: Bounds, maxZoom?: number): void;
-  /** Reports the topmost interactive feature, or `null` for empty map. Returns "unsubscribe". */
+  /**
+   * Reports the topmost interactive feature, or `null` for empty map. Returns "unsubscribe".
+   * While an edit session is open it reports nothing: those clicks belong to the editor.
+   */
   onClick(handler: (click: FeatureClick | null) => void): () => void;
+  /** Opens an edit session. There is one at a time: a session that is still open ends first. */
   startEdit(geometry: Polygon, callbacks: EditCallbacks): EditSession;
+  /** Ends an open edit session, then removes the map. */
   destroy(): void;
 }
 

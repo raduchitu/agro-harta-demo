@@ -55,12 +55,18 @@ export interface UiSlice {
   clientFilter: ClientFilter | null;
   parcelFilters: ParcelFilters;
   visibleLayers: Record<LayerId, boolean>;
+  /**
+   * While it is true, `app/` locks the table, the client tree, the layer toggles and the account
+   * menu, and asks before another screen opens. The boundary editor sets it.
+   */
+  boundaryEditOpen: boolean;
   selectParcel(parcelId: string | null): void;
   selectBlock(blockId: string | null): void;
   setClientFilter(filter: ClientFilter | null): void;
   /** Changes the given filters and keeps the others. */
   setParcelFilters(filters: Partial<ParcelFilters>): void;
   setLayerVisible(layer: LayerId, visible: boolean): void;
+  setBoundaryEditOpen(open: boolean): void;
 }
 
 // Phase 2, E02
@@ -97,8 +103,12 @@ export interface ClientsSlice {
   ): void;
 }
 
-/** The preview resolves the location: from the physical block, or else from the user. */
-export type ImportParcel = ParsedParcel & Pick<Parcel, 'county' | 'locality'>;
+/** The preview resolves the number, the location and the crop (AD-13). */
+export type ImportParcel = ParsedParcel &
+  Pick<Parcel, 'number' | 'county' | 'locality'> & {
+    /** `null` when the file gives no crop that the application knows. */
+    crop: Pick<Crop, 'type' | 'seasonYear' | 'cultivatedAreaHa'> | null;
+  };
 
 export interface ImportRequest {
   roIdentifierId: string;

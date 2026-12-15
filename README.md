@@ -61,6 +61,9 @@ parcel. A parcel with "Necesită atenție" can therefore count in full, in part 
 client selected in the tree, both figures cover only that client; the dashboard names it, and has its
 own "Șterge filtrul" button.
 
+The page http://localhost:5173/componente shows every shared component: buttons, fields, tabs, dialogs
+and messages. It is for developers, so the navigation has no link to it.
+
 Data is kept in the browser's `localStorage`. To start again, choose "Resetează datele demo" in the
 account menu and confirm. The reset restores the data of every account and keeps you signed in.
 If the app does not open, delete the `localStorage` key `agro-harta-demo` in the browser's developer
@@ -86,6 +89,7 @@ tools and reload the page.
 | `_bmad-output/initiative-agro-harta/tickets/` | Epics and stories |
 | `tests/e2e/features/` | Demo scenarios A to F, the Definition of Done |
 | `src/app/` | Shell, routes, composition of screens |
+| `src/components/ui/`, `src/lib/` | Shared components; formats, errors, paths and common texts |
 | `src/domain/` | Types and pure rules |
 | `src/data/` | Mock data generator |
 | `src/store/`, `src/auth/` | State, guarded actions, access rules |
@@ -113,10 +117,12 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection, the map selection, the view of a parcel, the map legend, the parcel summary, the
-  insured area, the dashboard figures, the filter and order of the parcel table, and the sample SHP
-  files.
+  insured area, the dashboard figures, the filter and order of the parcel table, the sample SHP
+  files, the county codes, the policy term, the area check, the date and decimal
+  formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
-  client tree, the map controls, the physical blocks, the parcel table and the dashboard figures.
+  client tree, the map controls, the physical blocks, the parcel table, the dashboard figures and the
+  shared components.
   Scenario D and the first scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 

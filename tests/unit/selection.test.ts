@@ -129,3 +129,23 @@ describe('table filters', () => {
     expect(store.getState().parcelFilters).toEqual(NO_PARCEL_FILTERS);
   });
 });
+
+describe('open boundary edit', () => {
+  it('is closed at the start, and is never stored', () => {
+    let stored = '';
+    const storage = () => ({
+      ...noStorage(),
+      setItem: (_key: string, text: string) => {
+        stored = text;
+      },
+    });
+    const store = createAppStore(data, storage);
+    expect(store.getState().boundaryEditOpen).toBe(false);
+    store.getState().setBoundaryEditOpen(true);
+    expect(store.getState().boundaryEditOpen).toBe(true);
+    expect(stored).toContain('currentUserId');
+    expect(stored).not.toContain('boundaryEditOpen');
+    store.getState().setBoundaryEditOpen(false);
+    expect(store.getState().boundaryEditOpen).toBe(false);
+  });
+});

@@ -58,6 +58,7 @@ An administrator, a company user and a farmer each explore exactly their own par
 - **E01-REQ-33 — Keep clicks in the editor:** WHILE a boundary edit is open, the map shall report no click to the application.
 - **E01-REQ-34 — Ask before leaving:** IF the user opens another screen while a boundary edit is open, THEN the application shall ask before it discards the draft.
 - **E01-REQ-35 — Share form rules:** The shared code shall provide date formats, decimal input, the two-decimal area check, the policy term and typed refusal errors.
+- **E01-REQ-36 — Say when there are no parcels:** IF the client selection has no parcels, THEN the table shall say so and shall not offer to clear the search and filters.
 
 ## Story Coverage Matrix
 
@@ -70,6 +71,7 @@ An administrator, a company user and a farmer each explore exactly their own par
 | **1.5** | Users select a parcel on the map or in the table | E01-REQ-17 to 21 | INV-1, INV-3 | B1, C1, E3, F2, F5 |
 | **1.6** | The dashboard shows insured and uninsured area | E01-REQ-22 to 24 | INV-1 | E6 |
 | **1.7** | Shared components and contracts are ready for parallel work | E01-REQ-25 to 35 | INV-3 | none (enabler) |
+| **1.8** | The table says when a client has no parcels | E01-REQ-36 | INV-1 | none |
 
 ## Done when
 
@@ -97,3 +99,4 @@ An administrator, a company user and a farmer each explore exactly their own par
 - Decision: 2026-12-13, owner — a collapsed right panel opens when the user selects a block (story 1.4) or a parcel (story 1.5).
 - Decision: 2026-12-14, owner — the client filter also narrows the two dashboard figures, and the dashboard names the filtered client (E01-REQ-22). This answers the open question in story 1.2.
 - Decision: 2026-12-14, owner — a boundary edit locks the other controls of the application, and opening another screen asks first (E01-REQ-32 to 34). Story 1.7 builds this, because epic 3 does not own those files.
+- Decision: 2026-12-15, owner — story 1.8 gives a client without parcels its own table message, without a button (E01-REQ-36). It lands before epics 2, 3 and 4 start, because `ParcelTable.tsx` is frozen for them.

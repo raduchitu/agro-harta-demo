@@ -11,10 +11,17 @@ interface LayerControlsProps {
   extraLayers: PolygonLayer[];
   baseMap: BaseMap;
   onBaseMapChange: (baseMap: BaseMap) => void;
+  /** During a boundary edit. The base map stays free, because it cannot end the edit. */
+  layersLocked: boolean;
 }
 
 /** One toggle per layer, and the base map choice. */
-export function LayerControls({ extraLayers, baseMap, onBaseMapChange }: LayerControlsProps) {
+export function LayerControls({
+  extraLayers,
+  baseMap,
+  onBaseMapChange,
+  layersLocked,
+}: LayerControlsProps) {
   const { t } = useTranslation('mapExplorer');
   const visibleLayers = useUi((state) => state.visibleLayers);
   const setLayerVisible = useUi((state) => state.setLayerVisible);
@@ -30,10 +37,11 @@ export function LayerControls({ extraLayers, baseMap, onBaseMapChange }: LayerCo
       <PanelSection title={t('layersTitle')}>
         <div role="group" aria-label={t('layersTitle')} className="text-sm">
           {toggles.map((layer) => (
-            <label key={layer} className="flex items-center gap-2 py-1">
+            <label key={layer} className="flex items-center gap-2 py-1 has-disabled:opacity-50">
               <input
                 type="checkbox"
                 className="accent-green-700"
+                disabled={layersLocked}
                 checked={visibleLayers[layer]}
                 onChange={(event) => {
                   setLayerVisible(layer, event.target.checked);

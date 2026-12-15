@@ -5,3 +5,16 @@ export class NotImplementedError extends Error {
     this.name = 'NotImplementedError';
   }
 }
+
+export type RefusalReason = 'storageFull' | 'duplicate' | 'lastAdministrator';
+
+/** Thrown by a store action that changed nothing. The form shows a message for the reason. */
+export class RefusedError extends Error {
+  readonly reason: RefusalReason;
+
+  constructor(reason: RefusalReason) {
+    super(`Refused: ${reason}`);
+    this.name = 'RefusedError';
+    this.reason = reason;
+  }
+}

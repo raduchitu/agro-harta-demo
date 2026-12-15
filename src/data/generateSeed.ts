@@ -1,20 +1,20 @@
 /** Deterministic demo data (AD-9). Every name is invented and marked "(demo)". */
-import {
-  CROP_TYPES,
-  type Company,
-  type Crop,
-  type DemoData,
-  type Farmer,
-  type Holding,
-  type InsurancePolicy,
-  type IsoDate,
-  type Observation,
-  type Parcel,
-  type RoIdentifier,
-  type ShpImport,
-  type Treatment,
-  type TreatmentCategory,
-  type User,
+import type {
+  Company,
+  Crop,
+  CropType,
+  DemoData,
+  Farmer,
+  Holding,
+  InsurancePolicy,
+  IsoDate,
+  Observation,
+  Parcel,
+  RoIdentifier,
+  ShpImport,
+  Treatment,
+  TreatmentCategory,
+  User,
 } from '@/domain/types';
 import { DEFAULT_PERMISSIONS } from '@/auth/permissions';
 import { areaHa } from '@/gis/area';
@@ -125,6 +125,20 @@ const STRIPS: Record<string, string[]> = {
   'IF-0001': ['ro-07', 'ro-07', 'ro-07'],
   'IF-0002': ['ro-07', 'ro-07'],
 };
+
+/**
+ * Not `CROP_TYPES`: a longer list changes every random pick after it, and a policy must not
+ * insure uncultivated land.
+ */
+const DEMO_CROPS = [
+  'wheat',
+  'corn',
+  'sunflower',
+  'rapeseed',
+  'barley',
+  'soybean',
+  'alfalfa',
+] as const satisfies readonly CropType[];
 
 const PROVIDERS = ['Asigurări Câmpia (demo)', 'AgroProtect (demo)', 'Holda Asig (demo)'] as const;
 const PRODUCTS = ['Grindină și furtună', 'Multirisc culturi', 'Secetă și îngheț'] as const;
@@ -249,7 +263,7 @@ export function generateSeed({ seed = DEFAULT_SEED, referenceDate }: SeedOptions
       const crop: Crop = {
         id: `crop-${parcel.id}-${year}`,
         parcelId: parcel.id,
-        type: random.pick(CROP_TYPES),
+        type: random.pick(DEMO_CROPS),
         seasonYear: year,
         cultivatedAreaHa,
         notes: '',

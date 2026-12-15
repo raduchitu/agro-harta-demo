@@ -41,7 +41,8 @@ export const map = (page: Page) =>
 export const blocks = (page: Page) => page.getByRole('checkbox', { name: 'Blocuri fizice' });
 export const parcels = (page: Page) => page.getByRole('checkbox', { name: 'Parcele' });
 export const baseMap = (page: Page, name: string) => page.getByRole('radio', { name });
-export const parcelCount = (page: Page) => page.getByRole('status');
+/** Only the parcel count: other messages have the role "status" too. */
+export const parcelCount = (page: Page) => page.getByRole('status').filter({ hasText: /vizibil/ });
 export const scale = (page: Page) => map(page).locator('.maplibregl-ctrl-scale');
 export const panel = (page: Page, name: string) =>
   page.getByRole(name === 'Tabel parcele' ? 'region' : 'complementary', { name });

@@ -12,7 +12,7 @@ import type { AppState } from './types';
 
 export const STORAGE_KEY = 'agro-harta-demo';
 /** Raise it when a persisted type changes: older browser data is then replaced (AD-10). */
-export const STORE_VERSION = 1;
+export const STORE_VERSION = 2;
 
 export function createAppStore(data: DemoData, storage: () => StateStorage) {
   return create<AppState>()(

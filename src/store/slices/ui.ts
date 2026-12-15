@@ -15,6 +15,7 @@ export const createUiSlice: SliceCreator<UiSlice> = (set) => ({
   clientFilter: null,
   parcelFilters: NO_PARCEL_FILTERS,
   visibleLayers: { physicalBlocks: true, parcels: true, insurance: false },
+  boundaryEditOpen: false,
 
   // A parcel and a block are never selected together. Clearing one leaves the other alone.
   selectParcel: (parcelId) => {
@@ -49,5 +50,8 @@ export const createUiSlice: SliceCreator<UiSlice> = (set) => ({
       ...(layer === 'physicalBlocks' && !visible ? { selectedBlockId: null } : {}),
       ...(layer === 'parcels' && !visible ? { selectedParcelId: null } : {}),
     }));
+  },
+  setBoundaryEditOpen: (open) => {
+    set({ boundaryEditOpen: open });
   },
 });

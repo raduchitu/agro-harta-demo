@@ -40,6 +40,7 @@ A comparison shows both outlines, the added and removed land and the difference 
 | E03-REQ-11 | Grow one side, shrink another | Two overlays in different colours | Unit, E2E |
 | E03-REQ-12 | Edited parcel | Difference equals added minus removed, within 0.01 ha | Unit, E2E |
 | E03-REQ-13 | Drag a point | Overlays and figures change before saving | E2E |
+| E03-REQ-10, second edit | Edit and save a parcel; edit it again with comparison on | The imported, saved and draft boundaries can be told apart, on both base maps and the plain background | By eye |
 
 Verify: Run scenario B by hand.
 

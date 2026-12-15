@@ -14,3 +14,13 @@ export function currentCrop(crops: readonly Crop[], parcelId: string): Crop | un
       undefined,
     );
 }
+
+const toHundredths = (areaHa: number): number => Math.round(areaHa * 100);
+
+/**
+ * Whether a cultivated or insured area is too large for its parcel. Both are first rounded to two
+ * decimals, because declared areas are rounded (AD-8).
+ */
+export function exceedsArea(areaHa: number, parcelAreaHa: number): boolean {
+  return toHundredths(areaHa) > toHundredths(parcelAreaHa);
+}

@@ -2,10 +2,10 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.1.0
+version: 1.2.0
 status: final
 created: 2026-12-13
-updated: 2026-12-13
+updated: 2026-12-15
 sources: [docs/spec/agro-harta-spec.md, _bmad-output/initiative-agro-harta/initiative-agro-harta.md]
 ---
 
@@ -87,6 +87,8 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **Binds:** E01, E02, E03, E05
 - **Prevents:** Map SDK calls spread through features, which would block the later Google Maps switch.
 - **Rule:** A feature builds a `PolygonLayer` (features plus resolved styles) and passes it to the adapter. Only `map/fallback/` and `map/google/` import a map SDK. Layer order comes from `LAYER_ORDER`, never from call order.
+- **A layer is never removed:** A feature hides its layer by returning it with `visible: false`. An empty list leaves the old layer on the map.
+- **A layer is there from the first render:** A feature supplies all its layers from the start, hidden if needed. A layer added during a boundary edit lies above the edit handles.
 
 ### AD-4 — MapLibre is the fallback map; the Google adapter is a stub [ADOPTED]
 
@@ -100,6 +102,9 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **Binds:** E03
 - **Prevents:** Draft geometry reaching the store before the user saves.
 - **Rule:** `adapter.startEdit` returns an `EditSession`. The session owns the draft. Only the `saveBoundary` action writes `geometryModified`. Multi-part parcels are read-only in the editor.
+- **Adapter's part:** While a session is open, the adapter reports no click. `destroy` ends an open session before it removes the map, because Terra Draw cannot remove its layers from a map that is gone. A second `stop` does nothing. Story 5.4 follows the same rules.
+- **Trial, 2026-12-14 (story 1.7):** It works, on the production build with the fallback map. Each drag of a point gave one new draft, `replace` showed the given shape, and `stop` removed the handles and all Terra Draw layers. The trial code is removed. It did not try adding, removing or moving: stories 3.1 and 3.2 do.
+- **Found in the trial:** By default, Terra Draw refuses coordinates with more than 9 decimals, and ours have about 15. The session must round them first; 9 decimals are about 0.1 mm. `addFeatures` does not throw: it returns `valid: false` with a reason, so check the result.
 - **Why:** Google deprecated its Drawing Library in August 2025; Terra Draw has adapters for both maps.
 
 ### AD-6 — The importer handles projection itself, with a pinned EPSG:3844 definition
@@ -148,6 +153,7 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **Binds:** E01, E04
 - **Prevents:** A stale browser state breaking a demo after a type change.
 - **Rule:** Only entity tables and the current user id persist. A change to a persisted type raises `STORE_VERSION`, and an older state is replaced by a new seed. An import that exceeds the browser quota must fail with a message and leave the state unchanged.
+- **Full storage outside an import:** Other saves do not handle it, and the browser's raw error is accepted for the demo (Radu, 2026-12-15). Only story 4.4 shows a message and restores the earlier data.
 
 ### AD-11 — Screens are composed in `app/`, through slots that already exist
 
@@ -219,15 +225,31 @@ An epic changes only the files in its row. Folders are under `src/` unless state
 
 | Epic | Owns |
 | --- | --- |
-| E01, Phase 1 | `app/`, `auth/`, `features/map-explorer/`, `components/ui/`, `data/`, `map/` except the files below, `store/` root, `store/slices/session.ts`, `store/slices/ui.ts`, the read-only tree in `features/clients/ClientTree.tsx`, the two coverage figures in `features/dashboard/` |
-| E02, Phase 2 | `features/parcel-details/`, `features/insurance/`, `store/slices/records.ts`, `store/slices/insurance.ts`, `map/layers/insurance.ts`, `map/layers/cropStyle.ts` |
+| E01, Phase 1 | Everything in `src/` that no other row names. Frozen, see below |
+| E02, Phase 2 | `features/parcel-details/`, `features/insurance/`, `store/slices/records.ts`, `store/slices/insurance.ts`, `map/layers/insurance.ts`, `map/layers/cropStyle.ts`, `map/layers/parcels.ts` |
 | E03, Phase 3 | `features/boundary-editing/`, `store/slices/geometry.ts`, `gis/areaDiff.ts`, `map/fallback/editSession.ts`, `map/layers/comparison.ts` |
-| E04, Phase 4 | `features/clients/`, `features/shp-import/`, `store/slices/clients.ts`, `store/slices/imports.ts`, `gis/shpImport.ts`, `scripts/generate-sample-shp.ts`, `scripts/shapefile.ts`, `public/samples/` |
+| E04, Phase 4 | `features/clients/` with `ClientTree.tsx`, `features/shp-import/`, `store/slices/clients.ts`, `store/slices/imports.ts`, `gis/shpImport.ts`, `scripts/generate-sample-shp.ts`, `scripts/shapefile.ts`, `public/samples/` |
 | E05, Phase 5 | `features/dashboard/`, `features/insurance/`, `lib/export.ts`, `map/google/` |
 
 - Each epic also owns its tests and removes `@pending` from the scenarios it completes.
 - `features/boundary-editing/` is an addition to the suggested layout. It gives Phase 3 a folder of its own.
-- **Frozen after Phase 1:** `domain/`, `store/types.ts`, `store/index.ts`, `store/hooks.ts`, `map/adapter.ts`, `map/index.ts`, `map/layers/order.ts`, `auth/`, `app/`, `components/ui/`, `package.json`. A change needs a coordinated story that lands before the parallel work continues.
+- **Existing tests:** A story may update an existing test, and the test helper it uses, only where its own requirement changes the expected result. It lists each change in its plan. Known cases: stories 2.1, 2.2, 2.5 and 4.3.
+- New steps and helpers of an epic go in new files.
+
+**Frozen on 2026-12-14 (story 1.7).** Epics 2, 3 and 4 do not change the files below. A change needs a
+coordinated story that lands before the parallel work continues. Epic 5 starts after them, so its
+stories may change a frozen file as coordinated work, for example `ParcelTable.tsx` in story 5.3 and
+`createMapAdapter.ts` in story 5.4.
+
+| Folder | Frozen |
+| --- | --- |
+| `src/` | `main.tsx`, `index.css`, `app/`, `auth/`, `components/ui/`, `data/`, `domain/`, `features/map-explorer/` |
+| `src/gis/` | `area.ts`, `projection.ts` |
+| `src/lib/` | `dates.ts`, `errors.ts`, `format.ts`, `ids.ts`, `locale.ro.ts`, `paths.ts` |
+| `src/map/` | `adapter.ts`, `bounds.ts`, `createMapAdapter.ts`, `index.ts`, `MapView.tsx`, `fallback/createFallbackAdapter.ts`, `layers/highlight.ts`, `layers/legend.ts`, `layers/order.ts`, `layers/physicalBlocks.ts` |
+| `src/store/` | `createAppStore.ts`, `guards.ts`, `hooks.ts`, `index.ts`, `parcelSummary.ts`, `scope.ts`, `types.ts`, `slices/session.ts`, `slices/ui.ts` |
+| `tests/e2e/` | `support/map.ts`, `steps/common.steps.ts`, except for the rule on existing tests above |
+| Repository root | `package.json`, `package-lock.json` and the configuration files |
 
 ## Stack
 

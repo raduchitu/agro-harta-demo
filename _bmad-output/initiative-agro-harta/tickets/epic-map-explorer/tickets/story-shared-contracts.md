@@ -71,7 +71,7 @@ The shared form components, rules and contracts exist, and a trial of the bounda
 | E01-REQ-33 | In the trial: click an empty place, then another parcel | The selected parcel stays selected | By eye |
 | E01-REQ-34 | In the trial: choose "Panou general"; cancel; choose it again; confirm. Repeat with the browser's Back button | The draft stays after cancel; the dashboard opens after confirm. There the account menu works, and the next change of screen asks nothing | By eye |
 | E01-REQ-35, dates | `2026-03-15`; a timestamp | `15.03.2026`; the same format with the time in the user's time zone | Unit |
-| E01-REQ-35, decimal input | `30,90`; `30.90`; empty; `abc`; `1.294,71`; `-5` | 30.9; 30.9; the other four are rejected | Unit |
+| E01-REQ-35, decimal input | `30,90`; `30.90`; `5.000,23`; `5.000`; empty; `abc`; `-5` | 30.9; 30.9; 5000.23; 5000; the other three are rejected | Unit |
 | E01-REQ-35, area check | 20.00 ha and 20.01 ha on a parcel of 19.996 ha | Accepted; too large (AD-8) | Unit |
 | E01-REQ-35, policy term | A policy that starts tomorrow; ends in 31 days; ends in 30 days; ends today; ended yesterday | Not started; active; ends soon; ends soon; expired | Unit |
 | E01-REQ-35, refusal errors | An error for each reason: full storage, duplicate, last administrator | The reason can be read from the error | Unit |
@@ -95,7 +95,7 @@ Verify: For each story of epics 2, 3 and 4, read its requirements and stubs, and
 - Decision: 2026-12-14, owner — after an import, the map shows all parcels of the RO identifier, not only the new ones. `ClientFilter` therefore needs no new kind.
 - Decision: 2026-12-14, owner — the components have a sample page outside the navigation, with lasting browser tests.
 - Decision: 2026-12-14, owner — the base map choice and the collapse bars stay enabled during a boundary edit, because they cannot end it.
-- Decision: 2026-12-14, owner — a decimal number may have a comma or a point, and no thousands separator.
+- Decision: 2026-12-14, owner — a number may have a Romanian thousands point: `5.000,23` is 5000.23, and `5.000` is 5000. A point that cannot separate thousands is a decimal mark, so `30.90` is 30.9. This replaces the decision of the same day that allowed no thousands separator.
 - Decision: 2026-12-14, owner — a page reload or a closed tab during a boundary edit discards the draft without a question.
 - Decision: 2026-12-14, owner — E01-REQ-26 no longer names a page reload. No scenario has a reload step of its own: B6 and F4 check the saved boundary after a reload in one step, which belongs to epic 3.
 - Decision: 2026-12-14, owner — a story may update an existing test, and the test helper it uses, only where its own requirement changes the expected result. It lists each change in its plan. Write this rule in the File ownership section. Known cases: stories 2.1, 2.2, 2.5 and 4.3.

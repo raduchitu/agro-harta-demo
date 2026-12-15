@@ -15,23 +15,18 @@ import {
   parcelCount,
   parcelsInBlock,
   SEED,
-  stubTiles,
   tableRows,
   tableSearch,
   TILES,
   zoomOut,
 } from '../support/map';
 
-const { Before, Given, When, Then } = createBdd();
+const { Given, When, Then } = createBdd();
 
 /** Enough to show the blocks of other clients around the farmer's parcels. */
 const ZOOM_OUTS = 3;
 /** The width of an outline, and the blending at its edge. */
 const OUTLINE_TOLERANCE_PX = 5;
-
-Before({ tags: '@epic-1' }, async ({ page }) => {
-  await stubTiles(page);
-});
 
 Given('no layer is active on the map', async ({ page }) => {
   await openMap(page);
