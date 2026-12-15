@@ -5,7 +5,7 @@ or approval; see `AGENTS.md`.
 
 ## Refinement of epic 3: boundary editing
 
-Updated: 2026-12-15. Base revision `f01eb76`, which also holds the commit of epic 2 and story 2.6. The changes are uncommitted and documents only.
+Updated: 2026-12-15. Committed as `8b6d143`. The second check of story 3.1 is uncommitted and changes documents only.
 
 - **State:** approved by Radu on 2026-12-15. The epic and its three stories are `refined: true`. No story has started.
 - **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/`.
@@ -16,7 +16,11 @@ Updated: 2026-12-15. Base revision `f01eb76`, which also holds the commit of epi
 - **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the tickets against the code, the demo data
   and Terra Draw: 6 findings, all applied; the fixes had no second review. No frozen file has to change. No application code changed, no test was run.
 - **Not verified:** the editor in a real browser; it does not exist yet.
-- **Next step:** Radu's commit, then story 3.1 in a fresh chat.
+- **Second check of story 3.1:** two owner decisions, in its Notes: an edit starts in the view of a row click, and turns "Parcele" on.
+  Also new: a check that the legend covers no part of the editor, and a note on the keyboard shortcuts of Terra Draw.
+  Checked against the code, the demo data and the source of Terra Draw; the hidden parcel was reproduced in the running application,
+  up to the edit. No second review.
+- **Next step:** Radu's commit of the second check, then story 3.1 in a fresh chat.
 - **Approval boundaries:** the commit and the start of story 3.1 are Radu's.
 
 ## Epic 2: parcel records, closed

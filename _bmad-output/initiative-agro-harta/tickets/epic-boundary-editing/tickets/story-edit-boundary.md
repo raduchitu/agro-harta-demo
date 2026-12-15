@@ -23,6 +23,8 @@ An edit mode on the map changes the points of a parcel, then saves or cancels. T
 ## Requirements
 
 - **E03-REQ-01 — Edit points:** WHILE edit mode is active, the map shall let the user drag, add and remove boundary points.
+- **E03-REQ-01 — Bring into view:** WHEN an edit starts, the map shall show the parcel in the same view as a click on its table row.
+- **E03-REQ-01 — Show the parcel layer:** WHEN an edit starts, the editor shall turn the layer "Parcele" on.
 - **E03-REQ-01 — Explain the controls:** WHILE edit mode is active, the editor shall say how to move, add and remove a point.
 - **E03-REQ-01 — Keep three points:** IF the boundary has three points, THEN the editor shall keep all three.
 - **E03-REQ-01 — Keep the saved boundary:** WHILE edit mode is active, the map shall show the saved boundary of the parcel without the selection highlight.
@@ -51,6 +53,9 @@ An edit mode on the map changes the points of a parcel, then saves or cancels. T
 | Case | Input | Expected result | Check |
 | --- | --- | --- | --- |
 | E03-REQ-01 | Drag, add and remove one point | The draft follows each action; the hint names all three | E2E, by eye |
+| E03-REQ-01, view | Administrator: click the row of parcel 001, move the map until the parcel is out of view, start an edit | The map shows the parcel where the row click showed it; a point can be dragged without another zoom | E2E |
+| E03-REQ-01, hidden parcel | Turn "Asigurări" on and "Parcele" off; select a parcel on the map; turn "Asigurări" off; start an edit; cancel | "Parcele" is on and the saved boundary is drawn; after the cancel "Parcele" stays on and the parcel stays selected | E2E |
+| Layout | 1440 x 900, coverage layer on, all panels open, no client filter: an edit with the hint, then with a crossing shape, then a saved boundary with the warning for a crop and a policy | The legend covers no button and no text of the editor | By eye |
 | E03-REQ-01, three points | Parcel 001: remove one point, then try to remove another | Three points stay | E2E |
 | E03-REQ-01, keyboard | Drag a point, so that the map has the keyboard focus; press Delete, then Escape | The draft and its handles stay | E2E |
 | E03-REQ-01 and 03, highlight | Start an edit; cancel. Start again; drag a point; save | During each edit the saved boundary has its normal thin line and no cyan outline; after each edit the cyan outline is back | E2E, by eye |
@@ -92,9 +97,13 @@ Verify: As the farmer, move one point of an owned parcel, save and reload.
 - Decision: 2026-12-15, owner — a right-click removes a point, with a visible hint. "Renunță" discards the draft without a question.
 - Decision: 2026-12-15, owner — the warning uses the current crop (`currentCrop`) and a policy that has not expired. Crops of earlier seasons and expired policies do not count.
 - Decision: 2026-12-15, owner — the warning is on the map, for the selected parcel, and stays until the areas fit again. It is calculated from the saved data and not stored.
+- Decision: 2026-12-15, owner — starting an edit moves the map to the view of a row click, also when the user had already zoomed in. The map adapter is frozen and cannot report the present view.
+- Decision: 2026-12-15, owner — starting an edit turns the layer "Parcele" on, as a row click does. Otherwise a parcel selected through the coverage layer can be selected but not drawn, with the toggles locked. The layer stays on after the edit.
 - The decision on the saved boundary is in the epic Notes. Use `setSelection` of the map adapter for the `parcels` and `insurance` layers, so that no frozen file changes. Do not clear the selected parcel in the store: that also empties the right panel.
 - Found 2026-12-15 in Terra Draw 1.40: without `selfIntersectable`, a drag into a crossing shape stops, so the message of E03-REQ-04 never appears. A removed point is not checked. The Delete key removes the whole polygon, and Escape or a click beside it deselects it, unless the session turns them off. It refuses a polygon with a hole, and does not remove a point from a triangle.
 - Found 2026-12-15 in Terra Draw 1.40: it reacts within 40 pixels of a point or a midpoint. At the zoom of a row click, that covers all of parcel 001, so a click inside adds a point and story 3.2 cannot drag the parcel. Set a smaller `pointerDistance`, about 10 pixels.
+- Found 2026-12-15 in the source of Terra Draw 1.40: its select mode also blocks Ctrl+R and Ctrl+S of the browser, even when rotating and scaling are off. Turn all its keyboard shortcuts off (`keyEvents: null`), not only Delete and Escape.
+- Measured 2026-12-15 at 1440 x 900: the legend lies above the toolbar area in the page order, so it covers what overlaps. With 11 entries, about 180 pixels are free between the parcel count and the legend; with 15 entries, an estimated 95.
 - Give the draft and its handles a colour that `drawnOnMap` in the map test helper does not count as the selection highlight. The default blue of Terra Draw does count.
 - Found 2026-12-15: `@turf/kinks` reports a crossing for a repeated point, and none for three points on one line. In the real file, 2 of 69 parcels have repeated points; none has a hole or several parts.
 - An imported boundary that really crosses itself opens in the editor. Saving works once the user has repaired it.
