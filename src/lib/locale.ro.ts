@@ -26,7 +26,14 @@ export default {
   leaveEdit: {
     title: 'Părăsești harta?',
     text: 'Modificările nesalvate ale conturului se pierd.',
+    textWithForms:
+      'Modificările nesalvate ale conturului și datele nesalvate din formularele parcelei se pierd.',
     confirm: 'Părăsește harta',
+  },
+  discardForms: {
+    title: 'Continui fără salvare?',
+    text: 'Datele nesalvate din formularele parcelei se pierd.',
+    confirm: 'Continuă fără salvare',
   },
   plannedForPhase: 'Planificat pentru faza {{phase}}',
   nav: {

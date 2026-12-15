@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   compareRows,
   filterRows,
+  listedCrops,
   type ParcelColumn,
   type ParcelRow,
 } from '@/features/map-explorer/parcelRows';
@@ -68,5 +69,26 @@ describe('row order', () => {
     expect(ascending.map((sorted) => sorted[column])).toEqual(expected);
     const descending = rows.toSorted((a, b) => -compareRows(a, b, column));
     expect(descending.map((sorted) => sorted[column])).toEqual(expected.toReversed());
+  });
+});
+
+describe('crops in the filter list', () => {
+  const rows = [
+    row({ crop: 'wheat' }),
+    row({ crop: 'sunflower' }),
+    row({ crop: 'wheat' }),
+    row({ crop: null }),
+  ];
+
+  it('are the crops of the rows, each once', () => {
+    expect(listedCrops(rows, null)).toEqual(['wheat', 'sunflower']);
+  });
+
+  it('include the active crop, also when no row has it', () => {
+    expect(listedCrops(rows, 'corn')).toEqual(['wheat', 'sunflower', 'corn']);
+  });
+
+  it('do not repeat an active crop that a row has', () => {
+    expect(listedCrops(rows, 'wheat')).toEqual(['wheat', 'sunflower']);
   });
 });

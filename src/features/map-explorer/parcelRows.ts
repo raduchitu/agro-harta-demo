@@ -1,4 +1,5 @@
 /** Filter and order of the parcel table, without React. */
+import type { CropType } from '@/domain/types';
 import type { ParcelFilters, ParcelSummary } from '@/store';
 
 /** A parcel with the names that the table shows and sorts by. */
@@ -35,6 +36,11 @@ export function filterRows(
       (crop === null || row.crop === crop) &&
       (status === null || row.status === status),
   );
+}
+
+/** The crops of the rows, and the active one: without it, the list would show "all" instead. */
+export function listedCrops(rows: ParcelRow[], active: CropType | null): CropType[] {
+  return [...new Set([...rows.flatMap(({ crop }) => crop ?? []), ...(active ? [active] : [])])];
 }
 
 export function compareText(a: string, b: string): number {

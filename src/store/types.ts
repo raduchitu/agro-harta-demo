@@ -41,6 +41,9 @@ export interface ParcelFilters {
   status: CoverageStatus | null;
 }
 
+/** The forms of the selected parcel that can hold unsaved input. */
+export type ParcelFormId = 'crop' | 'treatment' | 'observation' | 'policy';
+
 // Phase 1, E01
 export interface SessionSlice {
   currentUserId: string;
@@ -60,13 +63,27 @@ export interface UiSlice {
    * menu, and asks before another screen opens. The boundary editor sets it.
    */
   boundaryEditOpen: boolean;
+  /** Forms with input that differs from the saved record. They report through `useUnsavedForm`. */
+  unsavedForms: ParcelFormId[];
+  /** Held back until the user answers the question about unsaved input. */
+  waitingAction: (() => void) | null;
   selectParcel(parcelId: string | null): void;
   selectBlock(blockId: string | null): void;
+  /** Asks first if the filter takes away the selected parcel and its unsaved input. */
   setClientFilter(filter: ClientFilter | null): void;
   /** Changes the given filters and keeps the others. */
   setParcelFilters(filters: Partial<ParcelFilters>): void;
+  /** Asks first if hiding the parcels discards unsaved input. */
   setLayerVisible(layer: LayerId, visible: boolean): void;
   setBoundaryEditOpen(open: boolean): void;
+  setFormUnsaved(form: ParcelFormId, unsaved: boolean): void;
+  /**
+   * Runs `action`, which leaves `nextParcelId` selected. Asks first if that discards input.
+   * `selectParcel` and `selectBlock` do not ask, so their callers wrap the whole action in this.
+   */
+  askBeforeDiscard(nextParcelId: string | null, action: () => void): void;
+  /** `true` discards the input and runs the waiting action; `false` drops the action. */
+  answerDiscard(discard: boolean): void;
 }
 
 // Phase 2, E02

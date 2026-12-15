@@ -118,9 +118,9 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection, the map selection, the view of a parcel, the map legend, the parcel summary, the
-  insured area, the dashboard figures, the filter and order of the parcel table, the sample SHP
-  files, the county codes, the policy term, the area check, the date and decimal
-  formats, and the edit session rules of the demo map.
+  insured area, the dashboard figures, the filter and order of the parcel table, the question before
+  unsaved form input is lost, the sample SHP files, the county codes, the policy term, the area
+  check, the date and decimal formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
   client tree, the map controls, the physical blocks, the parcel table, the dashboard figures and the
   shared components.

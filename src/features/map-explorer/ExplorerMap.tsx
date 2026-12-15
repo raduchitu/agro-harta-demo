@@ -47,6 +47,7 @@ export function ExplorerMap({
   const selectedParcelId = useUi((state) => state.selectedParcelId);
   const selectBlock = useUi((state) => state.selectBlock);
   const selectParcel = useUi((state) => state.selectParcel);
+  const askBeforeDiscard = useUi((state) => state.askBeforeDiscard);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
 
   const layers = useMemo(
@@ -80,18 +81,24 @@ export function ExplorerMap({
     () =>
       adapter?.onClick((click) => {
         if (!click) {
-          selectBlock(null);
-          selectParcel(null);
+          askBeforeDiscard(null, () => {
+            selectBlock(null);
+            selectParcel(null);
+          });
         } else if (click.layerId === 'physicalBlocks') {
-          selectBlock(click.featureId);
-          onBlockClick();
+          askBeforeDiscard(null, () => {
+            selectBlock(click.featureId);
+            onBlockClick();
+          });
         } else if (click.layerId === 'parcels' || click.layerId === 'insurance') {
           // The coverage layer lies above the parcels and has the same feature ids.
-          selectParcel(click.featureId);
-          onParcelClick(click.featureId);
+          askBeforeDiscard(click.featureId, () => {
+            selectParcel(click.featureId);
+            onParcelClick(click.featureId);
+          });
         }
       }),
-    [adapter, selectBlock, selectParcel, onBlockClick, onParcelClick],
+    [adapter, selectBlock, selectParcel, askBeforeDiscard, onBlockClick, onParcelClick],
   );
 
   return (

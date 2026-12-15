@@ -12,7 +12,6 @@ import { ParcelTable, type ParcelTableHandle } from '@/features/map-explorer/Par
 import { ParcelPanel } from '@/features/parcel-details/ParcelPanel';
 import { parcelView, type BaseMap, type ParcelView } from '@/map';
 import { NO_PARCEL_FILTERS, useScopedData, useUi } from '@/store';
-import { LeaveEditDialog } from '../LeaveEditDialog';
 import { PARCEL_TABS } from '../parcelTabs';
 
 export function MapExplorerScreen() {
@@ -25,6 +24,7 @@ export function MapExplorerScreen() {
   const { parcels } = useScopedData();
   const selectParcel = useUi((state) => state.selectParcel);
   const setLayerVisible = useUi((state) => state.setLayerVisible);
+  const askBeforeDiscard = useUi((state) => state.askBeforeDiscard);
   const setParcelFilters = useUi((state) => state.setParcelFilters);
   const boundaryEditOpen = useUi((state) => state.boundaryEditOpen);
   const setBoundaryEditOpen = useUi((state) => state.setBoundaryEditOpen);
@@ -37,11 +37,13 @@ export function MapExplorerScreen() {
     table.current?.reveal(parcelId);
   }, []);
   const selectRow = (parcelId: string) => {
-    setLayerVisible('parcels', true);
-    selectParcel(parcelId);
-    setRightOpen(true);
-    const parcel = parcels.find(({ id }) => id === parcelId);
-    if (parcel) setRowView(parcelView(effectiveGeometry(parcel)));
+    askBeforeDiscard(parcelId, () => {
+      setLayerVisible('parcels', true);
+      selectParcel(parcelId);
+      setRightOpen(true);
+      const parcel = parcels.find(({ id }) => id === parcelId);
+      if (parcel) setRowView(parcelView(effectiveGeometry(parcel)));
+    });
   };
 
   // The filters are in the store, so that an account switch and a reset clear them. An edit ends
@@ -64,49 +66,46 @@ export function MapExplorerScreen() {
   // `inert` stops the mouse and the keyboard, also the click on a table row.
   const lockStyle = boundaryEditOpen ? 'opacity-50' : '';
   return (
-    <>
-      <MapExplorerLayout
-        left={
-          <>
-            <div inert={boundaryEditOpen} className={lockStyle}>
-              <ClientTree />
-            </div>
-            <LayerControls
-              extraLayers={extraLayers}
-              baseMap={baseMap}
-              onBaseMapChange={setBaseMap}
-              layersLocked={boundaryEditOpen}
-            />
-          </>
-        }
-        map={
-          <ExplorerMap
-            baseMap={baseMap}
-            extraLayers={extraLayers}
-            overlay={(adapter) => <EditToolbar adapter={adapter} />}
-            onBlockClick={openRightPanel}
-            onParcelClick={showClickedParcel}
-            rowView={rowView}
-          />
-        }
-        right={
-          selectedBlockId ? (
-            <BlockDetails blockId={selectedBlockId} />
-          ) : (
-            <ParcelPanel tabs={PARCEL_TABS} />
-          )
-        }
-        bottom={
-          <div inert={boundaryEditOpen} className={`h-full ${lockStyle}`}>
-            <ParcelTable ref={table} open={bottomOpen} onRowClick={selectRow} />
+    <MapExplorerLayout
+      left={
+        <>
+          <div inert={boundaryEditOpen} className={lockStyle}>
+            <ClientTree />
           </div>
-        }
-        rightOpen={rightOpen}
-        onRightOpenChange={setRightOpen}
-        bottomOpen={bottomOpen}
-        onBottomOpenChange={setBottomOpen}
-      />
-      <LeaveEditDialog />
-    </>
+          <LayerControls
+            extraLayers={extraLayers}
+            baseMap={baseMap}
+            onBaseMapChange={setBaseMap}
+            layersLocked={boundaryEditOpen}
+          />
+        </>
+      }
+      map={
+        <ExplorerMap
+          baseMap={baseMap}
+          extraLayers={extraLayers}
+          overlay={(adapter) => <EditToolbar adapter={adapter} />}
+          onBlockClick={openRightPanel}
+          onParcelClick={showClickedParcel}
+          rowView={rowView}
+        />
+      }
+      right={
+        selectedBlockId ? (
+          <BlockDetails blockId={selectedBlockId} />
+        ) : (
+          <ParcelPanel tabs={PARCEL_TABS} />
+        )
+      }
+      bottom={
+        <div inert={boundaryEditOpen} className={`h-full ${lockStyle}`}>
+          <ParcelTable ref={table} open={bottomOpen} onRowClick={selectRow} />
+        </div>
+      }
+      rightOpen={rightOpen}
+      onRightOpenChange={setRightOpen}
+      bottomOpen={bottomOpen}
+      onBottomOpenChange={setBottomOpen}
+    />
   );
 }

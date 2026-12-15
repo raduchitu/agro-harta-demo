@@ -11,6 +11,8 @@ const CLEARED_SELECTIONS = {
   selectedBlockId: null,
   clientFilter: null,
   parcelFilters: NO_PARCEL_FILTERS,
+  unsavedForms: [],
+  waitingAction: null,
 };
 
 export const createSessionSlice: SliceCreator<SessionSlice> = (set) => ({

@@ -12,6 +12,8 @@ export function UserMenu() {
   const switchUser = useUi((state) => state.switchUser);
   const resetDemoData = useUi((state) => state.resetDemoData);
   const boundaryEditOpen = useUi((state) => state.boundaryEditOpen);
+  const formsUnsaved = useUi((state) => state.unsavedForms.length > 0);
+  const askBeforeDiscard = useUi((state) => state.askBeforeDiscard);
   const [confirmingReset, setConfirmingReset] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
   const panelId = useId();
@@ -57,7 +59,12 @@ export function UserMenu() {
             className="w-full rounded border border-stone-300 bg-white px-2 py-1.5 text-stone-800"
             value={currentUser.id}
             onChange={(event) => {
-              switchUser(event.target.value);
+              const userId = event.target.value;
+              // Hidden first, so that focus returns to the menu button when the question closes.
+              if (formsUnsaved) panelRef.current?.hidePopover();
+              askBeforeDiscard(null, () => {
+                switchUser(userId);
+              });
             }}
           >
             {users.map((user) => (

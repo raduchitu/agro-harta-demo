@@ -3,6 +3,37 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 1.9: ready for the record forms
+
+Updated: 2026-12-15. Base revision `d1256f8`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (one reviewer, 2 findings, 2 fixes). The plan, `story-ready-for-record-forms-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
+- **Built:** the application asks before unsaved input in a parcel form is lost. `UnsavedDialog` in the shell
+  replaces `LeaveEditDialog` and also serves the boundary edit. The crop filter always lists its active crop.
+- **Contract for stories 2.2, 2.3, 2.4 and 2.6:** call `useUnsavedForm(form, unsaved)` from `@/store`, with
+  `'crop'`, `'treatment'`, `'observation'` or `'policy'`. `unsaved` is true while the values differ from the
+  saved record, or from the empty form. The report ends when the form unmounts. Give the form a `key` per parcel:
+  after "confirm" the store counts it as saved, so its input must go with the old parcel. Call the hook once
+  per form id, also when a tab has several records.
+- **A new control that changes the parcel, the block or the account:** wrap its whole action in
+  `askBeforeDiscard(nextParcelId, action)`. `setClientFilter` and `setLayerVisible` ask by themselves, so code
+  after them can run before the user answers.
+- **Contract for story 3.1:** unchanged, `setBoundaryEditOpen`. Do not add a second `useBlocker`. With unsaved
+  input too, the same question names both.
+- **Verified locally:** `npm run check` passes (199 unit tests). `npm run test:e2e`: 90 pass; 6 scenarios stay
+  skipped as `@pending`. No existing test changed.
+- **Trial, 2026-12-15:** a temporary form on the map and the details screen, in a copy outside the repository.
+  Every "trial" case of the ticket passed on the production build and on the development server, without a console error or
+  warning. "Back" and then "confirm" opened the next screen 48 of 48 times per build, half of them with a CPU six times slower.
+- **Found in review and fixed:** a confirmed leave of a boundary edit asked again when the next screen redirects. Story 3.1
+  must add a lasting test; the steps are in `_bmad-output/initiative-agro-harta/deferred-work.md`.
+- **Known limits:** no lasting browser test until story 2.2, because no form exists yet. A "Back" within a few
+  milliseconds after the question closes is ignored; nothing is lost.
+- **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
+- **Next step:** Radu's commit. The tracker keeps epics 2, 3 and 4 blocked until epic 1 is marked done.
+- **Approval boundaries:** the status of epic 1 and the commit are Radu's.
+
 ## Refinement of epic 2, and story 1.9
 
 Updated: 2026-12-15. Base revision `fdef252`; the changes are uncommitted and documents only.

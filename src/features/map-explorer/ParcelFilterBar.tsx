@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CoverageStatus } from '@/domain/types';
 import { useUi } from '@/store';
-import { compareText, type ParcelRow } from './parcelRows';
+import { compareText, listedCrops, type ParcelRow } from './parcelRows';
 
 const STATUSES: CoverageStatus[] = ['insured', 'uninsured', 'attention'];
 
@@ -43,7 +43,7 @@ function FilterSelect<T extends string>({
   );
 }
 
-/** Search and filters of the parcel table. The lists hold only the values found in `rows`. */
+/** Search and filters of the parcel table. The lists hold the values of `rows` and the active crop. */
 export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
   const { t } = useTranslation(['mapExplorer', 'common']);
   const filters = useUi((state) => state.parcelFilters);
@@ -58,10 +58,10 @@ export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
   );
   const crops = useMemo(
     () =>
-      [...new Set(rows.flatMap(({ crop }) => crop ?? []))]
+      listedCrops(rows, filters.crop)
         .map((crop) => ({ value: crop, name: t(`common:crop.${crop}`) }))
         .sort((a, b) => compareText(a.name, b.name)),
-    [rows, t],
+    [rows, filters.crop, t],
   );
 
   return (

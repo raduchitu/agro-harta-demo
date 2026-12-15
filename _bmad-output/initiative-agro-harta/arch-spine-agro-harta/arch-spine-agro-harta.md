@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.2.0
+version: 1.3.0
 status: final
 created: 2026-12-13
 updated: 2026-12-15
@@ -240,6 +240,16 @@ An epic changes only the files in its row. Folders are under `src/` unless state
 coordinated story that lands before the parallel work continues. Epic 5 starts after them, so its
 stories may change a frozen file as coordinated work, for example `ParcelTable.tsx` in story 5.3 and
 `createMapAdapter.ts` in story 5.4.
+
+**Changed on 2026-12-15 (story 1.9),** before epics 2, 3 and 4 start. The files below stay frozen.
+
+- **Unsaved input:** Each parcel form calls `useUnsavedForm(form, unsaved)` from `@/store`. The store
+  tracks the forms one by one and holds back an action that would discard their input. It is never
+  stored in the browser (AD-10).
+- **Who asks:** `setClientFilter` and `setLayerVisible` ask by themselves. `selectParcel`,
+  `selectBlock` and `switchUser` do not: a caller wraps its whole action in `askBeforeDiscard`.
+- **One question:** `app/UnsavedDialog.tsx` in the shell serves unsaved input and the boundary edit.
+  React Router supports one blocker, so no other file calls `useBlocker`.
 
 | Folder | Frozen |
 | --- | --- |

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { NavLink, Outlet } from 'react-router';
 import { PATHS } from '@/lib/paths';
 import { usePermission } from '@/store';
+import { UnsavedDialog } from './UnsavedDialog';
 import { UserMenu } from './UserMenu';
 
 const NAV_ITEMS = ['dashboard', 'clients', 'map', 'import', 'parcel', 'insurance'] as const;
@@ -43,6 +44,7 @@ export function AppShell() {
       <main className="min-h-0 flex-1">
         <Outlet />
       </main>
+      <UnsavedDialog />
     </div>
   );
 }
