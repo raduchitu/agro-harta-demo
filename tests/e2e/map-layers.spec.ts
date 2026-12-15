@@ -43,11 +43,11 @@ test.beforeEach(async ({ page }) => {
   await openMap(page);
 });
 
-test('the screen opens with satellite view, open panels and two layer toggles', async ({
+test('the screen opens with satellite view, open panels and three layer toggles', async ({
   page,
 }) => {
   await expectStartState(page);
-  await expect(layerToggles(page)).toHaveCount(2);
+  await expect(layerToggles(page)).toHaveCount(3);
   await expect(blocks(page)).toBeChecked();
   await expect(parcels(page)).toBeChecked();
 });

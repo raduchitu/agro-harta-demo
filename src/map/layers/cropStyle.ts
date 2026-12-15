@@ -19,15 +19,16 @@ const CROP_FILL: Record<CropType, string> = {
 };
 const NO_CROP_FILL = '#0a0a0a';
 
+/** Magenta: visible on every base map, and unlike the block and insurance colours. */
+export const PARCEL_OUTLINE = { stroke: '#f21bd8', strokeWidth: 1.5 };
+
 /** The style of a parcel with this current crop, or without any crop. */
 export function parcelStyle(crop: CropType | undefined): PolygonStyle {
   return {
     fill: crop ? CROP_FILL[crop] : NO_CROP_FILL,
     // Strong enough to tell the crops apart on satellite images, which still show through.
     fillOpacity: 0.75,
-    // Magenta outline, visible on both base maps and free in the block and insurance colours.
-    stroke: '#f21bd8',
-    strokeWidth: 1.5,
+    ...PARCEL_OUTLINE,
   };
 }
 

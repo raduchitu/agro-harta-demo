@@ -5,10 +5,10 @@ the browser only: there is no backend, and all data is generated and invented.
 
 **Status: Phase 1 done, Phase 2 in progress.** The shell, the demo accounts, the data reset, the
 client tree, the map, the parcel table and two dashboard figures work. The map has layer, base map
-and panel controls, colours each parcel by its current crop, and shows physical block details and
-the details of the selected parcel. Users can record crops, treatments and observations. The last two
-tabs of the parcel details are empty until their stories. The rest of the dashboard and the other
-screens are placeholders until their phase.
+and panel controls, colours each parcel by its current crop and, on request, by its insurance
+coverage, and shows physical block details and the details of the selected parcel. Users can record
+crops, treatments and observations. The last two tabs of the parcel details are empty until their
+stories. The rest of the dashboard and the other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -33,12 +33,18 @@ identifiers with their parcel counts. Select a name to show only its parcels on 
 table, and "Șterge filtrul" to show all of them again. An account switch, a data reset and a page
 reload also clear the filter.
 
-Below the tree, "Straturi" turns the physical blocks and the parcels on and off, and "Hartă de bază"
-switches between satellite images, the street map and a plain background. Each crop type has its own
-colour on the map, and so has a parcel without a crop. The legend lists the visible blocks and the
-current crops of the parcels under the selected client, also those outside the view. The narrow bars
-beside the map collapse and expand the three panels. Leaving the map screen resets the base map and
-the panels; only a page reload resets the layers.
+Below the tree, "Straturi" turns the physical blocks, the parcels and the insurance coverage on and
+off, and "Hartă de bază" switches between satellite images, the street map and a plain background.
+Each crop type has its own colour on the map, and so has a parcel without a crop. The legend lists
+the visible blocks and the current crops of the parcels under the selected client, also those
+outside the view. The narrow bars beside the map collapse and expand the three panels. Leaving the
+map screen resets the base map and the panels; only a page reload resets the layers.
+
+"Asigurări" is off at the start. It colours the parcels under the selected client by the insurance
+status that the table shows: green for "Asigurată", red for "Neasigurată" and orange for "Necesită
+atenție". The legend then always explains all three. The layer lies over the crop colours, which
+show through and change its shades a little; turn "Parcele" off to see the coverage alone. A click
+on a parcel selects it in this layer too, and turning the layer off keeps the selection.
 
 Click a physical block to highlight it and see its id, locality and county in the "Detalii" panel,
 which opens if it is collapsed. At the opening zoom a block is only a few pixels wide, so select a
@@ -147,18 +153,16 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 ## Tests
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
-  projection, the map selection, the view of a parcel, the map legend, the crop colours, the saving
-  of a crop, the saving and deletion of a treatment, the adding of an observation, the checks of the
-  three forms, the parcel summary,
-  the insured area, the dashboard figures, the filter and order of the parcel table, the question
-  before unsaved form input is lost,
+  projection, the map selection, the view of a parcel, the map legend, the crop colours, the
+  coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
+  observation, the checks of the three forms, the parcel summary, the insured area, the dashboard
+  figures, the filter and order of the parcel table, the question before unsaved form input is lost,
   the sample SHP files, the county codes, the policy term, the area check, the date and decimal
   formats, and the edit session rules of the demo map.
-- Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
-  client tree, the map controls, the physical blocks, the parcel table, the parcel details, the
-  crops with the question before unsaved input is lost, the treatments, the observations, the
-  dashboard figures and the shared components.
-  Scenarios C and D and the first scenario F also run.
+- Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
+  the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
+  the crops with the question before unsaved input is lost, the treatments, the observations, the
+  dashboard figures and the shared components. Scenarios C and D and the first scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo

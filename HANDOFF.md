@@ -3,20 +3,29 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Story 2.5: coverage layer, refined
+## Story 2.5: coverage layer
 
-Updated: 2026-12-15. Base revision `026cbc6`; the changes are uncommitted and documents only.
+Updated: 2026-12-15. Base revision `15acd1a`; the changes are uncommitted.
 
-- **State:** refined with Radu's approval, not started. The ticket is `story-coverage-layer.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
+- **State:** done, marked with Radu's approval (one reviewer, 1 low finding in this file, fixed). The plan, `story-coverage-layer-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** the toggle "Asigurări" shows the parcels of the client selection in green, red or orange, with three fixed legend
+  entries. `useInsuranceLayers` takes each status from `useParcelSummaries`, like the table. No frozen source file changed.
 - **Owner decision:** crop colours need not be readable while the coverage layer is on.
-- **Changed:** one new requirement (the parcel outline), four new checks, two sharper ones, and the note on existing tests.
-- **Checked:** the ticket against the map code, and its demo values with the seed for 2026-12-15. No application code changed.
-  One independent reviewer: 1 finding, the outline check, fixed.
-- **Estimate only:** with well-chosen shades, a fill of about 60 to 70% opacity keeps the statuses apart over every crop colour.
-  By calculation, 15 legend entries fit at 1440 x 900. Neither was tried in a browser.
-- **Next step:** Radu's commit, then `bmad-build` for story 2.5 in a fresh chat.
-- **Approval boundaries:** the commit and the start of the story are Radu's.
+- **For story 2.6:** the layer follows a saved policy without more code. `expectColour` in `tests/e2e/support/colours.ts` checks the
+  colour of a parcel after a click on its row; give it the fills from bottom to top, with `coverageStyle(status)` last.
+  `coverage-layer.spec.ts` shows how. Steps E1 to E3 work in the application, but their scenario steps are not written:
+  scenario E stays `@pending`.
+- **For story 5.2:** `coverageStyle` in `src/map/layers/insurance.ts` has the colour of each status. `src/map/index.ts` does not
+  export it yet. The layer follows the client tree, not the filters of the table.
+- **Limit of a test helper:** `blocks` of `drawnOnMap` can also match the orange. Do not use it while the coverage layer is on.
+- **Existing tests changed:** only the number of toggles in `map-layers.spec.ts`, from two to three, with the test name.
+- **Verified locally:** `npm run check` passes (292 unit tests). `npm run test:e2e`: 157 pass; 5 scenarios stay skipped as
+  `@pending`. Checked by eye at 1440 x 900 with real tiles: each crop and "no crop" under each status on satellite, street and off,
+  the coverage alone, a selected parcel, the legend with 15 entries, and parcels 001 to 005 against the table.
+- **Not verified:** browsers other than Chromium, and the colours for people with a colour vision deficiency.
+- **Next step:** Radu's commit, then story 2.6 in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 2.6 are Radu's.
 
 ## Story 2.4: observations
 
