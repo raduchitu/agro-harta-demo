@@ -3,9 +3,24 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 2.5: coverage layer, refined
+
+Updated: 2026-12-15. Base revision `026cbc6`; the changes are uncommitted and documents only.
+
+- **State:** refined with Radu's approval, not started. The ticket is `story-coverage-layer.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
+- **Owner decision:** crop colours need not be readable while the coverage layer is on.
+- **Changed:** one new requirement (the parcel outline), four new checks, two sharper ones, and the note on existing tests.
+- **Checked:** the ticket against the map code, and its demo values with the seed for 2026-12-15. No application code changed.
+  One independent reviewer: 1 finding, the outline check, fixed.
+- **Estimate only:** with well-chosen shades, a fill of about 60 to 70% opacity keeps the statuses apart over every crop colour.
+  By calculation, 15 legend entries fit at 1440 x 900. Neither was tried in a browser.
+- **Next step:** Radu's commit, then `bmad-build` for story 2.5 in a fresh chat.
+- **Approval boundaries:** the commit and the start of the story are Radu's.
+
 ## Story 2.4: observations
 
-Updated: 2026-12-15. Base revision `eae78f5`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `026cbc6`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 1 low finding in this file, fixed). The plan, `story-observations-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
@@ -21,8 +36,7 @@ Updated: 2026-12-15. Base revision `eae78f5`; the changes are uncommitted.
   skipped as `@pending`. No existing test changed. Checked by eye at 1440 x 900: the list with all labels and a text of 120
   letters without a space, the form with its message, and the details screen.
 - **Not verified:** browsers other than Chromium, and screen readers.
-- **Next step:** Radu's commit.
-- **Approval boundaries:** the commit and the start of another story are Radu's.
+- **Next step:** none; see story 2.5.
 
 ## Story 2.3: treatments
 
