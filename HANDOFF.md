@@ -3,6 +3,22 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of epic 3: boundary editing
+
+Updated: 2026-12-15. Base revision `f01eb76`, which also holds the commit of epic 2 and story 2.6. The changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-15. The epic and its three stories are `refined: true`. No story has started.
+- **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/`.
+- **Owner decisions:** in the Notes of the epic: comparison during an edit, reset during an edit, and the warning for a smaller parcel.
+  More are in the Notes of the stories. No assumption is open.
+- **Moved:** the two entries for story 3.1 in `deferred-work.md` are now cases in its Verification table.
+- **Changed order:** story 3.3 waits for story 3.2, because both change the same toolbar and texts. Story 3.1 also names story 1.9.
+- **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the tickets against the code, the demo data
+  and Terra Draw: 6 findings, all applied; the fixes had no second review. No frozen file has to change. No application code changed, no test was run.
+- **Not verified:** the editor in a real browser; it does not exist yet.
+- **Next step:** Radu's commit, then story 3.1 in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 3.1 are Radu's.
+
 ## Epic 2: parcel records, closed
 
 Updated: 2026-12-15. Base revision `b815d82`; the change is uncommitted, together with story 2.6.
