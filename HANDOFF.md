@@ -3,6 +3,29 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of epic 2, and story 1.9
+
+Updated: 2026-12-15. Base revision `fdef252`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-15. Epic 2, its six stories and the new story 1.9 are `refined: true`.
+  None is started.
+- **Paths:** `epic-parcel-records/` and `epic-map-explorer/tickets/story-ready-for-record-forms.md`, both in
+  `_bmad-output/initiative-agro-harta/tickets/`.
+- **Owner decisions:** in the Notes of both epics and of stories 1.9 and 2.2. No assumption is open.
+- **New story 1.9:** changes frozen files for the question about unsaved input and for the crop filter. It lands
+  before epics 2, 3 and 4.
+- **Corrected:** E02-REQ-19 contradicted the dashboard rules of story 1.6. Stories 2.4, 2.5 and 2.6 missed a
+  prerequisite. Scenario C will use parcel 016; story 2.1 edits the file.
+- **Verified:** `tickets.py trace` and `status` are clean for both epics. One independent reviewer checked the
+  tickets against the code and the demo data: 8 findings, all applied; the fixes had no second review. No application code changed, no test was run.
+- **For story 3.1:** the boundary question and the new question share one dialog, because React Router supports
+  one active blocker.
+- **For the refinement of story 4.3:** a file can hold a crop season after the current year, which the form of
+  story 2.2 refuses. Say what the import does with it.
+- **Next step:** Radu's commit, then story 1.9 in a fresh chat. The tracker keeps epics 2, 3 and 4 blocked until epic 1 is
+  marked done.
+- **Approval boundaries:** the start of story 1.9, the status of epic 1 and the commit are Radu's.
+
 ## Story 1.8: message for a client without parcels
 
 Updated: 2026-12-15. Base revision `22545fb`; the changes are uncommitted.

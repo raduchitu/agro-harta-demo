@@ -109,3 +109,17 @@ after = [5]
 hitl = false
 risk = "low"
 refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "The map explorer is ready for the record forms"
+description = "The application can ask before unsaved input in a parcel form is lost, and an active crop filter always shows its crop. Both change frozen files, so they land before epics 2, 3 and 4 start."
+verify = "After story 2.2, change a crop without saving and select another parcel. The application asks first."
+covers = ["E01-REQ-37", "E01-REQ-38"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md"]
+after = [5, 7]
+hitl = false
+risk = "medium"
+refine = true
