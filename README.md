@@ -6,8 +6,8 @@ the browser only: there is no backend, and all data is generated and invented.
 **Status: Phase 1 done, Phase 2 in progress.** The shell, the demo accounts, the data reset, the
 client tree, the map, the parcel table and two dashboard figures work. The map has layer, base map
 and panel controls, colours each parcel by its current crop, and shows physical block details and
-the details of the selected parcel. Users can record crops. The other four tabs of the parcel
-details are empty until their stories. The rest of the dashboard and the other screens are
+the details of the selected parcel. Users can record crops and treatments. The last three tabs of the
+parcel details are empty until their stories. The rest of the dashboard and the other screens are
 placeholders until their phase.
 
 ## Quick start
@@ -64,7 +64,7 @@ The tabs are "General", "Culturi", "Tratamente", "Observații", "Modificări con
 "General" shows the owner, area, crop and insurance status, then every attribute of the imported file
 under its original name. Numbers have a decimal comma, yes or no values read "Da" or "Nu", and an
 empty value is a dash. Another parcel opens "General" again. The screen "Detalii parcelă" shows the
-same tabs for the selected parcel. The tabs after "Culturi" are still empty.
+same tabs for the selected parcel. The tabs after "Tratamente" are still empty.
 
 "Culturi" lists every recorded crop of the parcel, newest season first. A season is the harvest
 year, from 2000 to next year, and can have a main crop and a second crop. "Adaugă" records a crop;
@@ -74,6 +74,11 @@ and not larger than the parcel, both at two decimals. The second crop of the lat
 main crop, is the current crop: "General", the table and the map show it. A crop cannot be deleted.
 Input that is not saved is lost only after a question. A user without the permission to edit records
 sees the crops without the buttons.
+
+"Tratamente" lists the treatments of the parcel, newest date first; of two treatments with the same
+date, the one added last comes first. "Adaugă" and "Modifică" open one form. The name, category, date
+and dosage are required. The date can be in the future, but not before 1 January 2000. "Șterge"
+removes a treatment after a question. Unsaved input and the permission work as for the crops.
 
 The dashboard, "Panou general", shows the insured and uninsured hectares of the account's parcels. A
 policy counts from its start date to its end date, both included, and for at most the area of its
@@ -137,14 +142,15 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the saving
-  of a crop, the checks of the crop form, the parcel summary, the insured area, the dashboard
-  figures, the filter and order of the parcel table, the question before unsaved form input is lost,
+  of a crop, the saving and deletion of a treatment, the checks of both forms, the parcel summary,
+  the insured area, the dashboard figures, the filter and order of the parcel table, the question
+  before unsaved form input is lost,
   the sample SHP files, the county codes, the policy term, the area check, the date and decimal
   formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
   client tree, the map controls, the physical blocks, the parcel table, the parcel details, the
-  crops with the question before unsaved input is lost, the dashboard figures and the shared
-  components.
+  crops with the question before unsaved input is lost, the treatments, the dashboard figures and the
+  shared components.
   Scenario D and the first scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 

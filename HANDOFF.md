@@ -3,25 +3,32 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 2.3: treatments
+## Story 2.3: treatments
 
-Updated: 2026-12-15. Base revision `5d8bbf9`; the changes are uncommitted and documents only.
+Updated: 2026-12-15. Base revision `8a2b7f1`; the changes are uncommitted.
 
-- **State:** the story is `refined: true` and not started. Radu approved the changes on 2026-12-15.
-- **Paths:** `story-treatments.md`, `tickets.toml` and `epic-parcel-records.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/`.
-- **Owner decisions, in the Notes of the story:** the earliest treatment date is 1 January 2000 (new E02-REQ-35); of two
-  treatments with the same date, the one added last comes first; the five Romanian category names.
-- **Test cases added:** an own treatment of another parcel, an unknown id, the last treatment deleted, and no question after a save.
-- **Verified:** the ticket against the code, the demo data, the spec and scenario C. In Chromium, a typed year "26" gives the
-  date `0026-12-15`. `tickets.py trace` and `spec_lint.py` are clean. No application code changed and no test was run.
-- **For the refinement of story 2.6:** the policy dates have the same problem with a two-digit year, and no rule refuses it.
-- **Next step:** Radu's commit, then story 2.3 in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 2.3 are Radu's.
+- **State:** done, marked with Radu's approval (one reviewer, 2 findings: 1 comment fixed, 1 deferred). The plan, `story-treatments-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** the tab "Tratamente" lists the treatments, has one form to add or edit, and asks before a deletion. `saveTreatment`
+  and `deleteTreatment` check the access first. The order of the stored table is the order of adding, so an edit keeps its place.
+- **For story 2.4:** the order "newest first, then added last" is in `listedTreatments` in `treatmentForm.ts`. Scenario C stays
+  `@pending`; its steps for the treatment can use the labels in `tests/e2e/treatments.spec.ts`. In `records.ts`, the `v8 ignore`
+  pair now covers only `addObservation`.
+- **For story 2.6:** `TreatmentsTab.tsx` shows a deletion with `ConfirmDialog`; `deleteTreatment` finds the record first, then
+  checks its parcel, and an unknown id gives the same error. The policy dates have the same problem with a typed year "26", which
+  gives year 0026, and no rule refuses it. `max="9999-12-31"` on a `DateField` stops a year of five digits.
+- **Browser tests:** `openMapWith` in `treatments.spec.ts` stores its data only before the first load, so a test can reload.
+- **Verified locally:** `npm run check` passes (270 unit tests). `npm run test:e2e`: 136 pass; 6 scenarios stay skipped as
+  `@pending`. No existing test changed. Checked by eye at 1440 x 900: the form with its messages, the date error and the details
+  screen; the list and the deletion question also with a name of 100 letters without a space.
+- **Not verified:** browsers other than Chromium, and screen readers. Open in `deferred-work.md`: whether Firefox accepts a year of
+  five digits in the treatment date.
+- **Next step:** Radu's commit.
+- **Approval boundaries:** the commit and the start of another story are Radu's.
 
 ## Story 2.2: the current crop
 
-Updated: 2026-12-15. Base revision `61c726a`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `5d8bbf9`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 2 low findings: 1 fixed, 1 kept as the known limit below). The plan, `story-current-crop-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
@@ -46,7 +53,7 @@ Updated: 2026-12-15. Base revision `61c726a`; the changes are uncommitted.
 - **Not verified:** browsers other than Chromium, and the colours for people with a colour vision deficiency.
 - **Open for the refinement of other stories:** in story 4.3, what the import does with a season that the crop form refuses; in
   story 5.1, which crops "area by crop" counts.
-- **Next step:** Radu's commit.
+- **Next step:** none; see story 2.3.
 - **Approval boundaries:** the commit and the start of another story are Radu's.
 
 ## Story 2.7: a main and a second crop in one year
