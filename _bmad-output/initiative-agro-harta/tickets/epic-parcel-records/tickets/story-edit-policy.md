@@ -31,7 +31,8 @@ The insurance tab adds, edits and deletes the policy, and every view follows the
 - **E02-REQ-21 — Require values:** IF a policy field is empty, THEN the form shall name the field and save nothing.
 - **E02-REQ-21 — Reject reversed dates:** IF the end date is before the start date, THEN the form shall show an error and save nothing.
 - **E02-REQ-21 — Reject excess area:** IF the insured area exceeds the parcel area, both rounded to two decimals, THEN the form shall show an error and save nothing.
-- **E02-REQ-21 — Reject zero values:** IF the insured area or amount is not a number above zero, THEN the form shall show an error and save nothing.
+- **E02-REQ-21 — Reject a zero area:** IF the insured area is not a number above zero after rounding to two decimals, THEN the form shall show an error and save nothing.
+- **E02-REQ-21 — Reject a zero amount:** IF the insured amount is not a number above zero, THEN the form shall show an error and save nothing.
 - **E02-REQ-21 — Exclude uncultivated land:** The form shall offer every crop type except uncultivated land as the insured crop.
 - **E02-REQ-22 — Keep others read-only:** IF the user lacks the `insurance.edit` permission, THEN the insurance tab shall show the policy without edit controls.
 - **E02-REQ-24 — Delete policy:** WHEN the user confirms the deletion of a policy, the store shall remove only that policy.
@@ -66,7 +67,7 @@ Every case starts as administrator, unless it says otherwise. Parcel 002 has no 
 | E02-REQ-21, dates | End date one day before the start date; then both on one day | Error message; saved | E2E |
 | E02-REQ-21, area | 100 ha on parcel 002 | Error message; data unchanged | E2E |
 | E02-REQ-21, rounding | 20.00 ha and 20.01 ha on a parcel of 19.996 ha | Saved; error message | Unit |
-| E02-REQ-21, zero | Area `0`; amount `0` | Error message each time | E2E |
+| E02-REQ-21, zero | Area `0`; area `0,001`; amount `0` | Error message each time; data unchanged | E2E |
 | E02-REQ-21, insured crop | Open the list of insured crops | 9 crops, without "Teren necultivat" | E2E |
 | E02-REQ-22 | Farmer, own parcel 019; then own parcel 020 | The policy, then "no policy"; no add, edit, save or delete control | E2E |
 | E02-REQ-24 | Delete the policy of parcel 001 and confirm | "Neasigurată" in all four places; the insured area on the dashboard falls by 30,90 ha, within 0,01 ha; other policies are unchanged | Unit, E2E |
@@ -92,6 +93,7 @@ Verify: Run scenario E by hand.
 - Decision: the status is calculated, not typed by the user (AD-7). This differs from spec section 5.2, which lists the status among the editable fields.
 - Decision: 2026-12-13, owner — areas are compared at two decimals (AD-8). Declared areas are rounded, so an exact comparison rejects about half of the correct values.
 - The owner decisions on deletion, required fields and the insured crop are in the epic Notes.
+- Decision: 2026-12-15, owner — an insured area that rounds to 0,00 ha counts as zero, as in story 2.2.
 - The tab needs the tabs of story 2.1, so this story waits for it.
 - The demo data has no policy that starts in the future, so the test creates one.
 - `deletePolicy` receives a policy id. Check the access to the parcel behind that record.

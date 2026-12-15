@@ -53,7 +53,7 @@ An administrator registers a client and sees the parcels from a state SHP file o
 - **E04-REQ-28 — Read the crop:** WHEN the file gives a known crop code, a season and a declared area, the preview shall show that crop for the parcel.
 - **E04-REQ-29 — Accept an unknown crop:** IF the crop code is unknown, THEN the preview shall show the parcel without a crop and keep the original crop name in its attributes.
 - **E04-REQ-30 — Warn about another RO code:** IF the RO code in the file differs from the chosen RO identifier, THEN the preview shall show a warning and still allow the import.
-- **E04-REQ-31 — Store crops:** WHEN the import is stored, the store shall add a crop for each parcel whose crop was recognised.
+- **E04-REQ-31 — Store crops:** WHEN the import is stored, the store shall add a main crop for each parcel whose crop was recognised.
 
 ## Story Coverage Matrix
 
@@ -87,3 +87,4 @@ An administrator registers a client and sees the parcels from a state SHP file o
 
 - Decision: 2026-12-13, owner — replan after a real parcel file arrived: its columns are the reference import format (AD-13). Stories 4.3 and 4.4 changed; E04-REQ-24 to 31 are new.
 - Decision: 2026-12-13, owner — a different RO code in the file gives a warning and does not stop the import.
+- Decision: 2026-12-15, owner — an imported crop is a main crop. Story 2.7 adds main and second crops to the crop record and must be done before this epic starts. `tickets.toml` does not show this, because a declared dependency would make this epic wait for all of epic 2.

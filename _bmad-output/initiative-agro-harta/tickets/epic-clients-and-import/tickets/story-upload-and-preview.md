@@ -86,4 +86,5 @@ Verify: Import each of the four files in `public/samples/` up to the preview.
 - Column names, value rules and the crop codes are in AD-13. Match the crop by code: names in real files contain typing errors.
 - shpjs returns a DBF date as local midnight and a blank date as a day in 1899. Read the local parts of the date, not UTC.
 - New sample `demo-braila-apia.zip`: the AD-13 columns, no `.cpg`, invented parcels in Brăila outside every demo block, RO code RO900000005, at least one of the three new crops and one blank date. Extend `scripts/generate-sample-shp.ts` and `scripts/shapefile.ts` (date fields, optional `.cpg`), list the file in `ImportPage.tsx`, and update `tests/unit/sampleShp.test.ts`, which expects three files that all lie in demo blocks.
+- Open question: what does the import do with a crop season before 2000 or after next year? The crop form of story 2.2 refuses such a season and cannot change it on a saved crop, so that crop could never be edited.
 - Assumption: other files of this kind use the same column names. Only one real file was checked.

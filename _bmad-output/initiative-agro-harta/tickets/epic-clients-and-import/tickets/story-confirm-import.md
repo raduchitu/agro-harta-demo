@@ -26,7 +26,7 @@ Confirming stores the import and its parcels together, then opens them on the ma
 - **E04-REQ-19 — Show result:** WHEN the import is stored, the application shall offer to show the new parcels on the map.
 - **E04-REQ-20 — Survive a full store:** IF the browser storage is full, THEN the application shall show an error and keep the earlier data.
 - **E04-REQ-21 — Refuse foreign RO identifiers:** IF the RO identifier is outside the user's scope, THEN the store shall refuse the import.
-- **E04-REQ-31 — Store crops:** WHEN the import is stored, the store shall add a crop for each parcel whose crop was recognised.
+- **E04-REQ-31 — Store crops:** WHEN the import is stored, the store shall add a main crop for each parcel whose crop was recognised.
 
 ## Invariants & Boundaries
 
@@ -41,7 +41,7 @@ Confirming stores the import and its parcels together, then opens them on the ma
 | E04-REQ-19 | Follow the link | The map fits the 4 parcels; the table lists them | E2E |
 | E04-REQ-20 | Simulated quota error | Message; no partial import | Unit |
 | E04-REQ-21 | Company user, foreign RO id | `AccessDeniedError`; data unchanged | Unit |
-| E04-REQ-31 | Two parcels, one with a recognised crop | Two parcels, one new crop with its season and declared area | Unit |
+| E04-REQ-31 | Two parcels, one with a recognised crop | Two parcels, one new main crop with its season and declared area | Unit |
 
 Verify: Run scenario A by hand.
 
@@ -55,4 +55,5 @@ Verify: Run scenario A by hand.
 ## Notes
 
 - The parcel number, county, locality and crop come from the preview of story 4.3 through `ImportParcel`. This story does not read the attributes again.
+- An imported crop is a main crop (owner, 2026-12-15, Notes of epic 2). `ImportParcel` does not say so; the store action sets it.
 - Decision: 2026-12-14, owner — "show the new parcels" filters the map by the RO identifier. Parcels of an earlier import for the same RO identifier are shown too.

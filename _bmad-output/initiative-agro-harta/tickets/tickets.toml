@@ -1,4 +1,4 @@
-# Build order. Epics 2, 3 and 4 run in parallel after epic 1.
+# Build order. Epics 2, 3 and 4 run in parallel after epic 1 and story 2.7.
 
 [[epic]]
 id = 1

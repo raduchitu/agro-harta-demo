@@ -64,3 +64,4 @@ An authorised user corrects a parcel boundary and sees exactly what changed in h
 ## Notes
 
 - Decision: 2026-12-15, owner — during an edit the saved boundary stays visible under the draft, without the selection highlight. It shows what "cancel" returns to (stories 3.1 and 3.3).
+- Decision: 2026-12-15, owner — story 2.7 changes frozen files and must be done before this epic starts. `tickets.toml` does not show this, because a declared dependency would make this epic wait for all of epic 2.

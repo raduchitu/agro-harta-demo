@@ -3,9 +3,31 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Stories 2.7 and 2.2: two crops per year, and the current crop
+
+Updated: 2026-12-15. Base revision `02a7bae`; the changes are uncommitted and documents only.
+
+- **State:** neither is started. Radu approved both tickets on 2026-12-15, and they are `refined: true`:
+  `story-two-crops-per-year.md` (2.7, new) and `story-current-crop.md` (2.2), both in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
+- **Owner decisions:** in the Notes of epic 2 and of story 2.2. New: a main and a second crop per season; next year is allowed as a
+  season; the crops replace "Parcele" in the legend; an area that rounds to 0,00 ha is rejected.
+- **Order:** 2.7, then 2.2. Story 2.7 changes frozen files, so it must also be done before epics 3 and 4 start. `tickets.toml`
+  does not show that; the Notes of both epics say why.
+- **Changed in epic 4:** E04-REQ-31 and story 4.4 say that an imported crop is a main crop.
+- **Open questions added:** in story 4.3, what the import does with a season that the crop form refuses; in story 5.1, which crops
+  "area by crop" counts.
+- **Also changed with Radu's approval:** story 2.6 rejects an insured area that rounds to 0,00 ha; stories 2.3 and 2.4 test that
+  the store refuses a user without `parcels.editRecords`.
+- **Verified:** the examples of story 2.2 agree with the demo data; `spec_lint.py`, `tickets.py trace` and `status` are clean. One
+  independent reviewer checked both tickets against the code: 8 findings, all applied; the fixes had no
+  second review. No application code changed and no test was run.
+- **Next step:** Radu's commit, then the build of story 2.7 in a fresh chat.
+- **Approval boundaries:** the commit and the start of both stories are Radu's.
+
 ## Story 2.1: parcel details in tabs
 
-Updated: 2026-12-15. Base revision `08bb2a1`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `02a7bae`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 2 findings, 1 fix in the README). The plan,
   `story-parcel-details-plan.md` in
@@ -19,8 +41,7 @@ Updated: 2026-12-15. Base revision `08bb2a1`; the changes are uncommitted.
   `@pending`. No existing browser test changed. Both screens checked by eye at 1440 x 900.
 - **For the refinement of story 4.3:** JavaScript lists a column whose name is only digits, such as `2024`, before the others.
 - **Not verified:** a very long imported value without spaces in the right panel; browsers other than Chromium.
-- **Next step:** Radu's commit, then story 2.2 in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 2.2 are Radu's.
+- **Next step:** none; see story 2.2.
 
 ## Epic 1: map explorer, closed
 
@@ -85,7 +106,7 @@ Updated: 2026-12-15. Committed as `d1256f8`, and the second check of story 2.1 a
   tickets against the code and the demo data: 8 findings, all applied; the fixes had no second review. No application code changed, no test was run.
 - **For story 3.1:** the boundary question and the new question share one dialog, because React Router supports
   one active blocker.
-- **For the refinement of story 4.3:** a file can hold a crop season after the current year, which the form of
+- **For the refinement of story 4.3:** a file can hold a crop season after next year or before 2000, which the form of
   story 2.2 refuses. Say what the import does with it.
   In a small test file, shpjs read a blank number as `NaN`, a blank date as an invalid `Date` and a blank yes/no as
   `false`. `AttributeValue` has no dates; say what the import stores for each.

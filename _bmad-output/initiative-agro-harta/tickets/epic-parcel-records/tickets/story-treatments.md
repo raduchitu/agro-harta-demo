@@ -50,7 +50,7 @@ The treatments tab lists, adds, edits and deletes treatments.
 | E02-REQ-09 | Delete one of two and confirm | The other one remains | Unit, E2E |
 | E02-REQ-09, cancel | Delete and cancel | Both remain | E2E |
 | E02-REQ-10 | Save an empty form; save one with only spaces as name and dosage | Four messages; messages for name and dosage; nothing saved | E2E |
-| E02-REQ-11 | Farmer: save for a foreign parcel id; delete a foreign treatment id | `AccessDeniedError` each time; data unchanged | Unit |
+| E02-REQ-11 | Farmer: save for a foreign parcel id; delete a foreign treatment id. Farmer without `parcels.editRecords`: save and delete for an own parcel | `AccessDeniedError` each time; data unchanged | Unit |
 | E02-REQ-23 | Change the dosage of one of two treatments | Only that dosage changes; there are still two | Unit, E2E |
 | E02-REQ-25 | The farmer's stored permissions without `parcels.editRecords` | The treatments are visible; no add, edit or delete control | E2E |
 | E02-REQ-26 | Farmer, own parcel id with the id of a foreign treatment | `AccessDeniedError`; data unchanged | Unit |

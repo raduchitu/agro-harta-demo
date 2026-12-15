@@ -47,7 +47,7 @@ The observations tab adds dated notes with the author and optional labels. This 
 | E02-REQ-12, no labels | Add a note without labels | Saved | E2E |
 | E02-REQ-12, none | Parcel 017, which has no observations | A text that says so | E2E |
 | E02-REQ-13 | Save an empty note; save only spaces | Error message each time; nothing saved | E2E |
-| E02-REQ-14 | Farmer, foreign parcel id | `AccessDeniedError`; data unchanged | Unit |
+| E02-REQ-14 | Farmer, foreign parcel id; farmer without `parcels.editRecords`, own parcel | `AccessDeniedError` each time; data unchanged | Unit |
 | E02-REQ-25 | The farmer's stored permissions without `parcels.editRecords` | The observations are visible; no form | E2E |
 | E02-REQ-28 | Parcel 016 has one older note; add two today | The second new one, the first new one, the older one | E2E |
 | E02-REQ-29 | Type a text without saving; open "Panou general"; cancel | The question; the input stays | E2E |

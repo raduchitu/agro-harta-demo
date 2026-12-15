@@ -47,3 +47,7 @@ Verify: Compare the totals of each demo account with its visible parcels.
 - spec — docs/spec/agro-harta-spec.md, section 7, screen 1
 - architecture — _bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md, AD-7, AD-8
 - scenario — tests/e2e/features/e-insurance-coverage.feature, steps E6
+
+## Notes
+
+- Open question: which crops does "area by crop" count? A parcel can have a main and a second crop in one season (story 2.7), and counting both exceeds the land area.
