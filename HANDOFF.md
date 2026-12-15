@@ -3,9 +3,22 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Epic 1: map explorer, closed
+
+Updated: 2026-12-15. Base revision `79fe469`; the change is uncommitted and documents only.
+
+- **State:** marked done with Radu's approval, in `epic-map-explorer.md`. All nine stories are done. No retrospective was run.
+- **Verified locally on `79fe469`:** `npm run check` passes (199 unit tests). `npm run test:e2e`: 90 pass; 6 scenarios
+  of later epics stay skipped as `@pending`. Scenario D and the first scenario F run.
+- **No lasting browser test yet:** unsaved form input (story 2.2), dashboard figures after a policy change (story 2.6),
+  and the lock and leave question of a boundary edit (story 3.1).
+- **Not proven:** that epics 3 and 4 need no change to the frozen files. Their stories are not refined yet.
+- **Next step:** Radu's commit, then story 2.1 in a fresh chat.
+- **Approval boundaries:** the start of story 2.1 and the commit are Radu's.
+
 ## Story 1.9: ready for the record forms
 
-Updated: 2026-12-15. Base revision `d1256f8`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `79fe469`.
 
 - **State:** done, marked with Radu's approval (one reviewer, 2 findings, 2 fixes). The plan, `story-ready-for-record-forms-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-map-explorer/tickets/`, owns the status.
@@ -31,15 +44,18 @@ Updated: 2026-12-15. Base revision `d1256f8`; the changes are uncommitted.
 - **Known limits:** no lasting browser test until story 2.2, because no form exists yet. A "Back" within a few
   milliseconds after the question closes is ignored; nothing is lost.
 - **Not verified:** browsers other than Chromium, screen readers, and screens smaller than 1440 x 900.
-- **Next step:** Radu's commit. The tracker keeps epics 2, 3 and 4 blocked until epic 1 is marked done.
-- **Approval boundaries:** the status of epic 1 and the commit are Radu's.
+- **Next step:** none; committed as `79fe469`.
 
 ## Refinement of epic 2, and story 1.9
 
-Updated: 2026-12-15. Base revision `fdef252`; the changes are uncommitted and documents only.
+Updated: 2026-12-15. Committed as `d1256f8`, except the second check of story 2.1 (base revision `79fe469`),
+which is uncommitted and documents only.
 
 - **State:** approved by Radu on 2026-12-15. Epic 2, its six stories and the new story 1.9 are `refined: true`.
-  None is started.
+  Story 1.9 is done; none of epic 2 is started.
+- **Second check of story 2.1, after story 1.9:** Radu approved four changes to the ticket: imported values in the
+  Romanian style, a dash for empty text too, a test for INV-1, and a separate heading for the imported attributes.
+  Checked against the code and the demo data; no browser test was run.
 - **Paths:** `epic-parcel-records/` and `epic-map-explorer/tickets/story-ready-for-record-forms.md`, both in
   `_bmad-output/initiative-agro-harta/tickets/`.
 - **Owner decisions:** in the Notes of both epics and of stories 1.9 and 2.2. No assumption is open.
@@ -53,9 +69,10 @@ Updated: 2026-12-15. Base revision `fdef252`; the changes are uncommitted and do
   one active blocker.
 - **For the refinement of story 4.3:** a file can hold a crop season after the current year, which the form of
   story 2.2 refuses. Say what the import does with it.
-- **Next step:** Radu's commit, then story 1.9 in a fresh chat. The tracker keeps epics 2, 3 and 4 blocked until epic 1 is
-  marked done.
-- **Approval boundaries:** the start of story 1.9, the status of epic 1 and the commit are Radu's.
+  In a small test file, shpjs read a blank number as `NaN`, a blank date as an invalid `Date` and a blank yes/no as
+  `false`. `AttributeValue` has no dates; say what the import stores for each.
+- **Next step:** Radu's commit, then story 2.1 in a fresh chat.
+- **Approval boundaries:** the start of story 2.1 and the commit are Radu's.
 
 ## Story 1.8: message for a client without parcels
 
