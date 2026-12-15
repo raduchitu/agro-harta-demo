@@ -3,27 +3,37 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Stories 2.7 and 2.2: two crops per year, and the current crop
+## Story 2.7: a main and a second crop in one year
 
-Updated: 2026-12-15. Base revision `02a7bae`; the changes are uncommitted and documents only.
+Updated: 2026-12-15. Base revision `360e842`; the changes are uncommitted.
 
-- **State:** neither is started. Radu approved both tickets on 2026-12-15, and they are `refined: true`:
-  `story-two-crops-per-year.md` (2.7, new) and `story-current-crop.md` (2.2), both in
-  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`.
-- **Owner decisions:** in the Notes of epic 2 and of story 2.2. New: a main and a second crop per season; next year is allowed as a
-  season; the crops replace "Parcele" in the legend; an area that rounds to 0,00 ha is rejected.
-- **Order:** 2.7, then 2.2. Story 2.7 changes frozen files, so it must also be done before epics 3 and 4 start. `tickets.toml`
-  does not show that; the Notes of both epics say why.
-- **Changed in epic 4:** E04-REQ-31 and story 4.4 say that an imported crop is a main crop.
-- **Open questions added:** in story 4.3, what the import does with a season that the crop form refuses; in story 5.1, which crops
-  "area by crop" counts.
+- **State:** done, marked with Radu's approval (one reviewer, no findings). The plan, `story-two-crops-per-year-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** `Crop` has a required `kind`, `'main'` or `'second'`. `currentCrop` returns the second crop of the latest season, or its
+  main crop. Every demo crop is a main crop. `STORE_VERSION` is 3, so each browser gets new demo data once.
+- **Contract for story 2.2:** use `CROP_KINDS` and `CropKind` from `@/domain/types`, and `currentCrop` from `@/domain/parcel`.
+  `saveCrop` is still a stub; it must keep at most one crop of each kind per parcel and season.
+- **Contract for story 4.4:** `ImportParcel` has no `kind`; store an imported crop with `kind: 'main'`.
+- **Architecture document:** version 1.4.0 has the change in its freeze note. The files stay frozen.
+- **Verified locally:** `npm run check` passes (205 unit tests). `npm run test:e2e`: 98 pass; 6 scenarios stay skipped as `@pending`.
+  No browser test changed. The demo data differs only by the 80 marks. On the production build, data of version 2 was replaced
+  without an error, and the parcel table was the same as in a new browser.
+- **Not verified:** browsers other than Chromium.
+- **Next step:** Radu's commit, then story 2.2 in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 2.2 are Radu's.
+
+## Story 2.2: the current crop, refined
+
+Updated: 2026-12-15. Committed as `360e842`, documents only.
+
+- **State:** not started. Radu approved the ticket, `story-current-crop.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, on 2026-12-15. Story 2.7, its last
+  prerequisite, is done.
+- **Owner decisions:** in the Notes of epic 2 and of story 2.2.
+- **Open questions added in the same refinement:** in story 4.3, what the import does with a season that the crop form refuses; in
+  story 5.1, which crops "area by crop" counts.
 - **Also changed with Radu's approval:** story 2.6 rejects an insured area that rounds to 0,00 ha; stories 2.3 and 2.4 test that
-  the store refuses a user without `parcels.editRecords`.
-- **Verified:** the examples of story 2.2 agree with the demo data; `spec_lint.py`, `tickets.py trace` and `status` are clean. One
-  independent reviewer checked both tickets against the code: 8 findings, all applied; the fixes had no
-  second review. No application code changed and no test was run.
-- **Next step:** Radu's commit, then the build of story 2.7 in a fresh chat.
-- **Approval boundaries:** the commit and the start of both stories are Radu's.
+  the store refuses a user without `parcels.editRecords`; E04-REQ-31 and story 4.4 say that an imported crop is a main crop.
 
 ## Story 2.1: parcel details in tabs
 

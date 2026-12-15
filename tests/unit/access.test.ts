@@ -234,8 +234,8 @@ describe('persistence', () => {
     expect(state.data.parcels).toEqual([]);
   });
 
-  it('starts from the seed when the stored data has version 1', () => {
-    const state = createAppStore(data, () => stored(1)).getState();
+  it.each([1, 2])('starts from the seed when the stored data has version %i', (version) => {
+    const state = createAppStore(data, () => stored(version)).getState();
     expect(state.currentUserId).toBe('user-admin');
     expect(state.data.parcels).toHaveLength(data.parcels.length);
   });

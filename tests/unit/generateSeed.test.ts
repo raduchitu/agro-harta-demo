@@ -45,6 +45,10 @@ describe('generateSeed', () => {
     expect(new Set(data.crops.map(({ type }) => type))).toEqual(new Set(demoCrops));
   });
 
+  it('marks every crop as a main crop', () => {
+    expect(new Set(data.crops.map(({ kind }) => kind))).toEqual(new Set(['main']));
+  });
+
   it('uses every id once', () => {
     for (const table of Object.values(data)) {
       const ids = table.map((row: { id: string }) => row.id);

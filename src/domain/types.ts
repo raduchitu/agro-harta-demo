@@ -112,12 +112,18 @@ export const CROP_TYPES = [
 ] as const;
 export type CropType = (typeof CROP_TYPES)[number];
 
-/** At most one per parcel and season. The current crop is the latest season. */
+/** The main crop of a season, or the second crop grown after it in the same season. */
+export const CROP_KINDS = ['main', 'second'] as const;
+export type CropKind = (typeof CROP_KINDS)[number];
+
+/** At most one of each kind per parcel and season. `currentCrop` picks the one in use. */
 export interface Crop {
   id: string;
   parcelId: string;
   type: CropType;
+  /** The harvest year. */
   seasonYear: number;
+  kind: CropKind;
   cultivatedAreaHa: number;
   notes: string;
 }

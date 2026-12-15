@@ -5,14 +5,12 @@ export function effectiveGeometry(parcel: Parcel): AreaGeometry {
   return parcel.geometryModified ?? parcel.geometryOriginal;
 }
 
-/** The crop of the latest season recorded for a parcel. */
+/** The second crop of the latest season recorded for a parcel, or its main crop. */
 export function currentCrop(crops: readonly Crop[], parcelId: string): Crop | undefined {
-  return crops
-    .filter((crop) => crop.parcelId === parcelId)
-    .reduce<Crop | undefined>(
-      (latest, crop) => (!latest || crop.seasonYear > latest.seasonYear ? crop : latest),
-      undefined,
-    );
+  const ofParcel = crops.filter((crop) => crop.parcelId === parcelId);
+  const latestSeason = Math.max(...ofParcel.map((crop) => crop.seasonYear));
+  const ofLatestSeason = ofParcel.filter((crop) => crop.seasonYear === latestSeason);
+  return ofLatestSeason.find((crop) => crop.kind === 'second') ?? ofLatestSeason[0];
 }
 
 const toHundredths = (areaHa: number): number => Math.round(areaHa * 100);

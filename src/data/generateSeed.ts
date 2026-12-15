@@ -265,6 +265,7 @@ export function generateSeed({ seed = DEFAULT_SEED, referenceDate }: SeedOptions
         parcelId: parcel.id,
         type: random.pick(DEMO_CROPS),
         seasonYear: year,
+        kind: 'main',
         cultivatedAreaHa,
         notes: '',
       };

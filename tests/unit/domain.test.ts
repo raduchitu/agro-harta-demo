@@ -2,7 +2,13 @@ import type { Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { coverageStatus, policyTerm } from '@/domain/coverage';
 import { currentCrop, effectiveGeometry, exceedsArea } from '@/domain/parcel';
-import { CROP_TYPES, type Crop, type InsurancePolicy, type Parcel } from '@/domain/types';
+import {
+  CROP_TYPES,
+  type Crop,
+  type CropKind,
+  type InsurancePolicy,
+  type Parcel,
+} from '@/domain/types';
 import locale from '@/lib/locale.ro';
 
 const today = '2026-06-01';
@@ -91,11 +97,12 @@ describe('crop types', () => {
 });
 
 describe('currentCrop', () => {
-  const crop = (parcelId: string, seasonYear: number): Crop => ({
-    id: `${parcelId}-${String(seasonYear)}`,
+  const crop = (parcelId: string, seasonYear: number, kind: CropKind = 'main'): Crop => ({
+    id: `${parcelId}-${String(seasonYear)}-${kind}`,
     parcelId,
     type: 'wheat',
     seasonYear,
+    kind,
     cultivatedAreaHa: 1,
     notes: '',
   });
@@ -103,6 +110,27 @@ describe('currentCrop', () => {
   it('returns the latest season of the parcel', () => {
     const crops = [crop('a', 2025), crop('a', 2026), crop('a', 2024), crop('b', 2027)];
     expect(currentCrop(crops, 'a')?.seasonYear).toBe(2026);
+  });
+
+  it.each([
+    {
+      case: 'the second crop of the latest season',
+      crops: [crop('a', 2026, 'main'), crop('a', 2026, 'second')],
+      expected: 'a-2026-second',
+    },
+    {
+      case: 'the main crop of a season later than a second crop',
+      crops: [crop('a', 2026, 'second'), crop('a', 2027, 'main')],
+      expected: 'a-2027-main',
+    },
+    {
+      case: 'a second crop without a main crop',
+      crops: [crop('a', 2026, 'second')],
+      expected: 'a-2026-second',
+    },
+  ])('returns $case, in any order', ({ crops, expected }) => {
+    expect(currentCrop(crops, 'a')?.id).toBe(expected);
+    expect(currentCrop(crops.toReversed(), 'a')?.id).toBe(expected);
   });
 
   it('returns nothing for a parcel without crops', () => {

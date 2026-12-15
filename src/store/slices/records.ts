@@ -4,7 +4,7 @@ import type { RecordsSlice, SliceCreator } from '../types';
 // Each action starts with requireParcelAccess(get(), parcelId, 'parcels.editRecords').
 /* v8 ignore start -- stub: remove this pair with the story that implements the file. */
 export const createRecordsSlice: SliceCreator<RecordsSlice> = () => ({
-  // TODO(2.2): keep at most one crop per parcel and season.
+  // TODO(2.2): keep at most one crop of each kind per parcel and season.
   saveCrop: () => {
     throw new NotImplementedError('2.2');
   },

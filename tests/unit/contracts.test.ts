@@ -1,5 +1,6 @@
 /** Compile checks of the contracts that later epics use. `npm run typecheck` verifies them. */
 import { expect, it } from 'vitest';
+import type { Crop } from '@/domain/types';
 import type { ImportParcel } from '@/store';
 
 const parsed = {
@@ -19,4 +20,21 @@ it('an import carries the number of each parcel and an optional crop', () => {
   expect(withCrop.crop).toEqual(crop);
   expect(withoutCrop.crop).toBeNull();
   expect(withoutNumber).not.toHaveProperty('number');
+});
+
+it('a crop record says whether it is the main or the second crop', () => {
+  const unmarked = {
+    id: 'crop-1',
+    parcelId: 'parcel-001',
+    type: 'wheat',
+    seasonYear: 2026,
+    cultivatedAreaHa: 12.34,
+    notes: '',
+  } as const;
+  const marked: Crop = { ...unmarked, kind: 'second' };
+  // @ts-expect-error -- the kind is required.
+  const withoutKind: Crop = unmarked;
+
+  expect(marked.kind).toBe('second');
+  expect(withoutKind).not.toHaveProperty('kind');
 });

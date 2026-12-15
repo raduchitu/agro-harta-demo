@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.3.0
+version: 1.4.0
 status: final
 created: 2026-12-13
 updated: 2026-12-15
@@ -184,8 +184,8 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 | `parcel_nr` | Parcel number | `Parcel.number`; the row number when missing |
 | `judet` | County code, for example `DB` | `Parcel.county` |
 | `commune` | Commune | `Parcel.locality` |
-| `crop_code` | National crop code | `Crop.type`, with the table below |
-| `year` | Season | `Crop.seasonYear` |
+| `crop_code` | National crop code | `Crop.type`, with the table below. An imported crop is a main crop |
+| `year` | Season, the harvest year | `Crop.seasonYear` |
 | `area_dec` | Declared hectares | `Crop.cultivatedAreaHa` |
 | `siruta`, `bloc_nr` | Locality code and physical block number | Original attributes only: the demo blocks are invented |
 
@@ -251,6 +251,16 @@ stories may change a frozen file as coordinated work, for example `ParcelTable.t
 - **One question:** `app/UnsavedDialog.tsx` in the shell serves unsaved input and the boundary edit.
   React Router supports one blocker, so no other file calls `useBlocker`.
 
+**Changed on 2026-12-15 (story 2.7),** before epics 3 and 4 start. The files below stay frozen.
+
+- **Two crops per season:** `Crop` has a required `kind`, `'main'` or `'second'`. A parcel has at most
+  one crop of each kind per season, and a second crop needs no main crop.
+- **Current crop:** `currentCrop` in `domain/parcel.ts` returns the second crop of the latest season,
+  or its main crop. No other code chooses the current crop.
+- **Demo data and import:** Every demo crop is a main crop. `ImportParcel` has no `kind`; story 4.4
+  stores an imported crop as a main crop.
+- **Stored data:** `STORE_VERSION` is 3, so each browser gets new demo data once (AD-10).
+
 | Folder | Frozen |
 | --- | --- |
 | `src/` | `main.tsx`, `index.css`, `app/`, `auth/`, `components/ui/`, `data/`, `domain/`, `features/map-explorer/` |
@@ -299,7 +309,7 @@ erDiagram
   FARMER ||--o{ RO_IDENTIFIER : registers
   RO_IDENTIFIER ||--o{ SHP_IMPORT : receives
   SHP_IMPORT ||--o{ PARCEL : creates
-  PARCEL ||--o{ CROP : "one per season"
+  PARCEL ||--o{ CROP : "main and second per season"
   PARCEL ||--o{ TREATMENT : has
   PARCEL ||--o{ OBSERVATION : has
   PARCEL ||--o| INSURANCE_POLICY : "covered by"
