@@ -28,8 +28,9 @@ const labels = (layers: PolygonLayer[]) => legendEntries(layers).map(({ label })
 
 describe('legendEntries', () => {
   it.each([
-    [true, true, ['mapExplorer:layers.physicalBlocks', 'mapExplorer:layers.parcels']],
-    [false, true, ['mapExplorer:layers.parcels']],
+    // Without parcels, the parcel layer has no crops to list.
+    [true, true, ['mapExplorer:layers.physicalBlocks']],
+    [false, true, []],
     [true, false, ['mapExplorer:layers.physicalBlocks']],
     [false, false, []],
   ])('with blocks %s and parcels %s lists only the visible layers', (blocks, parcels, expected) => {
@@ -51,6 +52,6 @@ describe('legendEntries', () => {
 
   it('marks the entries of a dashed layer only', () => {
     const layers = [physicalBlocksLayer([], true), parcelsLayer([], [], true)];
-    expect(legendEntries(layers).map(({ dashed }) => dashed)).toEqual([true, false]);
+    expect(legendEntries(layers).map(({ dashed }) => dashed)).toEqual([true]);
   });
 });

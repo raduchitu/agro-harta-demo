@@ -4,10 +4,11 @@ A clickable prototype of a GIS platform for agricultural land and insurance in R
 the browser only: there is no backend, and all data is generated and invented.
 
 **Status: Phase 1 done, Phase 2 in progress.** The shell, the demo accounts, the data reset, the
-client tree, a read-only map, the parcel table and two dashboard figures work. The map has layer,
-base map and panel controls, and shows physical block details and the general data of the selected
-parcel. The other five tabs of the parcel details are empty until their stories. The rest of the
-dashboard and the other screens are placeholders until their phase.
+client tree, the map, the parcel table and two dashboard figures work. The map has layer, base map
+and panel controls, colours each parcel by its current crop, and shows physical block details and
+the details of the selected parcel. Users can record crops. The other four tabs of the parcel
+details are empty until their stories. The rest of the dashboard and the other screens are
+placeholders until their phase.
 
 ## Quick start
 
@@ -33,9 +34,11 @@ table, and "Șterge filtrul" to show all of them again. An account switch, a dat
 reload also clear the filter.
 
 Below the tree, "Straturi" turns the physical blocks and the parcels on and off, and "Hartă de bază"
-switches between satellite images, the street map and a plain background. The legend on the map
-explains the visible layers. The narrow bars beside the map collapse and expand the three panels.
-Leaving the map screen resets the base map and the panels; only a page reload resets the layers.
+switches between satellite images, the street map and a plain background. Each crop type has its own
+colour on the map, and so has a parcel without a crop. The legend lists the visible blocks and the
+current crops of the parcels under the selected client, also those outside the view. The narrow bars
+beside the map collapse and expand the three panels. Leaving the map screen resets the base map and
+the panels; only a page reload resets the layers.
 
 Click a physical block to highlight it and see its id, locality and county in the "Detalii" panel,
 which opens if it is collapsed. At the opening zoom a block is only a few pixels wide, so select a
@@ -60,8 +63,17 @@ the tree that does not have it.
 The tabs are "General", "Culturi", "Tratamente", "Observații", "Modificări contur" and "Asigurare".
 "General" shows the owner, area, crop and insurance status, then every attribute of the imported file
 under its original name. Numbers have a decimal comma, yes or no values read "Da" or "Nu", and an
-empty value is a dash. The other five tabs are still empty. Another parcel opens "General" again. The
-screen "Detalii parcelă" shows the same tabs for the selected parcel.
+empty value is a dash. Another parcel opens "General" again. The screen "Detalii parcelă" shows the
+same tabs for the selected parcel. The tabs after "Culturi" are still empty.
+
+"Culturi" lists every recorded crop of the parcel, newest season first. A season is the harvest
+year, from 2000 to next year, and can have a main crop and a second crop. "Adaugă" records a crop;
+for a season and kind that already have one, it replaces that crop without a question. "Modifică"
+changes the type, area and notes of a crop, but not its season or kind. The area must be above zero
+and not larger than the parcel, both at two decimals. The second crop of the latest season, or its
+main crop, is the current crop: "General", the table and the map show it. A crop cannot be deleted.
+Input that is not saved is lost only after a question. A user without the permission to edit records
+sees the crops without the buttons.
 
 The dashboard, "Panou general", shows the insured and uninsured hectares of the account's parcels. A
 policy counts from its start date to its end date, both included, and for at most the area of its
@@ -124,13 +136,15 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 ## Tests
 
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
-  projection, the map selection, the view of a parcel, the map legend, the parcel summary, the
-  insured area, the dashboard figures, the filter and order of the parcel table, the question before
-  unsaved form input is lost, the sample SHP files, the county codes, the policy term, the area
-  check, the date and decimal formats, and the edit session rules of the demo map.
+  projection, the map selection, the view of a parcel, the map legend, the crop colours, the saving
+  of a crop, the checks of the crop form, the parcel summary, the insured area, the dashboard
+  figures, the filter and order of the parcel table, the question before unsaved form input is lost,
+  the sample SHP files, the county codes, the policy term, the area check, the date and decimal
+  formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the
   client tree, the map controls, the physical blocks, the parcel table, the parcel details, the
-  dashboard figures and the shared components.
+  crops with the question before unsaved input is lost, the dashboard figures and the shared
+  components.
   Scenario D and the first scenario F also run.
   Scenarios tagged `@pending` are reported as skipped until a story implements them.
 

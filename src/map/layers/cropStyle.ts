@@ -1,20 +1,42 @@
-import type { CropType } from '@/domain/types';
+import { CROP_TYPES, type CropType } from '@/domain/types';
 import type { LegendItem, PolygonStyle } from '../adapter';
 
-/** Magenta outline, visible on both base maps and free in the block and insurance colours. */
-export const PARCEL_STYLE: PolygonStyle = {
-  fill: '#16a34a',
-  fillOpacity: 0.35,
-  stroke: '#f21bd8',
-  strokeWidth: 1.5,
+/**
+ * Chosen to differ from each other on every base map, and from the parcel outline, the highlight and
+ * the blocks. Not from the insurance colours: rapeseed and alfalfa are green, sunflower is red-brown.
+ */
+const CROP_FILL: Record<CropType, string> = {
+  wheat: '#fffbd1',
+  corn: '#1746e0',
+  sunflower: '#7a1f08',
+  rapeseed: '#86e64a',
+  barley: '#ffb0ea',
+  soybean: '#a478ff',
+  alfalfa: '#0f5a1c',
+  twoRowBarley: '#7d149c',
+  fodder: '#6cb39c',
+  uncultivated: '#a56a55',
 };
+const NO_CROP_FILL = '#0a0a0a';
 
-/** The legend of the parcel layer. */
-export const PARCEL_LEGEND: LegendItem[] = [
-  { label: 'mapExplorer:layers.parcels', style: PARCEL_STYLE },
-];
+/** The style of a parcel with this current crop, or without any crop. */
+export function parcelStyle(crop: CropType | undefined): PolygonStyle {
+  return {
+    fill: crop ? CROP_FILL[crop] : NO_CROP_FILL,
+    // Strong enough to tell the crops apart on satellite images, which still show through.
+    fillOpacity: 0.75,
+    // Magenta outline, visible on both base maps and free in the block and insurance colours.
+    stroke: '#f21bd8',
+    strokeWidth: 1.5,
+  };
+}
 
-// TODO(2.2): one colour per crop type, each with an entry in PARCEL_LEGEND.
-export function parcelStyle(_crop: CropType | undefined): PolygonStyle {
-  return PARCEL_STYLE;
+/** One entry per crop in use, in a fixed order; parcels without a crop come last. */
+export function cropLegend(currentCrops: (CropType | undefined)[]): LegendItem[] {
+  const entries: LegendItem[] = CROP_TYPES.filter((type) => currentCrops.includes(type)).map(
+    (type) => ({ label: `common:crop.${type}`, style: parcelStyle(type) }),
+  );
+  return currentCrops.includes(undefined)
+    ? [...entries, { label: 'parcelDetails:noCrop', style: parcelStyle(undefined) }]
+    : entries;
 }

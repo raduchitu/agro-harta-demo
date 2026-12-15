@@ -3,37 +3,51 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 2.2: the current crop
+
+Updated: 2026-12-15. Base revision `61c726a`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (one reviewer, 2 low findings: 1 fixed, 1 kept as the known limit below). The plan, `story-current-crop-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
+- **Built:** the tab "Culturi" lists the crops and has one form to add or edit a crop. `saveCrop` checks the access, then
+  replaces the record of the same season and kind. Each crop type has its own colour on the map; the legend lists the current crops
+  of the client selection in place of "Parcele".
+- **For stories 2.3 and 2.6:** `CropsTab.tsx` shows the pattern. The tab holds which record is edited and disables its other
+  controls; the form is mounted only while it is open and calls `useUnsavedForm` once. The checks are pure code in `cropForm.ts`.
+  `saveCrop` refuses an unknown record id and the id of another parcel with the same error.
+- **For story 2.5:** the crop fills have an opacity of 0.75 and lie below the coverage layer. Three are close to its colours:
+  rapeseed and alfalfa are green, sunflower is red-brown. Check these three by eye under the green, red and orange
+  (E02-REQ-15, "Stay readable over crops").
+- **Browser tests:** `tests/e2e/crops.spec.ts` has `openMapWith`, which stores changed demo data of today, and `expectColour`, which
+  reads the colour of a parcel from the map. After "cancel" in the question, wait until its text is gone: for a few
+  milliseconds the application drops another way out. Nothing is lost.
+- **Existing tests changed:** only the expected legend entries, in `legend.test.ts` and `map-layers.spec.ts`. The colour limits in
+  `support/map.ts` did not change.
+- **Verified locally:** `npm run check` passes (245 unit tests). `npm run test:e2e`: 122 pass; 6 scenarios stay skipped as
+  `@pending`. Checked by eye at 1440 x 900: all ten crops and a parcel without a crop on the three base maps, with a selected
+  parcel, the legend and the form.
+- **Known limit:** the form shows an area at two decimals, so saving an edit also rounds an area that was stored with more.
+- **Not verified:** browsers other than Chromium, and the colours for people with a colour vision deficiency.
+- **Open for the refinement of other stories:** in story 4.3, what the import does with a season that the crop form refuses; in
+  story 5.1, which crops "area by crop" counts.
+- **Next step:** Radu's commit.
+- **Approval boundaries:** the commit and the start of another story are Radu's.
+
 ## Story 2.7: a main and a second crop in one year
 
-Updated: 2026-12-15. Base revision `360e842`; the changes are uncommitted.
+Updated: 2026-12-15. Committed as `61c726a`.
 
 - **State:** done, marked with Radu's approval (one reviewer, no findings). The plan, `story-two-crops-per-year-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, owns the status.
 - **Built:** `Crop` has a required `kind`, `'main'` or `'second'`. `currentCrop` returns the second crop of the latest season, or its
   main crop. Every demo crop is a main crop. `STORE_VERSION` is 3, so each browser gets new demo data once.
-- **Contract for story 2.2:** use `CROP_KINDS` and `CropKind` from `@/domain/types`, and `currentCrop` from `@/domain/parcel`.
-  `saveCrop` is still a stub; it must keep at most one crop of each kind per parcel and season.
 - **Contract for story 4.4:** `ImportParcel` has no `kind`; store an imported crop with `kind: 'main'`.
 - **Architecture document:** version 1.4.0 has the change in its freeze note. The files stay frozen.
 - **Verified locally:** `npm run check` passes (205 unit tests). `npm run test:e2e`: 98 pass; 6 scenarios stay skipped as `@pending`.
   No browser test changed. The demo data differs only by the 80 marks. On the production build, data of version 2 was replaced
   without an error, and the parcel table was the same as in a new browser.
 - **Not verified:** browsers other than Chromium.
-- **Next step:** Radu's commit, then story 2.2 in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 2.2 are Radu's.
-
-## Story 2.2: the current crop, refined
-
-Updated: 2026-12-15. Committed as `360e842`, documents only.
-
-- **State:** not started. Radu approved the ticket, `story-current-crop.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-parcel-records/tickets/`, on 2026-12-15. Story 2.7, its last
-  prerequisite, is done.
-- **Owner decisions:** in the Notes of epic 2 and of story 2.2.
-- **Open questions added in the same refinement:** in story 4.3, what the import does with a season that the crop form refuses; in
-  story 5.1, which crops "area by crop" counts.
-- **Also changed with Radu's approval:** story 2.6 rejects an insured area that rounds to 0,00 ha; stories 2.3 and 2.4 test that
-  the store refuses a user without `parcels.editRecords`; E04-REQ-31 and story 4.4 say that an imported crop is a main crop.
+- **Next step:** none; see story 2.2.
 
 ## Story 2.1: parcel details in tabs
 

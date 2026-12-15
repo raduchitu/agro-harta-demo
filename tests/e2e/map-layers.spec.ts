@@ -141,10 +141,11 @@ test('the layers are drawn without base map images', async ({ page }) => {
 
 test('the legend shows a name and a sample for each visible layer', async ({ page }) => {
   const entries = legend(page).getByRole('listitem');
-  await expect(entries).toHaveText(['Blocuri fizice', 'Parcele']);
-  await expect(entries.locator('svg')).toHaveCount(2);
+  const crops = ['Grâu', 'Porumb', 'Floarea-soarelui', 'Rapiță', 'Orz', 'Soia', 'Lucernă'];
+  await expect(entries).toHaveText(['Blocuri fizice', ...crops]);
+  await expect(entries.locator('svg')).toHaveCount(8);
   await blocks(page).uncheck();
-  await expect(entries).toHaveText(['Parcele']);
+  await expect(entries).toHaveText(crops);
   await parcels(page).uncheck();
   await expect(entries).toHaveCount(0);
 });
