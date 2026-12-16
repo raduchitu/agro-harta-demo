@@ -3,19 +3,32 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 3.2: move a parcel, reset the boundary
+## Story 3.2: move a parcel, reset the boundary
 
-Updated: 2026-12-16. Base revision `dcabeee`; the changes are uncommitted and change documents only.
+Updated: 2026-12-16. Base revision `3bf629c`; the changes are uncommitted.
 
-- **State:** approved by Radu on 2026-12-16, `refined: true`. The story has not started.
-- **Path:** `story-move-and-reset.md` in `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/`.
-- **Added:** a hint for the move, a map that stays still during it, and a question that names the lost draft. The epic did not change.
-- **Verified:** in a copy outside the repository, dragging the whole parcel works with two small changes in `editSession.ts`, and the
-  36 browser tests in `boundary-edit.spec.ts` pass with them. The reset was not tried.
-- **Owner decisions:** in the Notes of the story: the parcel may end a few pixels behind the pointer, and a drag inside the
-  parcel no longer moves the map. No assumption is open.
-- **Next step:** Radu's commit, then the build in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 3.2 are Radu's.
+- **State:** done, marked with Radu's approval (one reviewer, 2 findings, both fixed, see "Fast drags"). The plan, `story-move-and-reset-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/`, owns the status.
+- **Built:** in an open edit, a drag from the inside moves the whole parcel and the map stays still; a fourth hint says so. "Resetează
+  conturul" asks first, with and without an open edit. `resetBoundary` shares the access check and the write with `saveBoundary`.
+  No frozen file changed. One existing test changed, as planned: it now expects four hints.
+- **Fast drags:** Terra Draw chooses what to drag at the first mouse move of 5 or more pixels, not at the press. A fast drag could so
+  move the parcel instead of the map, or a point instead of the parcel. `PressSelectMode` in `editSession.ts` gives it the place of the
+  press, and leaves a press beside the parcel to the map. This also ended the lag of 5 pixels that the Notes of the story accept.
+- **For story 3.3:** `BoundaryEditor` has one question for both states, and its `ConfirmDialog` is outside the parts that depend on
+  the open edit. Keep it there: otherwise the question opens again after a reset during an edit. A reset makes `geometryModified`
+  `null`, so there is nothing to compare. `boundary-edit.spec.ts` has `saveSmallerParcel`, `confirmReset` and `dashboardFigures`;
+  `support/boundary.ts` has `resetButton`.
+- **Verified locally:** `npm run check` passes (381 unit tests). `npm run test:e2e`: 226 pass; 3 scenarios stay skipped as `@pending`. Four
+  tests, for fast drags and for a press without a mouse move, fail without that fix. A drag of 40 pixels moves the parcel 40 pixels.
+  In a copy outside the repository, the browser tests failed as they should with seven parts of the change removed one at a time.
+  A script did the manual check on the production build with real tiles: 30,90 ha, moved and saved, then reset to the imported
+  boundary. By eye at 1440 x 900: the four hints, the toolbar without an edit, and both questions.
+- **Known limits:** without messages, 94 pixels are free between the editor and parcel 001. With the crossing message and the warning
+  together, the toolbar covers 58 pixels of its top, 15 more than in story 3.1. A drag in one single mouse step moves nothing.
+- **Not verified:** whether Radu did the manual check by hand; browsers other than Chromium, touch screens, and screens smaller than 1440 x 900.
+- **Next step:** Radu's commit, then story 3.3.
+- **Approval boundaries:** the commit and the start of story 3.3 are Radu's.
 
 ## Story 3.1: move, add and remove boundary points
 
@@ -26,9 +39,6 @@ Updated: 2026-12-15. Base revision `f737fbd`; the changes are uncommitted.
 - **Built:** `EditToolbar` on the map starts, saves and cancels an edit of the selected parcel, and warns about a crop or policy
   larger than the parcel. `editSession.ts` runs Terra Draw. `saveBoundary` checks the access first and writes `geometryModified`
   only. The second scenario F runs without `@pending`. No frozen file and no existing test changed.
-- **For story 3.2:** `resetBoundary` is still a stub, in its own `v8 ignore` pair. `endEdit` in `EditToolbar.tsx` ends an edit without
-  saving; a reset during an edit can use it. To drag the whole parcel, set `draggable: true` beside `selfIntersectable` in
-  `editSession.ts`; a trial on 2026-12-15 is in the Notes of story 3.2. The session reaches 10 pixels around a point, so the inside of a parcel is free for it.
 - **For story 3.3:** the draft is local state of `BoundaryEditor` and changes once per finished change. Move it to a store in the
   feature folder when the comparison needs it. `EditSession.replace` also calls `onChange`, but nothing uses or tests it
   yet, and it throws when Terra Draw refuses the boundary.

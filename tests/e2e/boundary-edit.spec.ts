@@ -3,6 +3,8 @@ import type { Polygon, Position } from 'geojson';
 import { generateSeed } from '@/data/generateSeed';
 import { CROP_TYPES, type AreaGeometry, type DemoData } from '@/domain/types';
 import { today } from '@/lib/dates';
+import { areaHa } from '@/gis/area';
+import { wgs84ToStereo70 } from '@/gis/projection';
 import { parseDecimal } from '@/lib/format';
 import { PARCEL_OUTLINE } from '@/map/layers/cropStyle';
 import { SELECTION_HIGHLIGHT } from '@/map/layers/highlight';
@@ -16,6 +18,7 @@ import {
   editor,
   middle,
   moved,
+  resetButton,
   saveButton,
   savedPointsOnMap,
   saveEdit,
@@ -64,6 +67,7 @@ const POINT_TOLERANCE_PX = 1.5;
 const HIGHLIGHT_TOLERANCE_PX = 5;
 /** Three rounded figures are compared. */
 const AREA_TOLERANCE_HA = 0.011;
+const IMPORTED_AREA = '30,90';
 
 const CROSSING =
   'Conturul se intersectează cu el însuși. Mută sau șterge un punct ca să poți salva.';
@@ -73,6 +77,8 @@ const coverage = (page: Page) => page.getByRole('checkbox', { name: 'Asigurări'
 const warning = (page: Page) => page.getByRole('status').filter({ hasText: 'mai mică decât' });
 const leaveQuestion = (page: Page) =>
   page.getByRole('dialog', { name: 'Părăsești harta?', exact: true });
+const resetQuestion = (page: Page) =>
+  page.getByRole('dialog', { name: 'Resetezi conturul?', exact: true });
 const accountMenu = (page: Page) => page.getByRole('button', { name: /^Cont:/ });
 const selectRow = (page: Page, number: string) =>
   tableRow(page, number).getByRole('button').click();
@@ -193,6 +199,32 @@ async function uninsuredHa(page: Page) {
   return parseDecimal(((await figures.last().textContent()) ?? '').replace('ha', '')) ?? NaN;
 }
 
+/** The insured and the uninsured hectares on the dashboard, as shown. */
+async function dashboardFigures(page: Page) {
+  await openScreen(page, 'Panou general');
+  const figures = page.getByRole('main').getByRole('definition');
+  await expect(figures).toHaveCount(2);
+  return figures.allTextContents();
+}
+
+/**
+ * Saves the parcel without a piece at its south-west corner. That corner is on no edge of the
+ * bounding box, so the view stays. Returns the corners, and where that one is now.
+ */
+async function saveSmallerParcel(page: Page) {
+  await startEdit(page, PARCEL);
+  const corners = await cornersOnMap(page, PARCEL);
+  const inside = moved(corners.sw, 25, -25);
+  await drag(page, corners.sw, inside);
+  await saveEdit(page);
+  return { ...corners, inside };
+}
+
+async function confirmReset(page: Page) {
+  await resetButton(page).click();
+  await resetQuestion(page).getByRole('button', { name: 'Resetează', exact: true }).click();
+}
+
 test.beforeEach(async ({ page }) => {
   await stubTiles(page);
 });
@@ -208,6 +240,7 @@ test.describe('editing points', () => {
       /^Mută un punct/,
       /^Adaugă un punct/,
       /^Șterge un punct/,
+      /^Mută toată parcela/,
     ]);
     const { sw, se, ne, nw } = await cornersOnMap(page, PARCEL);
     await expectDraftAround(page, [sw, se, ne, nw]);
@@ -371,6 +404,249 @@ test.describe('editing points', () => {
     await drag(page, across, moved(nw, 15, 15));
     await expect(editor(page).getByRole('alert')).toHaveCount(0);
     await expect(saveButton(page)).toBeEnabled();
+  });
+});
+
+test.describe('moving the whole parcel', () => {
+  test.beforeEach(async ({ page }) => {
+    await openMap(page);
+  });
+
+  test('a drag from the inside moves every point equally and keeps the area', async ({ page }) => {
+    await startEdit(page, PARCEL);
+    const { se, nw } = await cornersOnMap(page, PARCEL);
+    const inside = middle(nw, se);
+    // 15 pixels are about 100 m.
+    await drag(page, inside, moved(inside, 12, 9));
+    await saveEdit(page);
+
+    const { geometryOriginal, geometryModified } = await storedParcel(page, PARCEL);
+    const before = (geometryOriginal as Polygon).coordinates[0]?.map(wgs84ToStereo70) ?? [];
+    const after = (geometryModified as Polygon).coordinates[0]?.map(wgs84ToStereo70) ?? [];
+    expect(after).toHaveLength(before.length);
+    const shifts = after.map(([x = 0, y = 0], index) => ({
+      east: x - (before[index]?.[0] ?? 0),
+      north: y - (before[index]?.[1] ?? 0),
+    }));
+    const [first = { east: 0, north: 0 }] = shifts;
+    expect(first.east).toBeGreaterThan(0);
+    expect(first.north).toBeLessThan(0);
+    expect(Math.abs(Math.hypot(first.east, first.north) - 100)).toBeLessThan(25);
+    for (const { east, north } of shifts) {
+      expect(Math.hypot(east - first.east, north - first.north)).toBeLessThan(0.05);
+    }
+    const grown = areaHa(geometryModified as Polygon) - areaHa(geometryOriginal);
+    expect(Math.abs(grown)).toBeLessThan(0.01);
+  });
+
+  test('a slow drag moves the parcel and not the map', async ({ page }) => {
+    await selectRow(page, PARCEL);
+    const { se, nw } = await cornersOnMap(page, PARCEL);
+    const inside = middle(nw, se);
+    const pointer = moved(inside, 40, 0);
+    await page.mouse.move(pointer.x, pointer.y);
+    const mapBefore = await settledMapImage(page);
+    await startEdit(page, PARCEL);
+    const before = await draftOnMap(page);
+
+    await page.mouse.move(inside.x, inside.y);
+    await page.mouse.down();
+    await page.mouse.move(pointer.x, pointer.y, { steps: 40 });
+    await page.mouse.up();
+    const after = await draftOnMap(page);
+    const followed = (after?.left ?? 0) - (before?.left ?? 0);
+    expect(followed).toBeGreaterThan(30);
+    expect(followed).toBeLessThanOrEqual(40);
+
+    await cancelButton(page).click();
+    await page.mouse.move(pointer.x, pointer.y);
+    expect(await settledMapImage(page)).toBe(mapBefore);
+  });
+
+  test('a click inside changes nothing, and a drag beside the parcel moves the map', async ({
+    page,
+  }) => {
+    await startEdit(page, PARCEL);
+    const { sw, se, nw } = await cornersOnMap(page, PARCEL);
+    const before = await draftOnMap(page);
+    const inside = middle(nw, se);
+    await page.mouse.click(inside.x, inside.y);
+    expect(await draftOnMap(page)).toEqual(before);
+
+    const beside = moved(middle(nw, sw), -40, 0);
+    await drag(page, beside, moved(beside, -60, 30));
+    const after = await draftOnMap(page);
+    // The map moved with its content.
+    expect(Math.abs((after?.left ?? 0) - (before?.left ?? 0) + 60)).toBeLessThan(15);
+    // Only a changed draft can be saved.
+    await expect(saveButton(page)).toBeDisabled();
+  });
+
+  // A fast mouse skips pixels: its first move can end on something else than the press.
+  async function fastDrag(page: Page, from: Point, firstMove: Point, to: Point) {
+    await page.mouse.move(from.x, from.y);
+    await page.mouse.down();
+    await page.mouse.move(firstMove.x, firstMove.y);
+    await page.mouse.move(to.x, to.y, { steps: 4 });
+    await page.mouse.up();
+  }
+
+  test('a fast drag from beside the parcel into it moves the map', async ({ page }) => {
+    await startEdit(page, PARCEL);
+    const { sw, nw } = await cornersOnMap(page, PARCEL);
+    const before = await draftOnMap(page);
+    // Between the corner and the middle point, and more than 10 pixels from both.
+    const beside = moved(middle(nw, middle(nw, sw)), -8, 0);
+    await fastDrag(page, beside, moved(beside, 20, 0), moved(beside, 60, 0));
+    const after = await draftOnMap(page);
+    expect(Math.abs((after?.left ?? 0) - (before?.left ?? 0) - 60)).toBeLessThan(15);
+    await expect(saveButton(page)).toBeDisabled();
+  });
+
+  for (const [name, handleOf, inwards] of [
+    ['a corner', ({ nw }: { nw: Point; sw: Point }) => nw, { x: 13, y: 13 }],
+    ['a middle point', ({ nw, sw }: { nw: Point; sw: Point }) => middle(nw, sw), { x: 18, y: 0 }],
+  ] as const) {
+    test(`a fast drag from the inside over ${name} moves the parcel`, async ({ page }) => {
+      await startEdit(page, PARCEL);
+      const { sw, se, ne, nw } = await cornersOnMap(page, PARCEL);
+      const handle = handleOf({ nw, sw });
+      const { x, y } = inwards;
+      await fastDrag(page, moved(handle, x, y), handle, moved(handle, -x, -y));
+      await saveEdit(page);
+      const expected = [sw, se, ne, nw].map((corner) => moved(corner, -2 * x, -2 * y));
+      await expectSavedPoints(page, PARCEL, expected);
+    });
+  }
+
+  test('a press beside the parcel moves the map, also without a mouse move before it', async ({
+    page,
+  }) => {
+    await startEdit(page, PARCEL);
+    const { sw, se, ne, nw } = await cornersOnMap(page, PARCEL);
+    const pointer = moved(middle(nw, se), 16, 12);
+    await drag(page, middle(nw, se), pointer);
+    // Moves the map 100 pixels, so that the still pointer is beside the parcel.
+    await page.keyboard.press('ArrowRight');
+    const before = await draftOnMap(page);
+    expect(before?.right).toBeLessThan(pointer.x - DRAFT_TOLERANCE_PX);
+
+    await page.mouse.down();
+    await page.mouse.move(pointer.x + 60, pointer.y, { steps: 8 });
+    await page.mouse.up();
+    const after = await draftOnMap(page);
+    expect(Math.abs((after?.left ?? 0) - (before?.left ?? 0) - 60)).toBeLessThan(15);
+    await saveEdit(page);
+    const expected = [sw, se, ne, nw].map((corner) => moved(corner, 16, 12));
+    await expectSavedPoints(page, PARCEL, expected);
+  });
+});
+
+test.describe('resetting the boundary', () => {
+  test.beforeEach(async ({ page }) => {
+    await openMap(page);
+  });
+
+  test('a confirmed reset brings the imported boundary back, also after a reload', async ({
+    page,
+  }) => {
+    await selectRow(page, PARCEL);
+    const { geometryOriginal } = await storedParcel(page, PARCEL);
+    await saveSmallerParcel(page);
+    expect((await storedParcel(page, PARCEL)).geometryModified).not.toBeNull();
+    await expect(cell(page, PARCEL, AREA_COLUMN)).not.toHaveText(IMPORTED_AREA);
+
+    await confirmReset(page);
+    await expect(cell(page, PARCEL, AREA_COLUMN)).toHaveText(IMPORTED_AREA);
+    await expect(resetButton(page)).toBeDisabled();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+
+    await openMap(page);
+    await expect(cell(page, PARCEL, AREA_COLUMN)).toHaveText(IMPORTED_AREA);
+    const reset = await storedParcel(page, PARCEL);
+    expect(reset.geometryModified).toBeNull();
+    expect(JSON.stringify(reset.geometryOriginal)).toBe(JSON.stringify(geometryOriginal));
+    await selectRow(page, PARCEL);
+    await expectHighlight(page, await rowView(page, PARCEL)(parcelGeometry(PARCEL)));
+  });
+
+  test('a cancelled reset keeps the saved boundary and an open draft', async ({ page }) => {
+    const { se, ne, nw, inside } = await saveSmallerParcel(page);
+    const before = await storedText(page);
+    const cancelReset = async (text: string) => {
+      await resetButton(page).click();
+      await expect(resetQuestion(page)).toContainText(text);
+      await resetQuestion(page).getByRole('button', { name: 'Renunță', exact: true }).click();
+      await expect(page.getByRole('dialog')).toHaveCount(0);
+      expect(await storedText(page)).toBe(before);
+    };
+    await cancelReset('Conturul modificat se pierde și revine conturul importat.');
+
+    await startButton(page).click();
+    await expect(editor(page)).toBeVisible();
+    const movedNw = moved(nw, -40, -20);
+    await drag(page, nw, movedNw);
+    await cancelReset(
+      'Conturul modificat și modificările nesalvate se pierd și revine conturul importat.',
+    );
+    await expectDraftAround(page, [inside, se, ne, movedNw]);
+    await saveEdit(page);
+    await expectSavedPoints(page, PARCEL, [inside, se, ne, movedNw]);
+  });
+
+  test('a parcel without a saved change has nothing to reset', async ({ page }) => {
+    await selectRow(page, PARCEL);
+    await expect(resetButton(page)).toBeDisabled();
+    await startEdit(page, PARCEL);
+    const { nw } = await cornersOnMap(page, PARCEL);
+    await drag(page, nw, moved(nw, -20, 0));
+    await expect(saveButton(page)).toBeEnabled();
+    await expect(resetButton(page)).toBeDisabled();
+  });
+
+  test('every view follows a reset, and the warning ends', async ({ page }) => {
+    const highlightAt = (point: Point) =>
+      colourOnMap(page, hexColour(SELECTION_HIGHLIGHT.stroke), around(point));
+    const figures = await dashboardFigures(page);
+    await openMapScreen(page);
+    const { sw, inside } = await saveSmallerParcel(page);
+    await expect(warning(page)).toBeVisible();
+    await expect(parcelSummary(page).nth(AREA_IN_SUMMARY)).not.toHaveText(`${IMPORTED_AREA} ha`);
+    expect(await dashboardFigures(page)).not.toEqual(figures);
+
+    await openMapScreen(page);
+    await selectRow(page, PARCEL);
+    expect(await highlightAt(inside)).not.toBeNull();
+    expect(await highlightAt(sw)).toBeNull();
+    await confirmReset(page);
+    await expect(warning(page)).toHaveCount(0);
+    await expect(cell(page, PARCEL, AREA_COLUMN)).toHaveText(IMPORTED_AREA);
+    await expect(parcelSummary(page).nth(AREA_IN_SUMMARY)).toHaveText(`${IMPORTED_AREA} ha`);
+    expect(await highlightAt(inside)).toBeNull();
+    expect(await highlightAt(sw)).not.toBeNull();
+    expect(await dashboardFigures(page)).toEqual(figures);
+  });
+
+  test('a reset during an edit discards the draft and ends the edit', async ({ page }) => {
+    const { nw } = await saveSmallerParcel(page);
+    await startButton(page).click();
+    await expect(editor(page)).toBeVisible();
+    await drag(page, nw, moved(nw, -40, -20));
+    await resetButton(page).click();
+    await expect(resetQuestion(page)).toContainText('modificările nesalvate se pierd');
+    await resetQuestion(page).getByRole('button', { name: 'Resetează', exact: true }).click();
+
+    await expect(editor(page)).toHaveCount(0);
+    expect(await draftOnMap(page)).toBeNull();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    expect((await storedParcel(page, PARCEL)).geometryModified).toBeNull();
+    await expect(cell(page, PARCEL, AREA_COLUMN)).toHaveText(IMPORTED_AREA);
+    await expectHighlight(page, await rowView(page, PARCEL)(parcelGeometry(PARCEL)));
+
+    await selectRow(page, OTHER_PARCEL);
+    await expect(parcelSummary(page).first()).toHaveText(OTHER_PARCEL);
+    await switchAccount(page, 'user-farmer');
+    await expect(accountMenu(page)).toContainText('Fermier');
   });
 });
 
@@ -559,6 +835,23 @@ test.describe('who and what can be edited', () => {
     await expect(editor(page)).toHaveCount(0);
   });
 
+  test('a farmer without the permission has no reset control for an edited parcel', async ({
+    page,
+  }) => {
+    await openMapWith(page, 'user-farmer', (data) => ({
+      users: withoutEditPermission(data),
+      parcels: data.parcels.map((parcel) =>
+        parcel.number === FARMER_PARCEL
+          ? { ...parcel, geometryModified: parcel.geometryOriginal }
+          : parcel,
+      ),
+    }));
+    await selectRow(page, FARMER_PARCEL);
+    await expect(parcelSummary(page).first()).toHaveText(FARMER_PARCEL);
+    await expect(resetButton(page)).toHaveCount(0);
+    await expect(startButton(page)).toHaveCount(0);
+  });
+
   test('a farmer without the permission sees the warning, but no explanation', async ({ page }) => {
     await openMapWith(page, 'user-farmer', (data) => ({
       users: withoutEditPermission(data),
@@ -699,6 +992,14 @@ test.describe('after a save', () => {
 });
 
 test.describe('while an edit is open', () => {
+  test('the editor without messages covers no part of the parcel', async ({ page }) => {
+    await openMap(page);
+    await startEdit(page, PARCEL);
+    const { y, height } = await box(editor(page));
+    const { top } = await rowView(page, PARCEL)(parcelGeometry(PARCEL));
+    expect(y + height).toBeLessThan(top);
+  });
+
   test('the longest legend covers no part of the editor', async ({ page }) => {
     // Every crop and a parcel without one: more entries than the demo data has.
     await openMapWith(page, 'user-admin', ({ crops, parcels: all }) => ({

@@ -8,7 +8,7 @@ client tree, the map, the parcel table and two dashboard figures work. The map h
 and panel controls, colours each parcel by its current crop and, on request, by its insurance
 coverage, and shows physical block details and the details of the selected parcel. Users can record
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
-the boundary of a parcel on the map; the comparison with the imported boundary, in the tab
+or reset the boundary of a parcel on the map; the comparison with the imported boundary, in the tab
 "Modificări contur", follows in its story. The rest of the dashboard and the other screens are placeholders
 until their phase.
 
@@ -68,20 +68,26 @@ map. A click on the map does not move the map; it scrolls the table to the row, 
 or filter that hides it. Turning the parcels off clears the selected parcel, and so does a client in
 the tree that does not have it.
 
-With a parcel selected, "Modifică conturul" on the map opens the boundary editor. It turns the parcel
-layer on and shows the parcel in the view of a row click. Drag a point to move it, click a small
-point in the middle of a side to add one, and right-click a point to remove it; three points always
-stay. The draft is orange-red, and the saved boundary stays visible under it. "Salvează" needs a
-change and a valid shape: a boundary that crosses itself, has fewer than three different points or
-has an area of 0,00 ha cannot be saved, and a message says why. Points less than 1 mm apart count as
-one. "Renunță" discards the draft without a question. While the editor is open, the table, the client
-tree, the layers and the account menu are locked, and another screen opens only after a question.
+With a parcel selected, "Modifică conturul" on the map opens the boundary editor. It turns the
+parcel layer on and shows the parcel in the view of a row click. Drag a point to move it, click a
+small point in the middle of a side to add one, and right-click a point to remove it; three points
+always stay. Drag the inside of the parcel to move all of it: the map stays still. A drag beside the
+parcel moves the map. The draft is orange-red, and the saved boundary stays visible under it.
+"Salvează" needs a change and a valid shape: a boundary that crosses itself, has fewer than three
+different points or has an area of 0,00 ha cannot be saved, and a message says why. Points less than
+1 mm apart count as one. "Renunță" discards the draft without a question. While the editor is open,
+the table, the client tree, the layers and the account menu are locked, and another screen opens
+only after a question.
 
 A save keeps the imported boundary and stores the edited one beside it. The map, the table, "General"
 and the dashboard then use the edited boundary. If the parcel is now smaller than its current crop or
 its unexpired policy, a warning on the map names them until the areas fit again. A parcel with several
 parts or a hole cannot be edited, and the map says so. A user without the permission to edit
-boundaries sees no editor.
+boundaries sees no editor and no reset.
+
+"Resetează conturul", under "Modifică conturul" and in the open editor, brings the imported boundary
+back after a question. It is disabled while the parcel has no saved change. During an edit, the
+question says that the draft is lost too, and a confirmed reset ends the edit.
 
 The tabs are "General", "Culturi", "Tratamente", "Observații", "Modificări contur" and "Asigurare".
 "General" shows the owner, area, crop and insurance status, then every attribute of the imported file
@@ -182,16 +188,17 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the
   coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
-  observation, the saving and deletion of a policy, the saving of a boundary, the shape check of a
-  boundary, the records larger than their parcel, the checks of the four forms, the parcel
-  summary, the insured area, the dashboard figures, the filter and order of the parcel table, the
-  question before unsaved form input is lost, the sample SHP files, the county codes, the policy
+  observation, the saving and deletion of a policy, the saving and reset of a boundary, the shape
+  check of a boundary, the records larger than their parcel, the checks of the four forms, the
+  parcel summary, the insured area, the dashboard figures, the filter and order of the parcel table,
+  the question before unsaved form input is lost, the sample SHP files, the county codes, the policy
   term, the area check, the date and decimal formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
-  policy, the boundary editor with its lock and its question, the dashboard figures and the shared
-  components. Scenarios C, D, E and F also run. Scenarios tagged `@pending` are reported as skipped until a story implements them.
+  policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
+  dashboard figures and the shared components. Scenarios C, D, E and F also run. Scenarios tagged
+  `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo
 

@@ -21,6 +21,9 @@ export const saveButton = (page: Page) =>
   editor(page).getByRole('button', { name: 'Salvează', exact: true });
 export const cancelButton = (page: Page) =>
   editor(page).getByRole('button', { name: 'Renunță', exact: true });
+/** Below the start button, or in the open editor. */
+export const resetButton = (page: Page) =>
+  page.getByRole('button', { name: 'Resetează conturul', exact: true });
 
 /** Selects the parcel in the table, which also moves the map to it, and opens the editor. */
 export async function startEdit(page: Page, number: string) {

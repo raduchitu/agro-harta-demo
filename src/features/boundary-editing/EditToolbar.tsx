@@ -2,6 +2,7 @@ import type { Polygon } from 'geojson';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Message } from '@/components/ui/Message';
 import { effectiveGeometry } from '@/domain/parcel';
 import type { Parcel } from '@/domain/types';
@@ -38,13 +39,18 @@ interface OpenEdit {
 const isSameBoundary = (a: Polygon, b: Polygon): boolean =>
   JSON.stringify(a.coordinates) === JSON.stringify(b.coordinates);
 
-/** Starts, saves and cancels an edit. The selected parcel cannot change while it is open. */
+/**
+ * Starts, saves and cancels an edit, and resets the boundary. The selected parcel cannot change
+ * while an edit is open.
+ */
 function BoundaryEditor({ adapter, parcel }: { adapter: MapAdapter; parcel: Parcel }) {
   const { t } = useTranslation(['boundaryEditing', 'common']);
   const setLayerVisible = useUi((state) => state.setLayerVisible);
   const setBoundaryEditOpen = useUi((state) => state.setBoundaryEditOpen);
   const saveBoundary = useUi((state) => state.saveBoundary);
+  const resetBoundary = useUi((state) => state.resetBoundary);
   const [edit, setEdit] = useState<OpenEdit | null>(null);
+  const [askingReset, setAskingReset] = useState(false);
 
   const highlight = (parcelId: string | null) => {
     adapter.setSelection('parcels', parcelId);
@@ -73,52 +79,86 @@ function BoundaryEditor({ adapter, parcel }: { adapter: MapAdapter; parcel: Parc
     highlight(parcel.id);
   };
 
-  if (!edit) {
-    const polygon = editablePolygon(effectiveGeometry(parcel));
-    if (!polygon) return <Message kind="info">{t('notEditable')}</Message>;
-    return (
-      <Button
-        className="shadow"
-        onClick={() => {
-          startEdit(polygon);
-        }}
-      >
-        {t('edit')}
-      </Button>
-    );
-  }
-
-  const problem = shapeProblem(edit.draft);
-  const changed = !isSameBoundary(edit.start, edit.draft);
+  const polygon = editablePolygon(effectiveGeometry(parcel));
+  const problem = edit && shapeProblem(edit.draft);
+  const changed = edit !== null && !isSameBoundary(edit.start, edit.draft);
+  const resetButton = (
+    <Button
+      disabled={parcel.geometryModified === null}
+      onClick={() => {
+        setAskingReset(true);
+      }}
+    >
+      {t('reset.action')}
+    </Button>
+  );
   return (
-    <section aria-label={t('editor')} className="space-y-2 rounded bg-white p-2 shadow">
-      <ul className="text-xs text-stone-700">
-        <li>{t('hint.move')}</li>
-        <li>{t('hint.add')}</li>
-        <li>{t('hint.remove')}</li>
-      </ul>
-      {problem && <Message kind="error">{t(`problem.${problem}`)}</Message>}
-      <div className="flex justify-end gap-2">
-        <Button
-          onClick={() => {
-            endEdit(edit);
-          }}
-        >
-          {t('common:cancel')}
-        </Button>
-        <Button
-          variant="primary"
-          disabled={!changed || problem !== null}
-          onClick={() => {
-            // First the store: if it refuses, the edit stays open and the draft is not lost.
-            saveBoundary(parcel.id, edit.draft);
-            endEdit(edit);
-          }}
-        >
-          {t('common:save')}
-        </Button>
-      </div>
-    </section>
+    <>
+      {!edit && !polygon && <Message kind="info">{t('notEditable')}</Message>}
+      {!edit && polygon && (
+        <>
+          <Button
+            className="shadow"
+            onClick={() => {
+              startEdit(polygon);
+            }}
+          >
+            {t('edit')}
+          </Button>
+          {/* Only as wide as the button: the space beside it belongs to the map. White, because a
+              disabled button is half transparent. */}
+          <div className="flex w-fit rounded bg-white shadow">{resetButton}</div>
+        </>
+      )}
+      {edit && (
+        <section aria-label={t('editor')} className="space-y-2 rounded bg-white p-2 shadow">
+          <ul className="text-xs text-stone-700">
+            <li>{t('hint.move')}</li>
+            <li>{t('hint.add')}</li>
+            <li>{t('hint.remove')}</li>
+            <li>{t('hint.moveParcel')}</li>
+          </ul>
+          {problem && <Message kind="error">{t(`problem.${problem}`)}</Message>}
+          <div className="flex gap-2">
+            <div className="mr-auto">{resetButton}</div>
+            <Button
+              onClick={() => {
+                endEdit(edit);
+              }}
+            >
+              {t('common:cancel')}
+            </Button>
+            <Button
+              variant="primary"
+              disabled={!changed || problem !== null}
+              onClick={() => {
+                // First the store: if it refuses, the edit stays open and the draft is not lost.
+                saveBoundary(parcel.id, edit.draft);
+                endEdit(edit);
+              }}
+            >
+              {t('common:save')}
+            </Button>
+          </div>
+        </section>
+      )}
+      {/* Always here, also when a reset ends the edit: otherwise the dialog would be gone before it
+          reports that it closed, and would open again. */}
+      <ConfirmDialog
+        open={askingReset}
+        title={t('reset.title')}
+        text={edit ? t('reset.textWithDraft') : t('reset.text')}
+        confirmLabel={t('reset.confirm')}
+        onConfirm={() => {
+          // First the store, as for a save.
+          resetBoundary(parcel.id);
+          if (edit) endEdit(edit);
+        }}
+        onClose={() => {
+          setAskingReset(false);
+        }}
+      />
+    </>
   );
 }
 

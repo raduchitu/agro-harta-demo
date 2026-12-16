@@ -7,6 +7,15 @@ export default {
     move: 'Mută un punct: trage-l cu mouse-ul.',
     add: 'Adaugă un punct: clic pe un punct mic, la mijlocul unei laturi.',
     remove: 'Șterge un punct: clic dreapta pe el. Rămân cel puțin trei.',
+    moveParcel: 'Mută toată parcela: trage-o din interior.',
+  },
+  reset: {
+    action: 'Resetează conturul',
+    title: 'Resetezi conturul?',
+    text: 'Conturul modificat se pierde și revine conturul importat.',
+    textWithDraft:
+      'Conturul modificat și modificările nesalvate se pierd și revine conturul importat.',
+    confirm: 'Resetează',
   },
   problem: {
     tooFewPoints:
