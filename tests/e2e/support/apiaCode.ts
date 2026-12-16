@@ -2,7 +2,7 @@
 import { expect, type Page } from '@playwright/test';
 import { STORAGE_KEY, STORE_VERSION } from '@/store/createAppStore';
 import { withTwoCodes } from '../../support/twoCodes';
-import { addButton, countyField, expectSaved, hierarchy, textField } from './clients';
+import { addButton, countyField, expectSaved, form, hierarchy, textField } from './clients';
 import { clientField, confirmButton, preview } from './import';
 import { SEED } from './map';
 
@@ -32,6 +32,13 @@ export async function addFarmer(page: Page, name = NEW_FARMER, cnp = 'TEST-1001'
   await textField(page, 'Nume').fill(name);
   await textField(page, 'CNP').fill(cnp);
   await countyField(page).selectOption('Olt');
+  await expectSaved(page);
+}
+
+/** On the clients screen. The company user then sees this client too. */
+export async function shareWithCompanyUser(page: Page, name = NEW_COMPANY) {
+  await page.getByRole('button', { name: 'Modifică accesul: Mihai Agro Farm (demo)' }).click();
+  await form(page).getByRole('checkbox', { name, exact: true }).check();
   await expectSaved(page);
 }
 

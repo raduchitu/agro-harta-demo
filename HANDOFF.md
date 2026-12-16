@@ -3,9 +3,33 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 4.8: the APIA code of a client from the file
+
+Updated: 2026-12-16. Base revision `b43dcc8`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 2 findings, both fixed). The plan, `story-administrators-take-the-apia-code-of-a-client-from-the-file-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status and has the owner decisions.
+- **Built:** an administrator can open a file for a client without a code. The only valid `farm_id` of the file fills "Cod APIA (RO)", and the existing
+  button registers it. A code of another client is not filled in, and a message names that client. Other users still cannot open a file for such a client.
+- **How it works:** `roCodesIn` in `previewParcels.ts` gives the distinct valid codes of a file, also for the warning about another code. `ImportPage.tsx`
+  derives the code and its client from the open file, and `NewRoIdentifier.tsx` shows it until the user types. No effect copies it into state. Both messages
+  stand beside the field, because the preview stores its warnings with the import.
+- **Rules that the plan does not state:** a cleared field stays empty while the same file is open, and the next file can fill it, also the same
+  file opened again. The reason for a refused empty field goes away when a file fills it, and does not come back. A refused typed text keeps its reason.
+  `NewRoIdentifier.tsx` does this during render when the proposed code changes, as `useDataSession` does.
+- **Focus:** after a first code without an acknowledgment, the focus goes to "Alege fișierul". The effect of story 4.7 did this already.
+- **Existing tests changed:** only the three that the plan lists, in `shp-import.spec.ts` and `apia-code.spec.ts`. No frozen file, stored data, sample
+  file or feature file changed.
+- **Verified locally:** `npm run check` passes (806 unit tests). `npm run test:e2e`: 392 pass, none skipped, with all scenarios A to F. Before the build, 15 of
+  the first 16 new browser tests failed; the one for the company user passed, because that rule already held. Four of the five tests added after the
+  review failed before the fixes; the fifth only guards a rule that held. Seen, before these fixes, in screenshots of the production
+  build at 1440 x 900, driven by a script: the proposal, the registered code, the import, and the message with `demo-braila-apia.zip`.
+- **Not verified:** a check by hand, and browsers other than Chromium. The fixes after the review had no second review, only the full test runs.
+- **Next step:** Radu's commit. This is the last story of epic 4 in the build order; epic 5 follows.
+
 ## Story 4.5: import history
 
-Updated: 2026-12-16. Base revision `f95773e`; the changes are uncommitted.
+Updated: 2026-12-16. Base revision `f95773e`; committed as `b43dcc8`.
 
 - **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 2 findings: 1 fixed, 1 deferred). The plan, `story-import-history-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status. The owner decisions are in the Notes of the ticket.
@@ -29,7 +53,7 @@ Updated: 2026-12-16. Base revision `f95773e`; the changes are uncommitted.
 - **For story 5.1:** a feature cannot import another one, so the dashboard needs its own lookup of the client, user and count, as in `ImportHistory.tsx`.
   `useScopedData().imports` is stored oldest first. The dashboard links to each recent import, and its ticket does not say where such a link goes; the
   history has no link or page per import.
-- **Next step:** Radu's commit. Story 4.8 is next in the build order and is not refined.
+- **Next step:** none. Committed as `b43dcc8`; story 4.8 is above.
 
 ## Story 4.7: one APIA code per client, and the destination of an import
 

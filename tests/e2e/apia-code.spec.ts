@@ -329,7 +329,7 @@ test('no screen uses an old name of the code', async ({ page }) => {
   await page.keyboard.press('Escape');
 
   await openScreen(page, 'Import SHP');
-  await expect(page.getByText('Alege întâi un client cu cod APIA (RO).')).toBeVisible();
+  await expect(page.getByText('Alege întâi un client.')).toBeVisible();
   await expectNewName();
   await chooseClient(page, NEW_COMPANY);
   await newCodeField(page).press('Enter');

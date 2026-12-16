@@ -25,6 +25,7 @@ import {
   latestSeason,
   NO_ANSWER,
   resolveParcels,
+  roCodesIn,
   type LocationAnswer,
   type PreviewParcel,
 } from '@/features/shp-import/previewParcels';
@@ -392,6 +393,32 @@ const RO_1: RoIdentifier = {
   owner: { kind: 'company', id: 'company-01' },
 };
 const RO_5: RoIdentifier = { ...RO_1, id: 'ro-05', code: 'RO900000005' };
+
+describe('the valid RO codes of a file', () => {
+  const codesOf = (...farmIds: AttributeValue[]) =>
+    roCodesIn(farmIds.map((farm_id) => parsed({ farm_id })));
+
+  it('are corrected and named once each, in the order of the file', () => {
+    expect(codesOf(' ro900000098 ', 'RO900000097', 'RO900000098')).toEqual([
+      'RO900000098',
+      'RO900000097',
+    ]);
+  });
+
+  it('leave out blank and invalid cells', () => {
+    expect(codesOf(null, '', '  ', 'ABC', 'RO90000000', 900000098, 'RO900000098')).toEqual([
+      'RO900000098',
+    ]);
+  });
+
+  it('are absent without the column', () => {
+    expect(roCodesIn([parsed({ nume: 'RO900000098' })])).toEqual([]);
+  });
+
+  it('are read from a column in capital letters', () => {
+    expect(roCodesIn([parsed({ FARM_ID: 'RO900000098' })])).toEqual(['RO900000098']);
+  });
+});
 
 describe('the RO codes in the file', () => {
   const codes = (farmIds: AttributeValue[], chosen: RoIdentifier | undefined = RO_1) =>

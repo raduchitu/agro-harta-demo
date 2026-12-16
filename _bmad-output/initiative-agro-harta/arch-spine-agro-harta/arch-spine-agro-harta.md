@@ -180,7 +180,7 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 
 | Column | Meaning | Used for |
 | --- | --- | --- |
-| `farm_id` | RO code, `RO` plus at least nine digits (AD-14) | Warning when it differs from the chosen RO identifier |
+| `farm_id` | RO code, `RO` plus at least nine digits (AD-14) | Warning when it differs from the chosen RO identifier. For a client without one, the only valid code of the file is proposed to an administrator, unless another client has it; nothing is stored before the administrator registers it |
 | `parcel_nr` | Parcel number | `Parcel.number`; the row number when missing |
 | `judet` | County code, for example `DB` | `Parcel.county` |
 | `commune` | Commune | `Parcel.locality` |

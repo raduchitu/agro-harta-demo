@@ -88,6 +88,14 @@ function readCrop(
   };
 }
 
+/** Each valid RO code in the column `farm_id`, once. Any other value there is not a code. */
+export function roCodesIn(parcels: readonly ParsedParcel[]): string[] {
+  const codes = parcels
+    .map(({ attributes }) => correctedRoCode(textIn(attributes, 'farm_id')))
+    .filter((code) => code !== null);
+  return [...new Set(codes)];
+}
+
 /** The first step: what the file and the blocks tell. It does not depend on the user. */
 export function resolveParcels(
   parcels: readonly ParsedParcel[],
@@ -209,12 +217,6 @@ export function checkParcels(
   };
   if (!roIdentifier) return { ...crops, otherRoCodes: [], knownNumbers: 0 };
 
-  // Any other value in the column is not a code, so it is not compared.
-  const roCodes = new Set(
-    parcels
-      .map(({ attributes }) => correctedRoCode(textIn(attributes, 'farm_id')))
-      .filter((code) => code !== null),
-  );
   const storedNumbers = new Set(
     storedParcels
       .filter(({ roIdentifierId }) => roIdentifierId === roIdentifier.id)
@@ -222,7 +224,7 @@ export function checkParcels(
   );
   return {
     ...crops,
-    otherRoCodes: [...roCodes].filter((code) => code !== roIdentifier.code),
+    otherRoCodes: roCodesIn(parcels).filter((code) => code !== roIdentifier.code),
     knownNumbers: parcels.filter(({ number }) => storedNumbers.has(number)).length,
   };
 }

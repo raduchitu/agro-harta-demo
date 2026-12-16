@@ -10,8 +10,9 @@ import { FILE_BUTTON_ID, FileDrop } from './FileDrop';
 import { ACKNOWLEDGMENT_ID } from './ImportConfirmation';
 import { ImportHistory } from './ImportHistory';
 import { ImportResult } from './ImportResult';
-import { NewRoIdentifier } from './NewRoIdentifier';
+import { NewRoIdentifier, type FileCode } from './NewRoIdentifier';
 import { ParcelPreview } from './ParcelPreview';
+import { roCodesIn } from './previewParcels';
 
 /** Written by `npm run data:shp`. */
 const SAMPLE_FILES = [
@@ -85,7 +86,21 @@ function ImportForm() {
     clientRos.length === 1 ? clientRos[0] : clientRos.find(({ id }) => id === chosenRoId);
   const hasSeveralCodes = clientRos.length > 1;
   const hasNoCode = client !== undefined && clientRos.length === 0;
-  const missingChoice = hasSeveralCodes ? 'chooseCodeFirst' : 'chooseFirst';
+  const canAddCode = canManageClients && hasNoCode;
+  const canOpenFile = roIdentifier !== undefined || canAddCode;
+  const chooseClient = canManageClients ? 'chooseClientFirst' : 'chooseFirst';
+  const missingChoice = hasSeveralCodes ? 'chooseCodeFirst' : chooseClient;
+
+  /** The code of the open file, also when the file was opened for another client. */
+  const findFileCode = (): FileCode | null => {
+    if (file.step !== 'ready') return null;
+    const [code, ...others] = roCodesIn(file.shp.parcels);
+    if (code === undefined || others.length > 0) return null;
+    // Who manages clients has access to all of them, so no owner is missing here.
+    const holder = roIdentifiers.find((ro) => ro.code === code)?.owner;
+    const label = clients.find(({ owner }) => owner.id === holder?.id)?.label;
+    return { code, clientLabel: label ?? null };
+  };
 
   // After every render, because the file button and the acknowledgment can take the focus only once
   // no file is read.
@@ -149,19 +164,20 @@ function ImportForm() {
           {t(canManageClients ? 'noRoIdentifierManage' : 'noRoIdentifier')}
         </Message>
       )}
-      {canManageClients && hasNoCode && (
-        // Keyed, so that another client gets an empty field without a message.
+      {canAddCode && (
+        // Keyed, so that another client gets a field without the typed text and its message.
         <NewRoIdentifier
           key={clientId}
           owner={client.owner}
+          fileCode={findFileCode()}
           onAdded={() => {
             focusPending.current = true;
           }}
         />
       )}
       <FileDrop
-        disabled={!roIdentifier || file.step === 'reading'}
-        hint={t(roIdentifier ? 'dropHint' : missingChoice)}
+        disabled={!canOpenFile || file.step === 'reading'}
+        hint={t(canOpenFile ? 'dropHint' : missingChoice)}
         onFiles={(files) => void readFiles(files)}
       />
       <p className="flex flex-wrap gap-x-4 text-sm text-stone-600">

@@ -198,8 +198,9 @@ Users cannot be added or deleted, and their role cannot be changed.
 "Import SHP" previews a zipped shapefile and imports its parcels. Choose the client, then
 drop a ZIP file on the dashed area or use "Alege fișierul". The APIA code of the client is chosen at
 once and shown beside it; only a client with two codes from older data has a list. The screen offers
-only the clients of the account, farmers with their CNP, and takes no file for a client without a
-chosen code or while another file is read. The preview shows the parcels on a satellite map and in a
+only the clients of the account, farmers with their CNP. It takes no file while another one is read,
+without a client, or for a client with two codes and none chosen. For a client without a code, only
+an administrator can open a file. The preview shows the parcels on a satellite map and in a
 table with every column of the file. Dates read `15.03.2026`, and an empty value is a dash, also for
 a date before 1 January 1900. "Număr" is the column `parcel_nr`, in small or capital letters, or the
 number of the row when the file has no such value. Nothing is stored before the confirmation. An
@@ -208,6 +209,12 @@ account switch, a data reset or another screen discards the preview.
 For a client without a code, an administrator can add it here: type it in "Cod APIA (RO)" and press
 "Adaugă cod APIA (RO)". The rules are those of the clients screen. The code is stored at once, also
 without an import, and is then chosen. Other users do not see this field.
+
+The code can also come from the file. If the column `farm_id` has exactly one valid code, it fills the
+field, and the screen asks the administrator to check it and add it with the same button. Until then,
+nothing is stored and the import stays disabled. Blank and invalid values do not count, and a file
+never replaces a typed text. If the code belongs to another client, the field stays empty and the
+screen names that client. With several valid codes, the field stays empty without a message.
 
 The next three columns show what the parcel gets from the import:
 
@@ -344,10 +351,10 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
   comparison with the imported boundary, the clients screen with its form, the APIA codes and the
   access of users, the import preview with its question about missing locations, the confirmed
-  import with its link to the map, a full storage, a new APIA code, the destination and its
-  confirmation, the import history, the dashboard figures and the shared components. Scenarios A to
-  F also run. A scenario tagged `@pending` is reported as skipped until a story implements it; none
-  has the tag now.
+  import with its link to the map, a full storage, a new APIA code, typed or from the file, the
+  destination and its confirmation, the import history, the dashboard figures and the shared
+  components. Scenarios A to F also run. A scenario tagged `@pending` is reported as skipped until a
+  story implements it; none has the tag now.
 
 ## Running a demo
 

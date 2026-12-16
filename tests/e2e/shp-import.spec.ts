@@ -2,7 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { buildShapefileZip, type ShapefileRow } from '../../scripts/shapefile';
-import { addCompany, chooseClient, NEW_COMPANY } from './support/apiaCode';
+import { addCompany, chooseClient, NEW_COMPANY, shareWithCompanyUser } from './support/apiaCode';
 import { openScreen } from './support/clients';
 import {
   chooseFile,
@@ -227,6 +227,7 @@ test('a file with the official columns shows its numbers, dates and missing valu
 test('no file can be chosen or dropped before the RO identifier is chosen', async ({ page }) => {
   await page.goto('/clienti');
   await addCompany(page);
+  await shareWithCompanyUser(page);
   await openScreen(page, 'Import SHP');
   const dropEverywhere = async () => {
     await expect(fileButton(page)).toBeDisabled();
@@ -241,6 +242,9 @@ test('no file can be chosen or dropped before the RO identifier is chosen', asyn
     await expect(progress(page)).toHaveCount(0);
   };
   await holdFiles(page);
+  await dropEverywhere();
+  // An administrator could open a file for this client and take its code from it.
+  await switchAccount(page, 'user-company');
   await dropEverywhere();
   await chooseClient(page, NEW_COMPANY);
   await dropEverywhere();
@@ -363,7 +367,7 @@ test('a client without an RO identifier gets a message', async ({ page }) => {
   await expect(message).toBeVisible();
   await expect(chosenCode(page)).toHaveCount(0);
   await expect(roField(page)).toHaveCount(0);
-  await expect(fileButton(page)).toBeDisabled();
+  await expect(fileButton(page)).toBeEnabled();
 
   await clientField(page).selectOption('company-01');
   await expect(message).toHaveCount(0);

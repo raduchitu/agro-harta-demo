@@ -17,11 +17,16 @@ export default {
       invalidRoCode: 'Scrie RO urmat de cel puțin 9 cifre, de exemplu RO900000099.',
       duplicate: 'Codul APIA (RO) este deja înregistrat.',
     },
+    fromFile: 'Codul APIA (RO) a fost completat din fișier. Verifică-l, apoi adaugă-l.',
+    foreignCode:
+      'Codul APIA (RO) din fișier ({{code}}) aparține clientului {{name}}, deci nu a fost completat.',
   },
   chooseFile: 'Alege fișierul',
   dropZone: 'Zona pentru fișier',
   dropHint: 'Trage aici un fișier ZIP cu un singur strat SHP sau alege-l de pe calculator.',
   chooseFirst: 'Alege întâi un client cu cod APIA (RO).',
+  /** For administrators, who can open a file for a client without a code. */
+  chooseClientFirst: 'Alege întâi un client.',
   /** For a client with several codes from earlier data. */
   chooseCodeFirst: 'Alege întâi un cod APIA (RO) din listă.',
   samples: 'Fișiere de probă:',
