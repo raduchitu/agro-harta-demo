@@ -3,17 +3,33 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 4.4: confirm an import
+## Story 4.4: confirm an import and see the parcels
 
-Updated: 2026-12-16. Base revision `e8aaa74`; the changes are uncommitted and documents only.
+Updated: 2026-12-16. Base revision `0a395c1`; the changes are uncommitted.
 
-- **State:** approved by Radu on 2026-12-16, `refined: true`. The story is not started. The ticket is
-  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-confirm-import.md`; the owner decisions are in its Notes.
-- **Verified:** one independent reviewer found no contradiction with the epic, the architecture or the code, and 5 gaps in the Verification
-  table (1 medium, 4 low). All 5 are corrected. `spec_lint.py` and `tickets.py trace` are clean. The trial of a full storage with Zustand was
-  repeated with the same result. No application code changed, no test was run.
-- **Not verified:** a second review of the 5 corrections.
-- **Next step:** Radu's commit, then the build of story 4.4 in a fresh chat. Both need Radu's word.
+- **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 3 findings: 1 fixed, 1 deferred, 1 rejected with a reason). The plan, `story-confirm-import-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status. The owner decisions are in the Notes of the ticket.
+- **Built:** "Importă parcelele" below the preview stores the import, its parcels and their main crops in one change. The result replaces the
+  preview and links to the map, filtered by the RO identifier of the import. Administrators add an RO identifier on the import screen.
+  Scenario A runs completely, so no scenario has `@pending` now.
+- **How it works:** `confirmImport` in `store/slices/imports.ts` sets the earlier `data` object again when the browser refuses the new one, then
+  throws `RefusedError('storageFull')`. `toImportParcels` in `previewParcels.ts` gives the parcels of the request, or `null` while a location is
+  missing. `isRoCode` checks the format of a typed code; one table in `importRequest.test.ts` runs through it and `checkRoCode` of the clients screen.
+- **For story 4.5:** each record in `imports` has the file name, the UTC time, the user id, the coordinate source and the warning texts.
+  `useScopedData().imports` is limited to the clients of the user. The record has no parcel count: count the parcels by `importId`. The demo
+  data has one import per RO identifier. `TODO(4.5)` is in `ImportPage.tsx`. The result is the step `imported` of `FileState` there.
+  `storedTables` in `tests/e2e/support/import.ts` reads the tables of the browser.
+- **Existing tests changed:** no expected result. The helpers for the client and RO forms moved from `clients.spec.ts` and `client-access.spec.ts`
+  to `support/clients.ts`; `roField` of the latter is now `roCodeField`. `chooseRoIdentifier` also finds codes that the browser stores. No frozen file and no `STORE_VERSION` changed.
+- **Verified locally:** `npm run check` passes (772 unit tests). `npm run test:e2e`: 330 pass, none skipped. The full storage is tested with the real
+  quota of Chromium. In a copy outside the repository, the new unit tests failed as they should with 19 parts of the rules broken one at a time.
+  Scenario A ran twice in Chromium on the production build at 1440 x 900 with real tiles, driven by a script, with the new code from the clients
+  screen and from the import screen. Seen by eye in its screenshots: the confirm button, the result, the three messages and the map.
+- **Known limits:** a full storage while a new RO identifier is saved gives no message (AD-10). A disabled confirm
+  button does not say why; the empty fields above it do.
+- **Not verified:** a second review of the fix, whether Radu ran scenario A by hand or imported the real file, and browsers other than Chromium. `deferred-work.md`
+  has the question whether Firefox reports a full storage under another error name. The link to the map, opened in a new tab, has no client filter.
+- **Next step:** Radu's commit.
 
 ## Story 4.2: RO identifiers and user access
 
@@ -38,7 +54,7 @@ Updated: 2026-12-16. Base revision `3d30e74`; committed as `e8aaa74`.
 - **Known limits:** the account menu of a user without clients has an empty line for the clients; its file is frozen. The keyboard focus is lost when
   administrators take `users.manage` from themselves, because the list with the button goes away.
 - **Not verified:** the manual check by Radu, and browsers other than Chromium.
-- **Next step:** none. Committed as `e8aaa74`; the refinement of story 4.4 is above.
+- **Next step:** none. Committed as `e8aaa74`; story 4.4 is above.
 
 ## Story 4.1: administrators create and edit clients
 

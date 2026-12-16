@@ -1,17 +1,21 @@
 /** Story 4.1: the clients screen, and the changed clients on the other screens. */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  addButton,
   ALL_ROWS,
   branch,
+  countyField,
   expectError,
   expectRows,
   expectSaved,
   form,
   hierarchy,
+  holdingField,
   openScreen,
   row,
   storedData,
   submit,
+  textField,
   toggle,
 } from './support/clients';
 import { clientField, optionsOf } from './support/import';
@@ -32,15 +36,8 @@ const COMPANY = 'Agro Farm SRL (demo)';
 const INDEPENDENT = 'Teleorman Cereale SRL (demo)';
 const FARMER = 'Maria Ionescu (demo)';
 
-const addButton = (page: Page, type: 'holding' | 'companie' | 'fermier') =>
-  page.getByRole('button', { name: `Adaugă ${type}` });
 const editButton = (page: Page, name: string) =>
   hierarchy(page).getByRole('button', { name: `Modifică: ${name}`, exact: true });
-
-const textField = (page: Page, name: 'Nume' | 'CUI' | 'CNP') =>
-  form(page).getByRole('textbox', { name, exact: true });
-const countyField = (page: Page) => form(page).getByRole('combobox', { name: 'Județ' });
-const holdingField = (page: Page) => form(page).getByRole('combobox', { name: 'Holding' });
 
 async function moveCompany(page: Page, name: string, holding: string) {
   await editButton(page, name).click();

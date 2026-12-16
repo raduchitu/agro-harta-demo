@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/Button';
 import { Message } from '@/components/ui/Message';
 import { COUNTIES } from '@/domain/counties';
 import type { County, RoIdentifier } from '@/domain/types';
 import type { ParsedShp } from '@/gis/shpImport';
 import { today } from '@/lib/dates';
+import { RefusedError } from '@/lib/errors';
 import { boundsOf, IS_DEMO_MAP, MapView, type PolygonLayer, type PolygonStyle } from '@/map';
 import { PARCEL_OUTLINE } from '@/map/layers/cropStyle';
-import { usePhysicalBlocks, useScopedData } from '@/store';
+import { usePhysicalBlocks, useScopedData, useUi, type ImportParcel } from '@/store';
 import { cellText, cropText, parcelWarningTexts, warningTexts } from './importPreview';
 import { MissingLocation } from './MissingLocation';
 import {
@@ -18,6 +20,7 @@ import {
   checkParcels,
   NO_ANSWER,
   resolveParcels,
+  toImportParcels,
   type LocationAnswer,
   type PreviewParcel,
 } from './previewParcels';
@@ -33,18 +36,23 @@ interface ParcelPreviewProps {
   shp: ParsedShp;
   /** `undefined` while none is chosen. */
   roIdentifier: RoIdentifier | undefined;
+  /** Called after the parcels are stored for this RO identifier. */
+  onImported: (roIdentifier: RoIdentifier) => void;
 }
 
 /**
  * The parcels of a file that is not imported yet, with the warnings about them. It asks for the
- * locations that are missing. The answers live here, so that another file discards them.
+ * locations that are missing. The answers live here, so that another file discards them and a
+ * refused import keeps them.
  */
-export function ParcelPreview({ shp, roIdentifier }: ParcelPreviewProps) {
+export function ParcelPreview({ shp, roIdentifier, onImported }: ParcelPreviewProps) {
   const { t } = useTranslation('shpImport');
   const blocks = usePhysicalBlocks();
   const { parcels: storedParcels } = useScopedData();
+  const confirmImport = useUi((state) => state.confirmImport);
   const [county, setCounty] = useState<LocationAnswer<County>>(NO_ANSWER);
   const [locality, setLocality] = useState<LocationAnswer<string>>(NO_ANSWER);
+  const [storageFull, setStorageFull] = useState(false);
 
   const resolved = useMemo(
     () => resolveParcels(shp.parcels, blocks, Number(today().slice(0, 4))),
@@ -61,6 +69,25 @@ export function ParcelPreview({ shp, roIdentifier }: ParcelPreviewProps) {
       t,
     ),
   ];
+  const parcels = applyAnswers(resolved, county, locality);
+  const importParcels = toImportParcels(parcels);
+
+  const confirm = (chosen: RoIdentifier, complete: ImportParcel[]) => {
+    try {
+      confirmImport({
+        roIdentifierId: chosen.id,
+        fileName: shp.fileName,
+        crsSource: shp.crsSource,
+        warnings,
+        parcels: complete,
+      });
+    } catch (error) {
+      if (!(error instanceof RefusedError) || error.reason !== 'storageFull') throw error;
+      setStorageFull(true);
+      return;
+    }
+    onImported(chosen);
+  };
 
   return (
     <section aria-label={t('preview')} className="space-y-3">
@@ -86,13 +113,26 @@ export function ParcelPreview({ shp, roIdentifier }: ParcelPreviewProps) {
       )}
       <PreviewMap shp={shp} />
       <PreviewTable
-        parcels={applyAnswers(resolved, county, locality)}
+        parcels={parcels}
         dateColumns={shp.dateColumns}
         county={county}
         locality={locality}
         onCountyChange={setCounty}
         onLocalityChange={setLocality}
       />
+      <div className="flex items-start gap-4">
+        <Button
+          variant="primary"
+          className="shrink-0"
+          disabled={!roIdentifier || !importParcels}
+          onClick={() => {
+            if (roIdentifier && importParcels) confirm(roIdentifier, importParcels);
+          }}
+        >
+          {t('confirm')}
+        </Button>
+        {storageFull && <Message kind="error">{t('storageFull')}</Message>}
+      </div>
     </section>
   );
 }

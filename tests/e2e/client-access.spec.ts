@@ -1,6 +1,7 @@
 /** Story 4.2: RO identifiers, the users assigned to a client, and the access of each user. */
 import { expect, test, type Page } from '@playwright/test';
 import {
+  addRoCode,
   ALL_ROWS,
   branch,
   expectError,
@@ -9,6 +10,8 @@ import {
   form,
   hierarchy,
   openScreen,
+  roButton,
+  roCodeField,
   row,
   storedData,
   submit,
@@ -45,10 +48,6 @@ const NEEDS_ALL_CLIENTS =
 const LAST_ADMINISTRATOR =
   'Cel puțin un utilizator trebuie să poată administra accesul utilizatorilor.';
 
-const roButton = (page: Page, name: string) =>
-  hierarchy(page).getByRole('button', { name: `Adaugă cod RO: ${name}`, exact: true });
-const roField = (page: Page) => form(page).getByRole('textbox', { name: 'Cod RO', exact: true });
-
 const userList = (page: Page) => page.getByRole('list', { name: 'Utilizatori', exact: true });
 const accessButton = (page: Page, user: string) =>
   userList(page).getByRole('button', { name: `Modifică accesul: ${user}`, exact: true });
@@ -61,12 +60,6 @@ const ticked = (page: Page) =>
     .filter({ has: page.locator(':checked') });
 const refusal = (page: Page) => form(page).getByRole('alert');
 const importLink = (page: Page) => page.getByRole('link', { name: 'Import SHP' });
-
-async function addRoCode(page: Page, name: string, code: string) {
-  await roButton(page, name).click();
-  await roField(page).fill(code);
-  await expectSaved(page);
-}
 
 /** Clicks these checkboxes in the access form of the user, and saves. */
 async function changeAccess(page: Page, user: string, changed: string[]) {
@@ -136,13 +129,13 @@ test('the form refuses a code that exists or has another format, until it is cor
     [FARMER, 'RO9000000999', invalid],
   ] as const) {
     await roButton(page, name).click();
-    await roField(page).fill(code);
+    await roCodeField(page).fill(code);
     // No message before the first attempt to save.
-    await expectError(roField(page), '');
+    await expectError(roCodeField(page), '');
     await submit(page);
-    await expectError(roField(page), message);
-    await roField(page).fill('RO900000097');
-    await expectError(roField(page), '');
+    await expectError(roCodeField(page), message);
+    await roCodeField(page).fill('RO900000097');
+    await expectError(roCodeField(page), '');
     await page.keyboard.press('Escape');
     await expect(form(page)).toBeHidden();
   }

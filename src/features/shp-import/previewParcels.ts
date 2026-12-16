@@ -161,6 +161,33 @@ export function applyAnswers(
   }));
 }
 
+// --- For the import ----------------------------------------------------------
+
+/** The parcels as the store takes them, or `null` while one misses its county or locality. */
+export function toImportParcels(parcels: readonly PreviewParcel[]): ImportParcel[] | null {
+  const complete: ImportParcel[] = [];
+  for (const { number, geometry, attributes, county, locality, crop } of parcels) {
+    if (county.value === null || locality.value === null) return null;
+    complete.push({
+      number,
+      geometry,
+      attributes,
+      county: county.value,
+      locality: locality.value,
+      crop,
+    });
+  }
+  return complete;
+}
+
+const RO_CODE = /^RO\d{9}$/;
+
+/**
+ * Whether a typed code has the right format. Outer spaces and small letters are allowed, because
+ * the store corrects them. `features/clients/roCode.ts` has the same check; a test compares them.
+ */
+export const isRoCode = (typed: string): boolean => RO_CODE.test(typed.trim().toUpperCase());
+
 // --- Doubtful data -----------------------------------------------------------
 
 export interface ParcelCheck {
@@ -171,8 +198,6 @@ export interface ParcelCheck {
   /** Parcels of the file with a number that the RO identifier already has. */
   knownNumbers: number;
 }
-
-const RO_CODE = /^RO\d{9}$/;
 
 /**
  * What the user should check. None of it stops an import.

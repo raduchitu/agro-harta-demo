@@ -3,9 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { Message } from '@/components/ui/Message';
 import { Page } from '@/components/ui/Page';
 import { SelectField } from '@/components/ui/SelectField';
+import type { OwnerRef, RoIdentifier } from '@/domain/types';
 import { parseShpZip, ShpImportError, type ParsedShp, type ShpImportReason } from '@/gis/shpImport';
-import { useCurrentUser, usePhysicalBlocks, useScopedData } from '@/store';
+import { useCurrentUser, usePermission, usePhysicalBlocks, useScopedData } from '@/store';
 import { FileDrop } from './FileDrop';
+import { ImportResult } from './ImportResult';
+import { NewRoIdentifier } from './NewRoIdentifier';
 import { ParcelPreview } from './ParcelPreview';
 
 /** Written by `npm run data:shp`. */
@@ -28,7 +31,7 @@ function useDataSession(): number {
   return session.number;
 }
 
-// TODO(4.4): confirm. TODO(4.5): history.
+// TODO(4.5): history.
 export function ImportPage() {
   const { t } = useTranslation('shpImport');
   const session = useDataSession();
@@ -44,21 +47,27 @@ type FileState =
   | { step: 'none' }
   | { step: 'reading'; fileName: string }
   | { step: 'failed'; problem: ShpImportReason | 'severalFiles' }
-  | { step: 'ready'; shp: ParsedShp };
+  | { step: 'ready'; shp: ParsedShp }
+  | { step: 'imported'; fileName: string; count: number; roIdentifier: RoIdentifier };
 
 function ImportForm() {
   const { t } = useTranslation('shpImport');
   const { companies, farmers, roIdentifiers } = useScopedData();
+  const canManageClients = usePermission('clients.manage');
   const [clientId, setClientId] = useState('');
   const [roIdentifierId, setRoIdentifierId] = useState('');
   const [file, setFile] = useState<FileState>({ step: 'none' });
 
   // Ids have a type prefix, so a company and a farmer never have the same one.
-  const clients = [
-    ...companies.map(({ id, name }) => ({ value: id, label: name })),
+  const clients: { owner: OwnerRef; label: string }[] = [
+    ...companies.map(({ id, name }) => ({ owner: { kind: 'company' as const, id }, label: name })),
     // Two farmers can have the same name.
-    ...farmers.map(({ id, name, cnp }) => ({ value: id, label: t('farmer', { name, cnp }) })),
+    ...farmers.map(({ id, name, cnp }) => ({
+      owner: { kind: 'farmer' as const, id },
+      label: t('farmer', { name, cnp }),
+    })),
   ];
+  const chosenOwner = clients.find(({ owner }) => owner.id === clientId)?.owner;
   const clientRoIdentifiers = roIdentifiers
     .filter(({ owner }) => owner.id === clientId)
     .map(({ id, code }) => ({ value: id, label: code }));
@@ -85,7 +94,7 @@ function ImportForm() {
         <SelectField
           label={t('client')}
           value={clientId}
-          options={clients}
+          options={clients.map(({ owner, label }) => ({ value: owner.id, label }))}
           onValueChange={(id) => {
             setClientId(id);
             setRoIdentifierId('');
@@ -99,7 +108,15 @@ function ImportForm() {
           onValueChange={setRoIdentifierId}
         />
       </div>
-      {hasNoRoIdentifier && <Message kind="info">{t('noRoIdentifier')}</Message>}
+      {hasNoRoIdentifier && (
+        <Message kind="info">
+          {t(canManageClients ? 'noRoIdentifierManage' : 'noRoIdentifier')}
+        </Message>
+      )}
+      {canManageClients && chosenOwner && (
+        // Keyed, so that another client gets an empty field without a message.
+        <NewRoIdentifier key={clientId} owner={chosenOwner} onAdded={setRoIdentifierId} />
+      )}
       <FileDrop
         disabled={roIdentifierId === '' || file.step === 'reading'}
         hint={roIdentifierId === '' ? t('chooseFirst') : t('dropHint')}
@@ -124,6 +141,17 @@ function ImportForm() {
         <ParcelPreview
           shp={file.shp}
           roIdentifier={roIdentifiers.find(({ id }) => id === roIdentifierId)}
+          onImported={(roIdentifier) => {
+            const { fileName, parcels } = file.shp;
+            setFile({ step: 'imported', fileName, count: parcels.length, roIdentifier });
+          }}
+        />
+      )}
+      {file.step === 'imported' && (
+        <ImportResult
+          fileName={file.fileName}
+          count={file.count}
+          roIdentifier={file.roIdentifier}
         />
       )}
     </div>

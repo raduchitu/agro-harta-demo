@@ -9,8 +9,8 @@ and panel controls, colours each parcel by its current crop and, on request, by 
 coverage, and shows physical block details and the details of the selected parcel. Users can record
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
 or reset the boundary of a parcel on the map, and compare it with the imported one. The import
-screen reads an SHP file and previews its parcels with their location and crop, but does not store
-them yet. Administrators add and edit holdings, companies and farmers, add RO identifiers, and set
+screen reads an SHP file, previews its parcels with their location and crop, and stores them after a
+confirmation. Administrators add and edit holdings, companies and farmers, add RO identifiers, and set
 what each user may see and do. The rest of the dashboard and the insurance screen are placeholders
 until their phase.
 
@@ -171,7 +171,7 @@ client does not change the county of its parcels. Clients cannot be deleted.
 
 "Adaugă cod RO", in the row of a company or a farmer, adds an RO identifier. The code is `RO` and nine
 digits, and each code can exist only once. Small letters and outer spaces are corrected. An RO
-identifier cannot be changed or deleted.
+identifier cannot be changed or deleted. The import screen can add one too.
 
 Beside the tree, "Utilizatori" lists every user, with "Modifică accesul" for the clients and the
 permissions of each. Only a user who may manage the access of users sees this list. The rules:
@@ -185,14 +185,18 @@ The new access of another user applies at the next switch to that account, and a
 access at once. If it hides the client that filters the map or the selected parcel, these are cleared.
 Users cannot be added or deleted, and their role cannot be changed.
 
-"Import SHP" previews a zipped shapefile. Choose the client and the RO identifier, then drop a ZIP
-file on the dashed area or use "Alege fișierul". The screen offers only the clients of the account,
-farmers with their CNP, and takes no file before an RO identifier is chosen or while another file is
-read. The preview shows the parcels on a satellite map and in a table with every column of the file.
-Dates read `15.03.2026`, and an empty value is a dash, also for a date before 1 January 1900.
-"Număr" is the column `parcel_nr`, in small or capital letters, or the number of the row when the
-file has no such value. Nothing is stored yet. An account switch, a data reset or another screen
-discards the preview.
+"Import SHP" previews a zipped shapefile and imports its parcels. Choose the client and the RO
+identifier, then drop a ZIP file on the dashed area or use "Alege fișierul". The screen offers only
+the clients of the account, farmers with their CNP, and takes no file before an RO identifier is
+chosen or while another file is read. The preview shows the parcels on a satellite map and in a
+table with every column of the file. Dates read `15.03.2026`, and an empty value is a dash, also for
+a date before 1 January 1900. "Număr" is the column `parcel_nr`, in small or capital letters, or the
+number of the row when the file has no such value. Nothing is stored before the confirmation. An
+account switch, a data reset or another screen discards the preview.
+
+An administrator can also add an RO identifier here: choose the client, type the code in "Cod RO nou"
+and press "Adaugă codul RO". The rules are those of the clients screen. The code is stored at once,
+also without an import, and is then chosen. Other users do not see this field.
 
 The next three columns show what the parcel gets from the import:
 
@@ -215,6 +219,15 @@ A warning does not stop the import. The preview warns about:
 - a known crop code without a usable season, from 2000 to next year, or without an area above zero:
   the parcel gets no crop;
 - a declared area larger than the parcel, both at two decimals: the crop is kept.
+
+"Importă parcelele", below the table, stores the import with the file name, the time, the user and
+the warnings, and all its parcels, each with the boundary of the file and its crop. The button is
+disabled while no RO identifier is chosen or a parcel misses its county or locality. The preview is
+then replaced by the number of imported parcels, which stays until the next file. "Arată parcelele pe
+hartă" opens the map with the RO identifier of the import as the client filter and turns "Parcele" on;
+parcels of earlier imports for this RO identifier show too. The same file can be imported twice, and
+its parcels are then stored twice. If the storage of the browser is full, a message says so, nothing
+is stored, and the preview stays with its answers.
 
 The file needs one layer with polygons, in a `.shp` and a `.dbf` file. The `.prj` file decides the
 position:
@@ -295,22 +308,23 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the
   coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
   observation, the saving and deletion of a policy, the saving of a holding, a company and a farmer,
-  the adding of an RO identifier, the change of the access of a user, the saving and reset of a
-  boundary, the shape check of a boundary, the difference of two boundaries and its layers, the
-  records larger than their parcel, the checks of the seven forms, the parcel summary, the insured
-  area, the dashboard figures, the filter and order of the parcel table, the question before unsaved
-  form input is lost, the sample SHP files, the SHP import with damaged files and other projections,
-  the texts of its preview, the location, crop and warnings of the previewed parcels, the county
-  codes, the policy term, the area check, the date and decimal formats, and the edit session rules
-  of the demo map.
+  the adding of an RO identifier, the change of the access of a user, the import of parcels with a
+  full storage, the saving and reset of a boundary, the shape check of a boundary, the difference of
+  two boundaries and its layers, the records larger than their parcel, the checks of the seven
+  forms, the parcel summary, the insured area, the dashboard figures, the filter and order of the
+  parcel table, the question before unsaved form input is lost, the sample SHP files, the SHP import
+  with damaged files and other projections, the texts of its preview, the location, crop and
+  warnings of the previewed parcels, the county codes, the policy term, the area check, the date and
+  decimal formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
   comparison with the imported boundary, the clients screen with its form, the RO identifiers and
-  the access of users, the import preview with its question about missing locations, the dashboard
-  figures and the shared components. Scenarios B to F and the second scenario A also run. Scenarios
-  tagged `@pending` are reported as skipped until a story implements them.
+  the access of users, the import preview with its question about missing locations, the confirmed
+  import with its link to the map, a full storage and a new RO identifier, the dashboard figures and
+  the shared components. Scenarios A to F also run. A scenario tagged `@pending` is reported as
+  skipped until a story implements it; none has the tag now.
 
 ## Running a demo
 

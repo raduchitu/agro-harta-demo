@@ -1,7 +1,9 @@
 /** Helpers for the import screen, shared by the browser tests and the scenario steps. */
 import path from 'node:path';
 import { expect, type Locator, type Page } from '@playwright/test';
-import { SEED } from './map';
+import type { AreaGeometry, DemoData } from '@/domain/types';
+import { STORAGE_KEY } from '@/store/createAppStore';
+import { drawnOnMap, fittedView, map, SEED, settledMapImage, zoomOut } from './map';
 
 const SAMPLES_DIR = path.resolve(import.meta.dirname, '../../../public/samples');
 export const samplePath = (fileName: string) => path.join(SAMPLES_DIR, fileName);
@@ -23,9 +25,28 @@ export const warnings = (page: Page) => preview(page).getByRole('status');
 /** The options of a field, without "Alege". */
 export const optionsOf = (field: Locator) => field.locator('option:not([value=""])');
 
+export const newCodeField = (page: Page) => page.getByRole('textbox', { name: 'Cod RO nou' });
+export const addCodeButton = (page: Page) => page.getByRole('button', { name: 'Adaugă codul RO' });
+export const confirmButton = (page: Page) =>
+  preview(page).getByRole('button', { name: 'Importă parcelele' });
+export const mapLink = (page: Page) => page.getByRole('link', { name: 'Arată parcelele pe hartă' });
+/** What the screen says after an import. */
+export const importResult = (page: Page) =>
+  page
+    .getByRole('status')
+    .filter({ has: mapLink(page) })
+    .getByRole('paragraph');
+
+/** The tables in the browser. It stores them at the first change; until then, the demo data. */
+export async function storedTables(page: Page): Promise<DemoData> {
+  const stored = await page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
+  return stored === null ? SEED : (JSON.parse(stored) as { state: { data: DemoData } }).state.data;
+}
+
 /** Chooses the client of this RO identifier, then the RO identifier. */
 export async function chooseRoIdentifier(page: Page, roCode: string) {
-  const ro = SEED.roIdentifiers.find(({ code }) => code === roCode);
+  const { roIdentifiers } = await storedTables(page);
+  const ro = roIdentifiers.find(({ code }) => code === roCode);
   if (!ro) throw new Error(`No RO identifier ${roCode}`);
   await clientField(page).selectOption(ro.owner.id);
   await roField(page).selectOption({ label: roCode });
@@ -66,4 +87,34 @@ export async function expectPreview(page: Page, fileName: string, count: number)
   );
   await expect(previewRows(page)).toHaveCount(count);
   await expect(previewMap(page)).toHaveAttribute('data-ready', 'true');
+}
+
+/** The width of an outline, and the blending at its edge. */
+const OUTLINE_TOLERANCE_PX = 5;
+
+/** Follows the link of the result to the map. */
+export async function openImportedParcels(page: Page) {
+  await mapLink(page).click();
+  await expect(page).toHaveURL('/harta');
+  await expect(map(page)).toHaveAttribute('data-ready', 'true');
+}
+
+/** The map screen was fitted to these parcels and draws no other ones. It is zoomed out after. */
+export async function expectMapFits(page: Page, geometries: AreaGeometry[]) {
+  await settledMapImage(page);
+  // The labels at the edges of the fitted map would hide a part of the outlines.
+  await zoomOut(page);
+  const areaOf = await fittedView(page, geometries, 1);
+  const areas = await Promise.all(geometries.map(areaOf));
+  const { parcels: drawn } = await drawnOnMap(page);
+  if (!drawn) throw new Error('No parcel is drawn');
+  const distances = {
+    left: drawn.left - Math.min(...areas.map(({ left }) => left)),
+    top: drawn.top - Math.min(...areas.map(({ top }) => top)),
+    right: drawn.right - Math.max(...areas.map(({ right }) => right)),
+    bottom: drawn.bottom - Math.max(...areas.map(({ bottom }) => bottom)),
+  };
+  for (const [edge, distance] of Object.entries(distances)) {
+    expect(Math.abs(distance), `${edge} edge`).toBeLessThanOrEqual(OUTLINE_TOLERANCE_PX);
+  }
 }

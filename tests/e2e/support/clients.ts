@@ -44,6 +44,24 @@ export async function expectSaved(page: Page) {
   await expect(form(page)).toBeHidden();
 }
 
+export const addButton = (page: Page, type: 'holding' | 'companie' | 'fermier') =>
+  page.getByRole('button', { name: `Adaugă ${type}` });
+export const textField = (page: Page, name: 'Nume' | 'CUI' | 'CNP') =>
+  form(page).getByRole('textbox', { name, exact: true });
+export const countyField = (page: Page) => form(page).getByRole('combobox', { name: 'Județ' });
+export const holdingField = (page: Page) => form(page).getByRole('combobox', { name: 'Holding' });
+
+export const roButton = (page: Page, name: string) =>
+  hierarchy(page).getByRole('button', { name: `Adaugă cod RO: ${name}`, exact: true });
+export const roCodeField = (page: Page) =>
+  form(page).getByRole('textbox', { name: 'Cod RO', exact: true });
+
+export async function addRoCode(page: Page, name: string, code: string) {
+  await roButton(page, name).click();
+  await roCodeField(page).fill(code);
+  await expectSaved(page);
+}
+
 /** The message beside the field, which a screen reader reads with the field. */
 export const expectError = (field: Locator, message: string) =>
   expect(field).toHaveAccessibleDescription(message);

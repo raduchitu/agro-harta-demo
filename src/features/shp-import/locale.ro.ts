@@ -5,6 +5,17 @@ export default {
   roIdentifier: 'Identificator RO',
   noRoIdentifier:
     'Clientul ales nu are niciun identificator RO, deci nu se poate importa un fișier pentru el.',
+  // Both texts start with the same words.
+  noRoIdentifierManage:
+    'Clientul ales nu are niciun identificator RO. Adaugă mai jos un cod, ca să poți importa un fișier pentru el.',
+  newRoIdentifier: {
+    code: 'Cod RO nou',
+    add: 'Adaugă codul RO',
+    errors: {
+      invalid: 'Scrie RO și nouă cifre, de exemplu RO900000099.',
+      duplicate: 'Codul RO este deja înregistrat.',
+    },
+  },
   chooseFile: 'Alege fișierul',
   dropZone: 'Zona pentru fișier',
   dropHint: 'Trage aici un fișier ZIP cu un singur strat SHP sau alege-l de pe calculator.',
@@ -73,6 +84,13 @@ export default {
   countyOf: 'Județ, parcela {{number}}',
   localityOf: 'Localitate, parcela {{number}}',
   cropValue: '{{name}}, {{season}}, {{area}} ha',
+  confirm: 'Importă parcelele',
+  storageFull:
+    'Nu s-a salvat nimic din acest import, pentru că spațiul de stocare al browserului este plin. Datele anterioare au rămas neschimbate. Încearcă un fișier mai mic sau resetează datele demo din meniul contului. Resetarea șterge toate modificările.',
+  result_one: 'A fost importată {{count}} parcelă din {{name}} pentru {{code}}.',
+  result_few: 'Au fost importate {{count}} parcele din {{name}} pentru {{code}}.',
+  result_other: 'Au fost importate {{count}} de parcele din {{name}} pentru {{code}}.',
+  showOnMap: 'Arată parcelele pe hartă',
   yes: 'Da',
   no: 'Nu',
 } as const;
