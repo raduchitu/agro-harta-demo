@@ -54,7 +54,11 @@ function ImportForm() {
   const [file, setFile] = useState<FileState>({ step: 'none' });
 
   // Ids have a type prefix, so a company and a farmer never have the same one.
-  const clients = [...companies, ...farmers].map(({ id, name }) => ({ value: id, label: name }));
+  const clients = [
+    ...companies.map(({ id, name }) => ({ value: id, label: name })),
+    // Two farmers can have the same name.
+    ...farmers.map(({ id, name, cnp }) => ({ value: id, label: t('farmer', { name, cnp }) })),
+  ];
   const clientRoIdentifiers = roIdentifiers
     .filter(({ owner }) => owner.id === clientId)
     .map(({ id, code }) => ({ value: id, label: code }));

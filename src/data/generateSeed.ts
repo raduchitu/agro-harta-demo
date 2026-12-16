@@ -66,9 +66,9 @@ const COMPANIES: Company[] = [
 ];
 
 const FARMERS: Farmer[] = [
-  { id: 'farmer-01', name: 'Ion Popescu (demo)', county: 'Ialomița' },
-  { id: 'farmer-02', name: 'Maria Ionescu (demo)', county: 'Ilfov' },
-  { id: 'farmer-03', name: 'Vasile Dumitru (demo)', county: 'Teleorman' },
+  { id: 'farmer-01', name: 'Ion Popescu (demo)', cnp: 'DEMO-1001', county: 'Ialomița' },
+  { id: 'farmer-02', name: 'Maria Ionescu (demo)', cnp: 'DEMO-1002', county: 'Ilfov' },
+  { id: 'farmer-03', name: 'Vasile Dumitru (demo)', cnp: 'DEMO-1003', county: 'Teleorman' },
 ];
 
 const RO_IDENTIFIERS: RoIdentifier[] = [

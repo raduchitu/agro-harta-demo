@@ -38,6 +38,8 @@ export interface Company {
 export interface Farmer {
   id: string;
   name: string;
+  /** Romanian personal identification number (CNP). The demo holds invented codes only. */
+  cnp: string;
   county: County;
 }
 

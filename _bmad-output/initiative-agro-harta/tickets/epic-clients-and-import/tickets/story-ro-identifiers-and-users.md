@@ -73,3 +73,4 @@ Verify: Give the company user a second company, switch to that user and see both
 - Story 4.4 writes the scenario steps A2 to A4 in `epic-4.steps.ts`, which story 4.3 creates. This story adds its own browser tests only.
 - The current user is read from the stored users at each change, so a change of the own access cannot wait for a switch.
 - `RefusedError` has the reasons `duplicate` and `lastAdministrator`, and its file is frozen. It has none for E04-REQ-43, so the access form checks that rule.
+- From the build of story 4.1: the client form finds duplicates only among the clients that the user sees, and the client actions check the permission but not the scope, so E04-REQ-43 must hold. A user whose access is empty gets a blank clients screen without a message.

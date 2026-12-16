@@ -1,48 +1,8 @@
 import { useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { PanelSection } from '@/components/ui/PanelSection';
-import type { OwnerRef } from '@/domain/types';
-import { useCurrentUser, useScopedData, useUi, type ClientFilter, type ScopedData } from '@/store';
-
-interface ClientNode {
-  name: string;
-  /** What a click on this node selects. */
-  filter: ClientFilter;
-  parcelCount: number;
-  children: ClientNode[];
-}
-
-function parentNode(name: string, filter: ClientFilter, children: ClientNode[]): ClientNode {
-  const parcelCount = children.reduce((sum, child) => sum + child.parcelCount, 0);
-  return { name, filter, parcelCount, children };
-}
-
-/** Top level: holdings, then independent companies, then farmers. */
-function buildTree(scoped: ScopedData): ClientNode[] {
-  const ownerNode = (name: string, owner: OwnerRef): ClientNode => {
-    const roNodes = scoped.roIdentifiers
-      .filter((ro) => ro.owner.kind === owner.kind && ro.owner.id === owner.id)
-      .map(({ id, code }) => ({
-        name: code,
-        filter: { kind: 'roIdentifier' as const, id },
-        parcelCount: scoped.parcels.filter(({ roIdentifierId }) => roIdentifierId === id).length,
-        children: [],
-      }));
-    return parentNode(name, owner, roNodes);
-  };
-  const companyNodes = (parentId: string | null): ClientNode[] =>
-    scoped.companies
-      .filter(({ holdingId }) => holdingId === parentId)
-      .map(({ id, name }) => ownerNode(name, { kind: 'company', id }));
-
-  return [
-    ...scoped.holdings.map(({ id, name }) =>
-      parentNode(name, { kind: 'holding', id }, companyNodes(id)),
-    ),
-    ...companyNodes(null),
-    ...scoped.farmers.map(({ id, name }) => ownerNode(name, { kind: 'farmer', id })),
-  ];
-}
+import { useCurrentUser, useScopedData, useUi } from '@/store';
+import { buildTree, type ClientNode } from './clientNodes';
 
 /** Marks a row whose own list is collapsed and hides the selected node. */
 const HIDES_SELECTED =
@@ -95,7 +55,7 @@ function TreeItem({ node }: { node: ClientNode }) {
             setClientFilter({ ...node.filter });
           }}
         >
-          <span>{name}</span>
+          <span className="min-w-0 break-words">{name}</span>
           <span className="tabular-nums">{parcelCount}</span>
         </button>
       </div>

@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.5.0
+version: 1.6.0
 status: final
 created: 2026-12-13
 updated: 2026-12-16
@@ -260,6 +260,13 @@ stories may change a frozen file as coordinated work, for example `ParcelTable.t
 - **Demo data and import:** Every demo crop is a main crop. `ImportParcel` has no `kind`; story 4.4
   stores an imported crop as a main crop.
 - **Stored data:** `STORE_VERSION` is 3, so each browser gets new demo data once (AD-10).
+
+**Changed on 2026-12-16 (story 4.1).** Epics 2 and 3 are done, so no parallel work is affected. The
+files below stay frozen.
+
+- **Farmers have a CNP:** `Farmer` has a required `cnp`, as `Company` has a `taxId`. It is unique and
+  its format is not checked. The demo farmers have `DEMO-1001` to `DEMO-1003`; no other demo value changed.
+- **Stored data:** `STORE_VERSION` is 4, so each browser gets new demo data once (AD-10).
 
 | Folder | Frozen |
 | --- | --- |

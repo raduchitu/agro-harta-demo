@@ -3,19 +3,37 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 4.1: administrators create and edit clients
+## Story 4.1: administrators create and edit clients
 
-Updated: 2026-12-16. Base revision `7cbb965`; the changes are uncommitted and documents only.
+Updated: 2026-12-16. Base revision `cfd5a1e`; the changes are uncommitted.
 
-- **State:** approved by Radu on 2026-12-16 (`refined: true`, risk medium). Not started.
-- **Paths:** `tickets/story-manage-clients.md`, its entry in `tickets/tickets.toml`, and `epic-clients-and-import.md`, all under
-  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`.
-- **Owner decisions:** in the Notes of the story. New: a required and unique CNP for farmers, whose names may now repeat; the clients screen
-  shows CUI, CNP and county; "RO" in front of a CUI is ignored in a comparison; a moved company loses the selection of its parcel.
-- **Frozen files:** the story may change `domain/types.ts`, `data/generateSeed.ts` and the store version. Each browser then loses its demo changes once.
-- **Not verified:** the gap with the selected parcel was found by reading the code, not by running it. No application code changed, no test was run.
-- **Next step:** Radu commits. After that, a build of story 4.1 in a new conversation.
-- **Approval boundaries:** the commit and the start of story 4.1 are Radu's.
+- **State:** done, marked with Radu's approval on 2026-12-16 (four reviewers, 31 findings: 9 of them fixed with six changes, the others rejected with a reason). The plan, `story-manage-clients-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status.
+- **Built:** the clients screen shows the hierarchy with CUI, CNP, county and parcel counts. Administrators add and edit holdings, companies
+  and farmers in one dialog. The import screen shows the CNP of each farmer.
+- **Frozen files changed, with Radu's approval:** `domain/types.ts` (`Farmer.cnp`), `data/generateSeed.ts` (three CNPs) and
+  `store/createAppStore.ts` (`STORE_VERSION` 4). Each browser loses its demo changes once. Architecture version 1.6.0 records it.
+- **How it works:** `clientForm.ts` finds the field that is wrong; the store checks the permission, the id and duplicates again. Both files have
+  the same two comparison rules, and one table of cases in `clientRecords.test.ts` runs through both: change them together. `clientNodes.ts` has
+  `buildTree`, which the tree of the map uses too. `saveCompany` clears the selected parcel when the client filter no longer contains it.
+  After a save, the page focuses the "Modifică" button of the saved client, which also scrolls to it.
+- **For story 4.2:** the stubs `addRoIdentifier` and `updateUserAccess` are at the end of `store/slices/clients.ts`; remove the `v8 ignore` pair
+  with them. `requireUnique` there also fits RO codes. `ClientRow` has the place for new controls and for the assigned users. The form checks
+  duplicates only among the clients that the user sees, so E04-REQ-43 must hold: a manager without access to all clients would get an
+  unhandled `RefusedError`. A user without clients gets a blank clients screen. The Notes of story 4.2 say both.
+- **For story 4.4:** steps A2 and A3 use "Adaugă holding" and "Adaugă companie"; A3 must supply a CUI and a county. The helpers for the form are
+  inside `tests/e2e/clients.spec.ts`: move them to `support/` when the steps need them. `chooseRoIdentifier` still knows only the demo data.
+- **Existing test changed:** the one that the plan lists, in `access.test.ts`.
+- **Verified locally:** `npm run check` passes (691 unit tests). `npm run test:e2e`: 293 pass; the first scenario A stays skipped as `@pending`.
+  `generateSeed` for 2026-06-01 differs from before only in the three CNPs. In a copy outside the repository, the new unit tests failed as they
+  should with 13 parts of the rules broken one at a time. By eye at 1440 x 900 on the production build: the tree, the three forms with messages, a
+  very long name, and a new holding with its company in the tree of the map. That check led to one fix: a long name without spaces now wraps
+  in the tree of the map.
+- **Ticket error:** the two selection cases of the ticket name parcel 001, which belongs to "Maria Ionescu (demo)". The plan and the tests use 006.
+- **Known limits:** the tree of the map and the parcel table show two farmers with the same name by name and RO code only, without the CNP.
+- **Not verified:** a second review of the fixes, the manual check by Radu, browsers other than Chromium, and screens smaller than 1440 x 900.
+- **Next step:** Radu's commit. Story 4.2 is next in the build order, and is not approved yet.
+- **Approval boundaries:** the commit, and the approval and start of story 4.2, are Radu's.
 
 ## Story 4.6: complete and check the parcels in the preview
 

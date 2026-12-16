@@ -1,6 +1,7 @@
 export default {
   title: 'Import SHP',
   client: 'Client',
+  farmer: '{{name}}, CNP {{cnp}}',
   roIdentifier: 'Identificator RO',
   noRoIdentifier:
     'Clientul ales nu are niciun identificator RO, deci nu se poate importa un fișier pentru el.',

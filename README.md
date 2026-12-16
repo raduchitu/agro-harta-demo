@@ -10,7 +10,8 @@ coverage, and shows physical block details and the details of the selected parce
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
 or reset the boundary of a parcel on the map, and compare it with the imported one. The import
 screen reads an SHP file and previews its parcels with their location and crop, but does not store
-them yet. The rest of the dashboard and the other screens are placeholders until their phase.
+them yet. Administrators add and edit holdings, companies and farmers. The rest of the dashboard and
+the insurance screen are placeholders until their phase.
 
 ## Quick start
 
@@ -144,13 +145,33 @@ parcel. A parcel with "Necesită atenție" can therefore count in full, in part 
 client selected in the tree, both figures cover only that client; the dashboard names it, and has its
 own "Șterge filtrul" button.
 
+The clients screen, "Clienți", shows the account's holdings, companies, farmers and RO identifiers as
+a tree with parcel counts. Each company has its CUI and county, and each farmer the CNP and county.
+The screen neither uses nor changes the client filter of the map.
+
+An administrator adds a client with "Adaugă holding", "Adaugă companie" or "Adaugă fermier", and
+changes one with "Modifică" in its row. Other users see their own clients without these buttons. The
+rules of the form:
+
+- Every field is required, except the holding of a company: "Fără holding" makes it independent.
+- Two holdings cannot have the same name, and neither can two companies. Two farmers can.
+- The CUI of a company and the CNP of a farmer are unique. Their format is not checked.
+- Capital letters and outer spaces make no difference in these comparisons, and neither does "RO" in
+  front of a CUI.
+
+Do not enter the CNP of a real person: the browser stores it as plain text. A changed client keeps its
+place in the tree, and a company that gets another holding moves there with its parcels. If it thereby
+leaves the holding that filters the map, its selected parcel is no longer selected. The county of a
+client does not change the county of its parcels. Clients cannot be deleted.
+
 "Import SHP" previews a zipped shapefile. Choose the client and the RO identifier, then drop a ZIP
 file on the dashed area or use "Alege fișierul". The screen offers only the clients of the account,
-and takes no file before an RO identifier is chosen or while another file is read. The preview shows
-the parcels on a satellite map and in a table with every column of the file. Dates read `15.03.2026`,
-and an empty value is a dash, also for a date before 1 January 1900. "Număr" is the column
-`parcel_nr`, in small or capital letters, or the number of the row when the file has no such value.
-Nothing is stored yet. An account switch, a data reset or another screen discards the preview.
+farmers with their CNP, and takes no file before an RO identifier is chosen or while another file is
+read. The preview shows the parcels on a satellite map and in a table with every column of the file.
+Dates read `15.03.2026`, and an empty value is a dash, also for a date before 1 January 1900.
+"Număr" is the column `parcel_nr`, in small or capital letters, or the number of the row when the
+file has no such value. Nothing is stored yet. An account switch, a data reset or another screen
+discards the preview.
 
 The next three columns show what the parcel gets from the import:
 
@@ -252,21 +273,22 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
 - Unit tests (Vitest) in `tests/unit/` cover the data generator, access rules, coverage status, the
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the
   coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
-  observation, the saving and deletion of a policy, the saving and reset of a boundary, the shape
-  check of a boundary, the difference of two boundaries and its layers, the records larger than
-  their parcel, the checks of the four forms, the parcel summary, the insured area, the dashboard
-  figures, the filter and order of the parcel table, the question before unsaved form input is lost,
-  the sample SHP files, the SHP import with damaged files and other projections, the texts of its
-  preview, the location, crop and warnings of the previewed parcels, the county codes, the policy
-  term, the area check, the date and decimal formats, and the edit session rules of the demo map.
+  observation, the saving and deletion of a policy, the saving of a holding, a company and a farmer,
+  the saving and reset of a boundary, the shape check of a boundary, the difference of two
+  boundaries and its layers, the records larger than their parcel, the checks of the five forms, the
+  parcel summary, the insured area, the dashboard figures, the filter and order of the parcel table,
+  the question before unsaved form input is lost, the sample SHP files, the SHP import with damaged
+  files and other projections, the texts of its preview, the location, crop and warnings of the
+  previewed parcels, the county codes, the policy term, the area check, the date and decimal
+  formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
-  comparison with the imported boundary, the import preview with its question about missing
-  locations, the dashboard figures and the shared components. Scenarios B to F and the second
-  scenario A also run. Scenarios tagged `@pending` are reported as skipped until a story implements
-  them.
+  comparison with the imported boundary, the clients screen with its form, the import preview with
+  its question about missing locations, the dashboard figures and the shared components. Scenarios B
+  to F and the second scenario A also run. Scenarios tagged `@pending` are reported as skipped until
+  a story implements them.
 
 ## Running a demo
 

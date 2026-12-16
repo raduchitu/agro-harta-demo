@@ -1,11 +1,46 @@
 export default {
   title: 'Clienți',
-  emptyTitle: 'Administrarea clienților nu este încă disponibilă',
-  emptyText: 'Aici vor apărea holdingurile, companiile, fermierii și codurile RO.',
   treeTitle: 'Ierarhie clienți',
   treeToggle: 'Conținut: {{name}}',
   treeNode_one: '{{name}}, {{count}} parcelă',
   treeNode_few: '{{name}}, {{count}} parcele',
   treeNode_other: '{{name}}, {{count}} de parcele',
   clearFilter: 'Șterge filtrul',
+  parcelCount_one: '{{count}} parcelă',
+  parcelCount_few: '{{count}} parcele',
+  parcelCount_other: '{{count}} de parcele',
+  companyDetails: 'CUI {{taxId}}, {{county}}',
+  farmerDetails: 'CNP {{cnp}}, {{county}}',
+  editLabel: 'Modifică: {{name}}',
+  add: {
+    holding: 'Adaugă holding',
+    company: 'Adaugă companie',
+    farmer: 'Adaugă fermier',
+  },
+  form: {
+    editTitle: {
+      holding: 'Modifică holdingul',
+      company: 'Modifică compania',
+      farmer: 'Modifică fermierul',
+    },
+    personalData:
+      'Nu introduce CNP-ul unei persoane reale. Folosește un cod inventat, de exemplu DEMO-2001.',
+    fields: {
+      name: 'Nume',
+      taxId: 'CUI',
+      cnp: 'CNP',
+      county: 'Județ',
+      holding: 'Holding',
+    },
+    noHolding: 'Fără holding',
+    errors: {
+      nameMissing: 'Scrie numele.',
+      nameTaken: 'Alt client de același tip are deja acest nume.',
+      taxIdMissing: 'Scrie CUI-ul.',
+      taxIdTaken: 'Altă companie are deja acest CUI.',
+      cnpMissing: 'Scrie CNP-ul.',
+      cnpTaken: 'Alt fermier are deja acest CNP.',
+      countyMissing: 'Alege județul.',
+    },
+  },
 } as const;
