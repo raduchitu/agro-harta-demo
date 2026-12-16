@@ -71,6 +71,20 @@ risk = "medium"
 refine = true
 
 [[entry]]
+id = 7
+type = "story"
+title = "Each client has one APIA code, and the import shows its destination"
+description = "A company or a farmer gets at most one APIA code, which an administrator can correct until it is used. The import chooses it alone and shows which client receives the parcels."
+verify = "Open a file for one client, choose another client, and import only after the acknowledgment."
+covers = ["E04-REQ-06", "E04-REQ-46", "E04-REQ-51", "E04-REQ-52", "E04-REQ-53", "E04-REQ-54", "E04-REQ-55", "E04-REQ-56", "E04-REQ-57", "E04-REQ-58"]
+invariants = ["INV-1", "INV-5"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "docs/spec/agro-harta-spec.md", "tests/e2e/features/a-register-and-import.feature"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
 id = 5
 type = "story"
 title = "Users review past imports"
@@ -79,7 +93,21 @@ verify = "Import a file and find it at the top of the history."
 covers = ["E04-REQ-22", "E04-REQ-23"]
 invariants = ["INV-1"]
 context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md"]
-after = [4]
+after = [7]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 8
+type = "story"
+title = "Administrators take the APIA code of a client from the file"
+description = "For a client without an APIA code, an administrator can open the file first. The only valid farm_id of the file fills the field, and nothing is stored before the administrator registers it."
+verify = "Open a file with a new code for a new company and register the proposed code. With demo-braila-apia.zip, the screen says that the code belongs to another client."
+covers = ["E04-REQ-59", "E04-REQ-60"]
+invariants = ["INV-1"]
+context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md"]
+after = [5]
 hitl = false
 risk = "low"
 refine = true

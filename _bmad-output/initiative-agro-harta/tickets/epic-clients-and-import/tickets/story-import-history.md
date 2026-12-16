@@ -6,7 +6,7 @@ parent: epic-clients-and-import
 covers: ["E04-REQ-22", "E04-REQ-23"]
 invariants: ["INV-1"]
 context: ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md"]
-after: [4]
+after: [7]
 refined: false
 hitl: false
 risk: low
@@ -52,5 +52,7 @@ Verify: Import a file and find it at the top of the history.
 
 ## Notes
 
+- Decision: 2026-12-16, owner — this story waits for story 4.7, which changes the same screen and the demo data. The demo data keeps its 8 imports: RO900000001 then has two, and the company user sees both.
+- The history names the RO identifier "Cod APIA (RO)" (E04-REQ-54).
 - The import record has no parcel count. Count its parcels, so that the figure cannot differ from the data.
 - `useDemoUsers` gives the name of the user, also for a company user whose file an administrator imported.

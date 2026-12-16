@@ -28,7 +28,7 @@ An administrator registers a client and sees the parcels from a state SHP file o
 - **E04-REQ-03 — Require fields:** IF the name is empty, or a holding's or company's name is already used by the same client type, THEN the form shall save nothing.
 - **E04-REQ-04 — Refuse other roles:** IF the user lacks `clients.manage`, THEN the store shall refuse a change of a client or an RO identifier.
 - **E04-REQ-05 — Add RO identifier:** WHEN an administrator adds an RO identifier, the client shall list it with its parcel count.
-- **E04-REQ-06 — Keep codes unique:** IF the code exists or does not match `RO` plus nine digits, THEN the form shall save nothing.
+- **E04-REQ-06 — Keep codes unique:** IF the code exists or does not match `RO` plus at least nine digits, THEN the form shall save nothing.
 - **E04-REQ-07 — Set access:** WHEN an administrator changes a user's clients or permissions, the new access shall apply at the next switch to that user.
 - **E04-REQ-08 — Show assigned users:** The clients screen shall show the users assigned to each client.
 - **E04-REQ-09 — Keep one administrator:** IF a change removes `users.manage` from the last user who has it, THEN the store shall refuse it.
@@ -68,11 +68,21 @@ An administrator registers a client and sees the parcels from a state SHP file o
 - **E04-REQ-43 — Keep managers unlimited:** IF a user without access to all clients would hold `clients.manage` or `users.manage`, THEN the access form shall save nothing.
 - **E04-REQ-44 — Refuse access changes:** IF the user lacks `users.manage`, THEN the store shall refuse a change of a user's access.
 - **E04-REQ-45 — Reject positions outside Romania:** IF a converted position is outside Romania, THEN the import screen shall name the problem.
-- **E04-REQ-46 — Enter a new RO identifier:** WHEN an administrator enters a new RO identifier on the import screen, the store shall add it to the chosen client at once.
+- **E04-REQ-46 — Enter a new RO identifier:** WHEN an administrator enters an RO identifier on the import screen for a client without one, the store shall add it at once.
 - **E04-REQ-47 — Warn about a larger crop area:** IF a declared crop area is larger than its parcel, THEN the preview shall keep the crop and warn with the parcel count.
 - **E04-REQ-48 — Require a CNP:** IF a farmer's CNP is empty or already used, THEN the form shall save nothing.
 - **E04-REQ-49 — Show client data:** The clients screen shall show the CUI and county of each company, and the CNP and county of each farmer.
 - **E04-REQ-50 — Tell farmers apart:** The client list of the import screen shall show the CNP beside the name of each farmer.
+- **E04-REQ-51 — One code per client:** IF a client already has an RO identifier, THEN the store shall refuse another one for that client.
+- **E04-REQ-52 — Choose the only code:** WHEN the user chooses a client with exactly one RO identifier, the import screen shall choose and show that RO identifier.
+- **E04-REQ-53 — Keep earlier codes:** WHERE stored data has a client with several RO identifiers, the application shall keep them with their imports and parcels.
+- **E04-REQ-54 — Name and explain the code:** The application shall name the RO identifier "Cod APIA (RO)" and explain it at each field where a user types one.
+- **E04-REQ-55 — Show the destination:** WHILE a preview is open, the import screen shall show the client, the RO identifier and the parcel count directly above the confirmation.
+- **E04-REQ-56 — Acknowledge another client:** WHILE the chosen client differs from the client at the choice of the file, the import screen shall require an acknowledgment before the confirmation.
+- **E04-REQ-57 — Correct an unused code:** WHEN an administrator corrects an RO identifier without imports and parcels, the store shall replace its code.
+- **E04-REQ-58 — Protect a used code:** IF an RO identifier has an import or a parcel, THEN the store shall refuse a correction of its code.
+- **E04-REQ-59 — Take the code from the file:** WHEN an administrator opens a file with exactly one valid `farm_id` for a client without an RO identifier, the import screen shall propose that code.
+- **E04-REQ-60 — Leave out a foreign code:** IF the `farm_id` belongs to another client, THEN the import screen shall propose nothing and say so.
 
 ## Story Coverage Matrix
 
@@ -85,7 +95,9 @@ In build order.
 | **4.1** | Administrators create and edit clients | E04-REQ-01 to 04, 41 to 42, 48 to 50 | INV-1 | A1, A2, A3 |
 | **4.2** | Administrators add RO identifiers and set user access | E04-REQ-04 to 09, 43 to 44 | INV-1 | A4 |
 | **4.4** | Users confirm an import and see the parcels | E04-REQ-15, 18 to 21, 31, 46 | INV-1, INV-2 | A7, A8 |
+| **4.7** | Each client has one APIA code, and the import shows its destination | E04-REQ-06, 46, 51 to 58 | INV-1, INV-5 | None; A4 to A7 stay |
 | **4.5** | Users review past imports | E04-REQ-22 to 23 | INV-1 | None |
+| **4.8** | Administrators take the APIA code of a client from the file | E04-REQ-59 to 60 | INV-1 | None |
 
 ## Done when
 
@@ -93,11 +105,12 @@ In build order.
 - The four sample files import with the correct position and warnings.
 - A failed or refused import leaves the data unchanged, in memory and in the browser.
 - The store refuses client, access and import changes from a user without the permission or the ownership.
+- No client gets a second RO identifier, and clients that already have two keep both with all their parcels.
 
 ## Boundaries
 
 - Non-goal: deleting clients, RO identifiers or imports; the spec does not ask for it.
-- Non-goal: changing an RO code or moving it to another client.
+- Non-goal: changing an RO code that has an import or a parcel, moving a code to another client, or merging two codes. Separate work, see `deferred-work.md`.
 - Non-goal: creating users or changing their role; the administrator changes access only.
 - Non-goal: merging a new import with existing parcels of the same number. The user gets a warning only.
 - Non-goal: choosing single parcels of a file, or changing boundaries and attributes in the preview.
@@ -109,7 +122,7 @@ In build order.
 
 - parent — _bmad-output/initiative-agro-harta/initiative-agro-harta.md, section Capabilities
 - spec — docs/spec/agro-harta-spec.md, sections 2.1, 3.1, 3.2, 6.2 and 7
-- architecture — _bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md, AD-2, AD-3, AD-6, AD-10, AD-13, File ownership
+- architecture — _bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md, AD-2, AD-3, AD-6, AD-10, AD-13, AD-14, File ownership
 
 ## Notes
 
@@ -122,4 +135,17 @@ In build order.
 - Decision: 2026-12-16, owner — story 4.3 was twice the size of any other story, so it was split. Story 4.3 reads and places the file; the new story 4.6 adds location, crop and the warnings about them. The build order is now 4.3, 4.6, 4.1, 4.2, 4.4, 4.5.
 - Decision: 2026-12-16, owner — a file with parcels outside Romania is rejected (E04-REQ-45), administrators can enter a new RO identifier during an import (E04-REQ-46), and a crop area larger than the parcel gives a warning (E04-REQ-47).
 - Decision: 2026-12-16, owner — a farmer has a required and unique CNP, and two farmers may have the same name (E04-REQ-03 changed, E04-REQ-48 and 50 are new). The clients screen shows the CUI, the CNP and the county (E04-REQ-49). The details are in the Notes of story 4.1, which also makes the change to three frozen files.
+- Decision: 2026-12-16, owner — correct course: an RO identifier is the APIA code of the Registrul unic de identificare, and a company or a farmer has at most one. Source: Ordinul MADR nr. 102/2024, Art. 3 and 4, https://legislatie.just.ro/Public/DetaliiDocument/280442. Story 4.7 implements it, and stories 4.1 to 4.6 stay as records of what was built.
+- This supersedes, from story 4.7 on:
+  - "`RO` plus nine digits" in E04-REQ-06 and in stories 4.2 and 4.4: now at least nine. E04-REQ-06 changed.
+  - "A client gets one or more RO identifiers" in story 4.2, and the cases of stories 4.2 and 4.4 that add a code to a client with one. E04-REQ-46 changed, E04-REQ-51 is new.
+  - "An RO identifier is never changed", the earlier non-goal of this epic: a code without imports and parcels can be corrected (E04-REQ-57 and 58).
+  - In story 4.4, the confirmation waits for the choice of an RO identifier after another client is chosen: the only code is now chosen at once, and an acknowledgment is needed instead (E04-REQ-52 and 56).
+  - The demo data of the stories in epics 1 and 4, with two codes for "Agro Farm SRL (demo)".
+- Unchanged: another RO code in the file gives a warning and does not stop the import (owner, 2026-12-13).
+- Decision: 2026-12-16, owner — existing browsers are not migrated or reset. A client with two codes keeps both and gets no third one (E04-REQ-53).
+- Decision: 2026-12-16, owner — taking the code from the file is a story of its own, 4.8. It changes the rule of story 4.3 that no file is taken before an RO identifier is chosen, for administrators only.
+- Decision: 2026-12-16, owner — the build order is now 4.7, 4.5, 4.8, and then epic 5. Stories 4.5, 4.7 and 4.8 change the import screen, so each waits for the one before.
+- Decision: 2026-12-16, owner — the focus of the keyboard is never lost when the field for a code goes away. The rules are in story 4.7. Story 4.8 allows a first code with a preview that needs no acknowledgment, so its refinement must say where the focus goes then.
+- These tickets keep the term "RO identifier" for the APIA code. Only the texts of the application change.
 - No epic PRD or UX design: the initiative decision of 2026-12-13 skips them, and the spec, the architecture and these Notes settle the epic.

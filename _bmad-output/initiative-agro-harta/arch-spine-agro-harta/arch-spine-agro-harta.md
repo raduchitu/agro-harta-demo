@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.6.0
+version: 1.7.0
 status: final
 created: 2026-12-13
 updated: 2026-12-16
@@ -180,7 +180,7 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 
 | Column | Meaning | Used for |
 | --- | --- | --- |
-| `farm_id` | RO code, `RO` plus nine digits | Warning when it differs from the chosen RO identifier |
+| `farm_id` | RO code, `RO` plus at least nine digits (AD-14) | Warning when it differs from the chosen RO identifier |
 | `parcel_nr` | Parcel number | `Parcel.number`; the row number when missing |
 | `judet` | County code, for example `DB` | `Parcel.county` |
 | `commune` | Commune | `Parcel.locality` |
@@ -203,6 +203,18 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 
 The codes come from that one file. Soybean did not occur in it, so its code is unknown and an import
 leaves such a parcel without a crop.
+
+### AD-14 — A client has at most one APIA code, and one rule checks it
+
+- **Binds:** E04, mock data
+- **Prevents:** A second code for the same CUI or CNP, and two screens that accept different codes.
+- **Meaning:** `RoIdentifier` is the code that APIA assigns in the Registrul unic de identificare. The interface calls it "Cod APIA (RO)". The name in the code stays, because stored data uses it.
+- **Cardinality:** A company or a farmer has zero or one code, a code has many imports, and an import has many parcels. Company stands for every client with a CUI, also a PFA, II or IF. One person can therefore hold a code as a farmer and another one through a company.
+- **Format:** `RO` plus at least nine digits, in capital letters without outer spaces. One rule in `domain/` corrects and checks it, for the store, both forms and `farm_id`. A code is never derived from a CUI or a CNP.
+- **Store:** `addRoIdentifier` refuses a wrong format, a known code and a second code for the same client. `correctRoIdentifier` changes a code only while no import and no parcel uses it.
+- **Earlier data:** Browsers may hold clients with two codes. They keep both, with all imports and parcels, and get no third one. Nothing merges or moves them. No persisted type changes, so `STORE_VERSION` stays 4 (AD-10).
+- **Why:** Ordinul MADR nr. 102/2024, Art. 4 alin. (3), allocates the code once per CNP or CUI. The order does not mention SHP files: that `farm_id` holds this code comes from the real file, where all 69 rows have one value in this format. The order is silent on succession, merger and duplicates, so the rule limits new codes only.
+- **Replaces:** Several codes per client, in the spec before its amendment of 2026-12-16 and in version 1.6.0 of this document. Approved by Radu on 2026-12-16; story 4.7 implements it.
 
 ## Consistency conventions
 
@@ -268,6 +280,17 @@ files below stay frozen.
   its format is not checked. The demo farmers have `DEMO-1001` to `DEMO-1003`; no other demo value changed.
 - **Stored data:** `STORE_VERSION` is 4, so each browser gets new demo data once (AD-10).
 
+**Approved on 2026-12-16 for story 4.7,** not built yet. Epics 2 and 3 are done, so no parallel work is
+affected. The files below stay frozen afterwards.
+
+- **One APIA code per client (AD-14):** `domain/` gets a new file for the rule of a code, `lib/errors.ts`
+  new reasons for a refusal, and `store/types.ts` the action `correctRoIdentifier`. The approval for
+  `store/types.ts` covers this action only.
+- **Demo data:** In `data/generateSeed.ts`, RO900000001 takes over the four parcels and the import of
+  RO900000002, which goes away. No other demo value changes.
+- **Texts:** `features/map-explorer/locale.ro.ts`, and `features/parcel-details/locale.ro.ts` of epic 2.
+- **Stored data:** `STORE_VERSION` stays 4. A browser shows the new demo data after a reset only.
+
 | Folder | Frozen |
 | --- | --- |
 | `src/` | `main.tsx`, `index.css`, `app/`, `auth/`, `components/ui/`, `data/`, `domain/`, `features/map-explorer/` |
@@ -312,8 +335,8 @@ Versions read from the npm registry on 2026-12-13. `package-lock.json` is the ex
 ```mermaid
 erDiagram
   HOLDING |o--o{ COMPANY : groups
-  COMPANY ||--o{ RO_IDENTIFIER : registers
-  FARMER ||--o{ RO_IDENTIFIER : registers
+  COMPANY ||--o| RO_IDENTIFIER : "has at most one"
+  FARMER ||--o| RO_IDENTIFIER : "has at most one"
   RO_IDENTIFIER ||--o{ SHP_IMPORT : receives
   SHP_IMPORT ||--o{ PARCEL : creates
   PARCEL ||--o{ CROP : "main and second per season"
@@ -335,7 +358,7 @@ blocks relate to parcels by position only.
 | E01 Map explorer | `app/`, `features/map-explorer/`, `map/` | AD-1 to AD-4, AD-11, AD-12 |
 | E02 Parcel records | `features/parcel-details/`, `features/insurance/` | AD-2, AD-7, AD-8 |
 | E03 Boundary editing | `features/boundary-editing/`, `map/fallback/editSession.ts` | AD-2, AD-5, AD-8 |
-| E04 Clients and import | `features/clients/`, `features/shp-import/`, `gis/` | AD-2, AD-6, AD-10, AD-13 |
+| E04 Clients and import | `features/clients/`, `features/shp-import/`, `gis/` | AD-2, AD-6, AD-10, AD-13, AD-14 |
 | E05 Analytics and polish | `features/dashboard/`, `lib/export.ts`, `map/google/` | AD-3, AD-4, AD-7 |
 
 ## Explicitly deferred decisions
@@ -346,6 +369,7 @@ blocks relate to parcels by position only.
 | Editing multi-part parcels and parcels with holes | E03 | Real files contain them |
 | Moving persistence to IndexedDB | E04, story 4.4 | A real import exceeds the `localStorage` quota |
 | Other column names, and crop codes missing from AD-13 | E04 | A second real file uses them |
+| Correcting an APIA code that has imports, and merging two codes of one client | E04 | Radu asks; see `deferred-work.md` |
 | Terms of the Esri and OpenStreetMap tiles | Radu | The demo leaves the local machine |
 | English UI strings | None | The owner asks |
 

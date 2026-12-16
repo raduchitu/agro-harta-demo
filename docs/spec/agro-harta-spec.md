@@ -79,12 +79,21 @@ Administrators must be able to create and manage client entities with the follow
 
 - A company may belong to a holding or operate independently.
 - A company can have multiple agricultural parcels.
-- A company may have multiple RO identifiers and associated SHP files.
+- A company has at most one RO identifier, with any number of associated SHP files.
 
 **Individual Farmer**
 
 - A farmer can be registered as an independent natural person.
 - The farmer can own or manage multiple agricultural parcels.
+- A farmer has at most one RO identifier, with any number of associated SHP files.
+
+**RO Identifier**
+
+- The RO identifier is the unique code that APIA assigns in the Registrul unic de identificare (RUI). The interface calls it "Cod APIA (RO)".
+- It is `RO` followed by at least nine digits.
+- APIA allocates it once per CNP for a natural person, and once per CUI for any other form of organization. It is never derived from the CUI or the CNP.
+- A client can exist without an RO identifier until one is entered.
+- A sole trader or a family business (PFA, II, IF) has its own CUI, so it is registered as a company.
 
 The interface should present the hierarchy using an expandable organization tree.
 
@@ -92,18 +101,17 @@ Example:
 
     Holding: Agro Group Romania
       ├── Company: Agro Farm SRL
-      │     ├── RO Identifier 001
-      │     │     ├── Parcel A
-      │     │     └── Parcel B
-      │     └── RO Identifier 002
+      │     └── RO Identifier 001
+      │           ├── Parcel A
+      │           ├── Parcel B
       │           └── Parcel C
       └── Company: Green Fields SRL
-            └── RO Identifier 003
+            └── RO Identifier 002
                   ├── Parcel D
                   └── Parcel E
 
     Individual Farmer: Ion Popescu
-      └── RO Identifier 004
+      └── RO Identifier 003
             ├── Parcel F
             └── Parcel G
 
@@ -129,7 +137,7 @@ Support multiple SHP imports per company.
 
 Each imported SHP dataset should be associated with the relevant RO identifier.
 
-For a company operating multiple agricultural registrations, allow multiple RO identifiers, each with its own SHP datasets.
+One RO identifier can have many SHP datasets, for example for several campaigns or locations.
 
 The prototype should include:
 
@@ -690,3 +698,13 @@ The prototype is complete when a reviewer can interactively demonstrate all six 
 Use mock data where necessary, but prioritize genuine interactions and consistent state updates over decorative interface elements.
 
 **Important:** Do not build only a landing page or a collection of static screens. Agro harta must behave like a real agricultural GIS management application, even if its data and backend are simulated.
+
+## 14. Amendments
+
+**2026-12-16, owner: one RO identifier per fiscal identity.** Changes sections 3.1 and 3.2.
+
+- Replaced: "A company may have multiple RO identifiers and associated SHP files."
+- Replaced: "For a company operating multiple agricultural registrations, allow multiple RO identifiers, each with its own SHP datasets."
+- Added: the meaning, the format and the allocation of the RO identifier. The example tree now has one RO identifier per client.
+- Reason: Ordinul MADR nr. 102/2024, Art. 3 alin. (1) and Art. 4 alin. (3), in force since 25 March 2024, https://legislatie.just.ro/Public/DetaliiDocument/280442. Art. 3 alin. (4) gives no separate code to branches and work points.
+- Not settled by the order: succession, merger, transfer, deregistration and duplicate codes. Clients that already have several codes therefore keep them.

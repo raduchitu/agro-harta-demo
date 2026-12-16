@@ -11,3 +11,7 @@
 - source_plan: `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-confirm-import-plan.md`
   summary: Check in Firefox that an import into a full browser storage shows the message, and also accept the older error name in `confirmImport` if it does not.
   evidence: Unverified; medium if true. The store counts only a `DOMException` with the name `QuotaExceededError` as a full storage. Firefox has used `NS_ERROR_DOM_QUOTA_REACHED` for this, and no source found on 2026-12-16 says what current versions throw. If it is the older name, the earlier data is still restored, but the user sees no message (E04-REQ-20). To settle it, fill the `localStorage` of the demo in Firefox and confirm an import.
+
+- source_plan: `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-one-apia-code.md`
+  summary: Let an administrator correct an APIA code that already has imports or parcels, and decide what happens to a client with two codes.
+  evidence: Deferred by Radu on 2026-12-16. Story 4.7 corrects a code only while nothing uses it, and keeps both codes of a client that already has two. A wrong code with imports therefore stays until the demo data is reset. To settle it, decide whether the imports, the warnings stored with them and the parcels follow the corrected code, and who may merge two codes. Ordinul MADR nr. 102/2024 gives no rule for merged, transferred or inherited codes.

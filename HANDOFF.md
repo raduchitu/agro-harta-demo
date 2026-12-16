@@ -3,9 +3,28 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Correct course: one APIA code per client, stories 4.7 and 4.8
+
+Updated: 2026-12-16. Base revision `ce39d4c`; the changes are uncommitted and documents only.
+
+- **State:** Radu approved the change on 2026-12-16. He approved the text of story 4.7 later that day: `refined: true`. Story 4.8 is an entry in
+  `tickets.toml` without a file. No story has started, and no application code, test or demo data changed.
+- **Paths:** `story-one-apia-code.md` in `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`. Amended: the spec (section 14 lists
+  the changes), the architecture (version 1.7.0, AD-14), the epic, `story-import-history.md` (waits for 4.7) and `deferred-work.md`.
+- **Decisions:** in the Notes of the epic, with a list of what they supersede in the finished stories 4.2 and 4.4. Those files are unchanged.
+- **Build order:** 4.7, 4.5, 4.8, then epic 5, decided by Radu. The three stories change the import screen.
+- **Evidence:** a trial in a copy outside the repository, with the new format, one code per client and the merged demo data: 21 of 772 unit tests and
+  35 of 330 browser tests failed, scenarios A to F passed. The story lists every changed expectation with its reason. The correction of a code, the
+  destination and the acknowledgment were not part of the trial.
+- **Regulation:** Ordinul MADR nr. 102/2024, read on the legislative portal. Its history of amendments did not load, and no source found explains `farm_id`.
+- **Open:** nothing in story 4.7. Its former assumptions are decisions now. Stories 4.5 and 4.8 are not refined.
+- **Checked:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer compared the story with the code and the tests: 10 findings,
+  all applied. The fixes and the focus rules that Radu added had no second review.
+- **Next step:** Radu's commit of these documents, then the build of story 4.7 when he starts it.
+
 ## Story 4.4: confirm an import and see the parcels
 
-Updated: 2026-12-16. Base revision `0a395c1`; the changes are uncommitted.
+Updated: 2026-12-16. Base revision `0a395c1`; committed as `ce39d4c`.
 
 - **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 3 findings: 1 fixed, 1 deferred, 1 rejected with a reason). The plan, `story-confirm-import-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status. The owner decisions are in the Notes of the ticket.
@@ -29,7 +48,7 @@ Updated: 2026-12-16. Base revision `0a395c1`; the changes are uncommitted.
   button does not say why; the empty fields above it do.
 - **Not verified:** a second review of the fix, whether Radu ran scenario A by hand or imported the real file, and browsers other than Chromium. `deferred-work.md`
   has the question whether Firefox reports a full storage under another error name. The link to the map, opened in a new tab, has no client filter.
-- **Next step:** Radu's commit.
+- **Next step:** none. Committed as `ce39d4c`; story 4.7 changes parts of it, see above.
 
 ## Story 4.2: RO identifiers and user access
 
