@@ -3,6 +3,21 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of epic 4: clients and import
+
+Updated: 2026-12-16. Base revision `93f26ff`; the changes are uncommitted and documents only.
+
+- **State:** drafted and reviewed, not approved. The epic and its five stories are `refined: false`, and no story has started.
+- **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`.
+- **Owner decisions:** eight of 2026-12-16, in the Notes of the epic and of stories 4.1, 4.2 and 4.3. New: E04-REQ-32 to 44.
+- **Build order:** 4.3, 4.1, 4.2, 4.4, 4.5. Story 4.3 completes the second scenario A, story 4.4 the first.
+- **Open:** Radu confirms the lines marked `Assumption:` in stories 4.1, 4.2 and 4.3; each then becomes a dated decision.
+- **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the tickets against the code, the demo
+  data and shpjs: 12 findings, all applied; the fixes had no second review. No frozen file has to change. No application code changed, no test was run.
+- **Not verified:** the preview of the real file, whose structure only was read; sample positions against PROJ.
+- **Next step:** Radu's approval and commit, then story 4.3 in a fresh chat.
+- **Approval boundaries:** the approval, the commit and the start of story 4.3 are Radu's.
+
 ## Epic 3: boundary editing, closed
 
 Updated: 2026-12-16. Base revision `5013cc4`; the change is uncommitted, together with story 3.3.
