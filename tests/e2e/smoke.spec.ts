@@ -47,7 +47,7 @@ test('the map explorer shows the map between its three panels', async ({ page })
 test('the import screen offers the sample files', async ({ page, request }) => {
   await page.goto('/import');
   const links = page.getByRole('link', { name: /\.zip$/ });
-  await expect(links).toHaveCount(3);
+  await expect(links).toHaveCount(4);
   for (const link of await links.all()) {
     const response = await request.get((await link.getAttribute('href')) ?? '');
     expect(response.ok()).toBe(true);

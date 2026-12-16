@@ -95,6 +95,8 @@ Verify: Import each of the four files in `public/samples/` up to the preview.
 - "Romania" is the box from 20 to 30 degrees east and from 43.5 to 48.5 degrees north. A place just across the border passes.
 - Tried 2026-12-16: degrees read as Stereo 70 land at 19.03 east, 41.34 north, which is a valid position. A position that is not a number makes proj4 throw.
 - Decision: 2026-12-16, owner — a date is stored as `2026-03-15`, as the architecture says. The tab "General" of epic 2 shows attribute text as it is, so it shows `2026-03-15`, and the preview 15.03.2026.
+- Decision: 2026-12-16, owner — the column `parcel_nr` is also recognised in capital letters.
+- Decision: 2026-12-16, owner — a date in the file with a very old year, such as 0026, counts as missing. The limit is 1 January 1900, not 2000 as in the forms, because a file can hold a real date from before 2000.
 - Column names and value rules are in AD-13.
 - Found 2026-12-16 in shpjs 6.2: a date of spaces gives an invalid date, and a date of zeros a day in 1899. Both are blank. A real date is local midnight, so read its local parts, not UTC. A blank number gives `NaN`. An unknown `.cpg` name is read as UTF-8 without an error.
 - Found 2026-12-16 in shpjs 6.2: a row without a boundary gives `null` at its place, so shapes and attributes stay in step. Remove such a row from both together.

@@ -1,8 +1,9 @@
 # Spec section 10, scenario A. Tickets cite the steps as A1 to A8, in this order.
 # Remove @pending when every step works (epic 4).
-@pending @epic-4
+@epic-4
 Feature: A - Register and import
 
+  @pending
   Scenario: An administrator registers a client and imports its parcels
     # A1
     Given I am signed in as the administrator

@@ -3,13 +3,14 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phases 1 to 3 done.** The shell, the demo accounts, the data reset, the
+**Status: Phases 1 to 3 done, Phase 4 started.** The shell, the demo accounts, the data reset, the
 client tree, the map, the parcel table and two dashboard figures work. The map has layer, base map
 and panel controls, colours each parcel by its current crop and, on request, by its insurance
 coverage, and shows physical block details and the details of the selected parcel. Users can record
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
-or reset the boundary of a parcel on the map, and compare it with the imported one. The rest of the
-dashboard and the other screens are placeholders until their phase.
+or reset the boundary of a parcel on the map, and compare it with the imported one. The import screen
+reads an SHP file and previews its parcels, but does not store them yet. The rest of the dashboard
+and the other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -143,6 +144,35 @@ parcel. A parcel with "Necesită atenție" can therefore count in full, in part 
 client selected in the tree, both figures cover only that client; the dashboard names it, and has its
 own "Șterge filtrul" button.
 
+"Import SHP" previews a zipped shapefile. Choose the client and the RO identifier, then drop a ZIP
+file on the dashed area or use "Alege fișierul". The screen offers only the clients of the account,
+and takes no file before an RO identifier is chosen or while another file is read. The preview shows
+the parcels on a satellite map and in a table with every column of the file. Dates read `15.03.2026`,
+and an empty value is a dash, also for a date before 1 January 1900. "Număr" is the column
+`parcel_nr`, in small or capital letters, or the number of the row when the file has no such value.
+Nothing is stored yet. An account switch, a data reset or another screen discards the preview.
+
+The file needs one layer with polygons, in a `.shp` and a `.dbf` file. The `.prj` file decides the
+position:
+
+| `.prj` | Result |
+| --- | --- |
+| Stereo 70 or WGS84 | The parcels, without a warning |
+| Missing | Stereo 70 is assumed, with a warning |
+| Another system that can be read | The parcels are converted, with a warning |
+| Not readable | No preview |
+
+The `.cpg` file decides how text is read. Without one, or with an unknown name in it, valid UTF-8 is
+read as UTF-8 and any other text as Windows-1250. Rows that are marked as deleted in the `.dbf` are
+shown like any other row.
+
+Rows without a boundary are left out, with a warning. A file that is damaged or incomplete, or that
+has a parcel outside Romania, gives a message that names the problem, and no preview.
+
+The screen links four invented sample files: `demo-ialomita-stereo70.zip` and
+`demo-constanta-stereo70.zip`, `demo-teleorman-fara-prj.zip` without a `.prj`, and
+`demo-braila-apia.zip` with the columns of an official export and two more.
+
 The page http://localhost:5173/componente shows every shared component: buttons, fields, tabs, dialogs
 and messages. It is for developers, so the navigation has no link to it.
 
@@ -204,14 +234,16 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   check of a boundary, the difference of two boundaries and its layers, the records larger than their
   parcel, the checks of the four forms, the parcel summary, the insured area, the dashboard figures,
   the filter and order of the parcel table, the question before unsaved form input is lost, the
-  sample SHP files, the county codes, the policy term, the area check, the date and decimal formats,
-  and the edit session rules of the demo map.
+  sample SHP files, the SHP import with damaged files and other projections, the texts of its preview,
+  the county codes, the policy term, the area check, the date and decimal formats, and the edit
+  session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
-  comparison with the imported boundary, the dashboard figures and the shared components. Scenarios
-  B to F also run. Scenarios tagged `@pending` are reported as skipped until a story implements them.
+  comparison with the imported boundary, the import preview, the dashboard figures and the shared
+  components. Scenarios B to F and the second scenario A also run. Scenarios tagged `@pending` are
+  reported as skipped until a story implements them.
 
 ## Running a demo
 

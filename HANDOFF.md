@@ -3,11 +3,40 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 4.3: upload an SHP file and preview it
+
+Updated: 2026-12-16. Base revision `3b45654`; the changes are uncommitted.
+
+- **State:** done, with Radu's approval on 2026-12-16 (four reviewers; 3 defects, 5 missing tests and small text corrections fixed, the rest rejected with a reason). The plan, `story-upload-and-preview-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status.
+- **Built:** `parseShpZip` in `gis/shpImport.ts` turns a ZIP into parcels in WGS84 or throws a `ShpImportError` with a reason. The import
+  screen takes the client, the RO identifier and one file, and shows warnings, a map and a table. Nothing is stored. New sample:
+  `demo-braila-apia.zip`, with the AD-13 columns and without a `.cpg`. The second scenario A runs without `@pending`. No frozen file changed.
+- **How it works:** `ImportForm` has a `key` that changes with the account and with a data reset. The new form drops the client, the preview
+  and a file that is still being read. Keep new state of the screen inside that form.
+- **For story 4.6:** `ParsedShp` has the parcels with `number` and `attributes`; blank values are `null` and dates are ISO text. `crop_code`
+  is a number in the sample and in the real file, so compare it as text. `ParcelPreview` does not get the RO identifier yet. Add the new
+  warnings to `warningTexts` in `importPreview.ts`.
+- **For story 4.4:** store the result of `warningTexts`. `ImportForm` holds the chosen RO identifier and the preview. `chooseRoIdentifier` in
+  `tests/e2e/support/import.ts` knows only the demo data, so the first scenario needs a way to choose its own new client and code.
+- **Existing tests changed:** the two that the plan lists, `sampleShp.test.ts` and `smoke.spec.ts`.
+- **Verified locally:** `npm run check` passes (565 unit tests). `npm run test:e2e`: 267 pass; the first scenario A stays skipped as `@pending`.
+  One corner of each sample is within 1 m of PROJ 9.5.1. `npm run data:shp` leaves the three older samples unchanged. By eye at 1440 x 900
+  with real tiles: the four samples. The real file gives 69 parcels and no warning. Radu previewed it on 2026-12-16:
+  the parcels lie on the fields and follow their direction, seen at a scale of about 1 km. A shift of a few metres would not show at that scale.
+- **Known limits:** those in the Notes of the story. Also, shpjs 6.2 drops a part of a parcel whose points run in the opposite direction to
+  the other parts, which the format does not allow. The importer refuses such a file as an unreadable `.shp`.
+- **Decided by Radu after the review:** `parcel_nr` is also recognised in capital letters, and a date with a very old year counts as missing. The limit,
+  1 January 1900, is the implementer's choice. The other AD-13 columns are first read in story 4.6, which has to decide about capital letters for them.
+- **Not verified:** a second review of the fixes, browsers other than Chromium, and screens smaller than 1440 x 900.
+- **Next step:** Radu commits. After that, story 4.6.
+- **Approval boundaries:** the commit and the start of story 4.6 are Radu's.
+
 ## Refinement of epic 4: clients and import
 
 Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and documents only.
 
-- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1, 4.2, 4.4 and 4.5 are not approved. No story has started.
+- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1, 4.2, 4.4 and 4.5 are not approved. Story 4.3 is done, see above.
 - **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`. New: `tickets/story-check-preview-data.md` (story 4.6).
 - **Owner decisions:** in the Notes of the epic and the stories. New in this round: the split, E04-REQ-45 (reject positions outside Romania),
   E04-REQ-46 (administrators enter an RO identifier during an import, story 4.4), E04-REQ-47 (warn about a larger crop area), and ISO dates in the attributes.
@@ -16,7 +45,7 @@ Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and do
 - **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the split: nothing was lost; four
   findings, three applied, one rejected (leaving the map already clears the table filters). The fixes had no second review. Cut-off files and degrees without a `.prj` were tried with shpjs and proj4. No application code changed, no test was run.
 - **Not verified:** the preview of the real file, whose structure only was read; sample positions against PROJ.
-- **Next step:** Radu's commit, then story 4.3 in a fresh chat.
+- **Next step:** see story 4.3 above.
 - **Approval boundaries:** the commit, the start of story 4.3 and the approval of the other four stories are Radu's.
 
 ## Epic 3: boundary editing, closed

@@ -1,15 +1,30 @@
 /** Minimal writer for polygon shapefiles, enough for the demo samples. */
 import { strToU8, zipSync } from 'fflate';
 
+/** A value of a date column: `YYYY-MM-DD`, or `''` for a blank one. */
+export interface DateValue {
+  date: string;
+}
+
+type CellValue = string | number | DateValue;
+
 export interface ShapefileRow {
   /** One closed ring, clockwise, in the units of the projection. */
   ring: [number, number][];
-  attributes: Record<string, string | number>;
+  /** The first row decides the type of each column. */
+  attributes: Record<string, CellValue>;
+}
+
+export interface ShapefileOptions {
+  /** Without it, the zip has no `.prj`. */
+  prj?: string | undefined;
+  /** The text is always UTF-8. Without the `.cpg`, a reader has to find that out. */
+  withCpg?: boolean;
 }
 
 interface Field {
   name: string;
-  type: 'C' | 'N';
+  type: 'C' | 'N' | 'D';
   length: number;
   decimals: number;
 }
@@ -85,18 +100,20 @@ function buildShpAndShx(rows: ShapefileRow[]): { shp: Uint8Array; shx: Uint8Arra
 function fieldsOf(rows: ShapefileRow[]): Field[] {
   return Object.entries(rows[0]?.attributes ?? {}).map(([name, value]) => {
     if (name.length > MAX_FIELD_NAME) throw new Error(`DBF field name is too long: ${name}`);
-    return typeof value === 'number'
-      ? { name, type: 'N', length: 12, decimals: 2 }
-      : { name, type: 'C', length: 60, decimals: 0 };
+    if (typeof value === 'number') return { name, type: 'N', length: 12, decimals: 2 };
+    return typeof value === 'string'
+      ? { name, type: 'C', length: 60, decimals: 0 }
+      : { name, type: 'D', length: 8, decimals: 0 };
   });
 }
 
-function encodeValue(value: string | number | undefined, field: Field): Uint8Array {
-  const text =
-    typeof value === 'number'
-      ? value.toFixed(field.decimals).padStart(field.length)
-      : (value ?? '');
-  const bytes = strToU8(text);
+function cellText(value: CellValue | undefined, field: Field): string {
+  if (typeof value === 'number') return value.toFixed(field.decimals).padStart(field.length);
+  return typeof value === 'object' ? value.date.replaceAll('-', '') : (value ?? '');
+}
+
+function encodeValue(value: CellValue | undefined, field: Field): Uint8Array {
+  const bytes = strToU8(cellText(value, field));
   if (bytes.length > field.length) throw new Error(`Value is too long for ${field.name}`);
   const padded = new Uint8Array(field.length).fill(0x20);
   padded.set(bytes);
@@ -133,15 +150,19 @@ function buildDbf(rows: ShapefileRow[]): Uint8Array {
   return bytes;
 }
 
-/** Returns a zip with `.shp`, `.shx`, `.dbf`, `.cpg`, and `.prj` when one is given. */
-export function buildShapefileZip(name: string, rows: ShapefileRow[], prj?: string): Uint8Array {
+/** Returns a zip with `.shp`, `.shx` and `.dbf`, and with `.cpg` and `.prj` as the options say. */
+export function buildShapefileZip(
+  name: string,
+  rows: ShapefileRow[],
+  { prj, withCpg = true }: ShapefileOptions = {},
+): Uint8Array {
   const { shp, shx } = buildShpAndShx(rows);
   return zipSync(
     {
       [`${name}.shp`]: shp,
       [`${name}.shx`]: shx,
       [`${name}.dbf`]: buildDbf(rows),
-      [`${name}.cpg`]: strToU8('UTF-8'),
+      ...(withCpg ? { [`${name}.cpg`]: strToU8('UTF-8') } : {}),
       ...(prj ? { [`${name}.prj`]: strToU8(prj) } : {}),
     },
     { mtime: new Date(2026, 0, 1) },
