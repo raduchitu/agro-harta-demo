@@ -3,9 +3,21 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 4.4: confirm an import
+
+Updated: 2026-12-16. Base revision `e8aaa74`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-16, `refined: true`. The story is not started. The ticket is
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-confirm-import.md`; the owner decisions are in its Notes.
+- **Verified:** one independent reviewer found no contradiction with the epic, the architecture or the code, and 5 gaps in the Verification
+  table (1 medium, 4 low). All 5 are corrected. `spec_lint.py` and `tickets.py trace` are clean. The trial of a full storage with Zustand was
+  repeated with the same result. No application code changed, no test was run.
+- **Not verified:** a second review of the 5 corrections.
+- **Next step:** Radu's commit, then the build of story 4.4 in a fresh chat. Both need Radu's word.
+
 ## Story 4.2: RO identifiers and user access
 
-Updated: 2026-12-16. Base revision `3d30e74`; the changes are uncommitted.
+Updated: 2026-12-16. Base revision `3d30e74`; committed as `e8aaa74`.
 
 - **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 3 low findings: 2 corrected in the documents, 1 rejected with a reason). The plan, `story-ro-identifiers-and-users-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status. The owner decisions are in the Notes of the ticket.
@@ -26,7 +38,7 @@ Updated: 2026-12-16. Base revision `3d30e74`; the changes are uncommitted.
 - **Known limits:** the account menu of a user without clients has an empty line for the clients; its file is frozen. The keyboard focus is lost when
   administrators take `users.manage` from themselves, because the list with the button goes away.
 - **Not verified:** the manual check by Radu, and browsers other than Chromium.
-- **Next step:** Radu's commit. Story 4.4 is next in the build order, but it is not approved yet.
+- **Next step:** none. Committed as `e8aaa74`; the refinement of story 4.4 is above.
 
 ## Story 4.1: administrators create and edit clients
 
@@ -108,7 +120,7 @@ Updated: 2026-12-16. Base revision `3b45654`; committed as `9f16c67`.
 
 Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and documents only.
 
-- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1 and 4.2 were approved later that day, see above. Stories 4.4 and 4.5 are not approved. Story 4.3 is done, see above.
+- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1 and 4.2 were approved later that day, see above. Story 4.4 was approved after that, see above. Story 4.5 is not approved. Story 4.3 is done, see above.
 - **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`. New: `tickets/story-check-preview-data.md` (story 4.6).
 - **Owner decisions:** in the Notes of the epic and the stories. New in this round: the split, E04-REQ-45 (reject positions outside Romania),
   E04-REQ-46 (administrators enter an RO identifier during an import, story 4.4), E04-REQ-47 (warn about a larger crop area), and ISO dates in the attributes.
