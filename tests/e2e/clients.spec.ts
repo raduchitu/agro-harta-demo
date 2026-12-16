@@ -1,9 +1,22 @@
 /** Story 4.1: the clients screen, and the changed clients on the other screens. */
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import {
+  ALL_ROWS,
+  branch,
+  expectError,
+  expectRows,
+  expectSaved,
+  form,
+  hierarchy,
+  openScreen,
+  row,
+  storedData,
+  submit,
+  toggle,
+} from './support/clients';
 import { clientField, optionsOf } from './support/import';
 import {
   client,
-  map,
   panel,
   parcelCount,
   parcelSummary,
@@ -19,80 +32,15 @@ const COMPANY = 'Agro Farm SRL (demo)';
 const INDEPENDENT = 'Teleorman Cereale SRL (demo)';
 const FARMER = 'Maria Ionescu (demo)';
 
-/** Every row for the administrator: the name, then the CUI or CNP with the county, then the parcels. */
-const ALL_ROWS = [
-  'Agro Group Câmpia (demo) | 16 parcele',
-  'Agro Farm SRL (demo) | CUI DEMO-0001, Ialomița | 10 parcele',
-  'RO900000001 | 6 parcele',
-  'RO900000002 | 4 parcele',
-  'Green Fields SRL (demo) | CUI DEMO-0002, Călărași | 6 parcele',
-  'RO900000003 | 6 parcele',
-  'Dobrogea Agri Holding (demo) | 7 parcele',
-  'Terra Dobrogea SRL (demo) | CUI DEMO-0003, Constanța | 7 parcele',
-  'RO900000004 | 7 parcele',
-  'Teleorman Cereale SRL (demo) | CUI DEMO-0004, Teleorman | 6 parcele',
-  'RO900000005 | 6 parcele',
-  'Ion Popescu (demo) | CNP DEMO-1001, Ialomița | 4 parcele',
-  'RO900000006 | 4 parcele',
-  'Maria Ionescu (demo) | CNP DEMO-1002, Ilfov | 5 parcele',
-  'RO900000007 | 5 parcele',
-  'Vasile Dumitru (demo) | CNP DEMO-1003, Teleorman | 2 parcele',
-  'RO900000008 | 2 parcele',
-];
-
-const hierarchy = (page: Page) => page.getByRole('list', { name: 'Ierarhie clienți' });
-/** The row of a client, without the rows below it. */
-const row = (page: Page, name: string) =>
-  hierarchy(page)
-    .locator('li > div')
-    .filter({ has: page.getByText(name, { exact: true }) });
-/** The client with everything below it. */
-const branch = (page: Page, name: string) => row(page, name).locator('..');
-const toggle = (page: Page, name: string) =>
-  hierarchy(page).getByRole('button', { name: `Conținut: ${name}`, exact: true });
 const addButton = (page: Page, type: 'holding' | 'companie' | 'fermier') =>
   page.getByRole('button', { name: `Adaugă ${type}` });
 const editButton = (page: Page, name: string) =>
   hierarchy(page).getByRole('button', { name: `Modifică: ${name}`, exact: true });
 
-const form = (page: Page) => page.getByRole('dialog');
 const textField = (page: Page, name: 'Nume' | 'CUI' | 'CNP') =>
   form(page).getByRole('textbox', { name, exact: true });
 const countyField = (page: Page) => form(page).getByRole('combobox', { name: 'Județ' });
 const holdingField = (page: Page) => form(page).getByRole('combobox', { name: 'Holding' });
-const submit = (page: Page) => form(page).getByRole('button', { name: 'Salvează' }).click();
-
-async function expectSaved(page: Page) {
-  await submit(page);
-  await expect(form(page)).toBeHidden();
-}
-
-/** The message beside the field, which a screen reader reads with the field. */
-const expectError = (field: Locator, message: string) =>
-  expect(field).toHaveAccessibleDescription(message);
-
-/** The visible rows, in the form of `ALL_ROWS`. */
-const visibleRows = (page: Page) =>
-  hierarchy(page)
-    .locator('li > div:visible')
-    .evaluateAll((rows) =>
-      rows.map((element) =>
-        [...element.querySelectorAll('p, :scope > span:last-of-type')]
-          .map(({ textContent }) => textContent)
-          .filter((text) => text !== '')
-          .join(' | '),
-      ),
-    );
-const expectRows = (page: Page, rows: string[]) =>
-  expect.poll(() => visibleRows(page)).toEqual(rows);
-
-const storedData = (page: Page) => page.evaluate(() => JSON.stringify({ ...localStorage }));
-
-async function openScreen(page: Page, name: 'Clienți' | 'Hartă' | 'Import SHP') {
-  const nav = page.getByRole('navigation', { name: 'Navigare principală' });
-  await nav.getByRole('link', { name, exact: true }).click();
-  if (name === 'Hartă') await expect(map(page)).toHaveAttribute('data-ready', 'true');
-}
 
 async function moveCompany(page: Page, name: string, holding: string) {
   await editButton(page, name).click();
@@ -373,7 +321,8 @@ test('other users see only their own clients, without a control to add or edit',
   page,
 }) => {
   const controls = page.getByRole('button', { name: /Adaugă|Modifică/ });
-  await expect(controls).toHaveCount(3 + 9);
+  // Add a client, edit one, add an RO identifier, change the access of a user.
+  await expect(controls).toHaveCount(3 + 9 + 7 + 3);
 
   await switchAccount(page, 'user-company');
   await expectRows(page, ['Agro Group Câmpia (demo) | 10 parcele', ...ALL_ROWS.slice(1, 4)]);

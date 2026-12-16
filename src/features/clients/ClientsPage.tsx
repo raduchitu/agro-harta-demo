@@ -2,38 +2,49 @@ import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { Page } from '@/components/ui/Page';
-import { useCurrentUser, usePermission, useScopedData, useUi } from '@/store';
+import { useCurrentUser, useDemoUsers, usePermission, useScopedData, useUi } from '@/store';
 import { ClientEditForm } from './ClientEditForm';
-import { ClientRow, editButtonId } from './ClientRow';
+import { ClientRow, editButtonId, type NamedOwner } from './ClientRow';
 import type { ClientDraft, EditedClient } from './clientForm';
 import { buildTree } from './clientNodes';
+import { RoIdentifierForm } from './RoIdentifierForm';
+import { UserList } from './UserList';
 
-// TODO(4.2): RO identifiers, assigned users and access.
 export function ClientsPage() {
   const { t } = useTranslation('clients');
   const userId = useCurrentUser().id;
+  const canManageUsers = usePermission('users.manage');
   return (
     <Page title={t('title')}>
-      {/* Keyed, so that every level starts expanded for the new account after a switch. */}
-      <ClientHierarchy key={userId} />
+      {/* The users are beside the hierarchy, and below it in a narrow window. */}
+      <div className="flex flex-wrap items-start gap-x-8 p-4 text-sm">
+        {/* Keyed, so that every level starts expanded for the new account after a switch. */}
+        <ClientHierarchy key={userId} />
+        {canManageUsers && <UserList />}
+      </div>
     </Page>
   );
 }
 
-/** Every client of the user. An administrator adds and edits them in one dialog. */
+/** Every client of the user. An administrator adds and edits them, and adds RO identifiers. */
 function ClientHierarchy() {
   const { t } = useTranslation('clients');
   const scoped = useScopedData();
+  const users = useDemoUsers();
   const tree = useMemo(() => buildTree(scoped), [scoped]);
   const canManage = usePermission('clients.manage');
   const saveHolding = useUi((state) => state.saveHolding);
   const saveCompany = useUi((state) => state.saveCompany);
   const saveFarmer = useUi((state) => state.saveFarmer);
-  // Kept here and not in each row, because a save opens the holding of the saved company.
+  const addRoIdentifier = useUi((state) => state.addRoIdentifier);
+  // Kept here and not in each row, because a save opens the client of the saved record.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   /** The client in the dialog, or `null` while it is closed. */
   const [edited, setEdited] = useState<EditedClient | null>(null);
+  /** The client that gets an RO identifier, or `null` while that dialog is closed. */
+  const [roClient, setRoClient] = useState<NamedOwner | null>(null);
   /** The client to focus once the dialog has closed, or `null` after a cancel. */
   const savedId = useRef<string | null>(null);
 
@@ -68,11 +79,15 @@ function ClientHierarchy() {
     document.getElementById(editButtonId(savedId.current))?.focus();
     savedId.current = null;
   };
+  const closeRoDialog = () => {
+    setRoClient(null);
+  };
   const dialogTitle = (client: EditedClient) =>
     client.record ? t(`form.editTitle.${client.type}`) : t(`add.${client.type}`);
 
   return (
-    <div className="max-w-4xl space-y-4 p-4 text-sm">
+    // The dialogs inherit the wrapping, which a long name without spaces needs.
+    <div className="min-w-0 max-w-4xl flex-1 basis-2xl space-y-4 break-words">
       {canManage && (
         <div className="flex gap-2">
           {(['holding', 'company', 'farmer'] as const).map((type) => (
@@ -87,20 +102,25 @@ function ClientHierarchy() {
           ))}
         </div>
       )}
-      <ul aria-label={t('treeTitle')}>
-        {tree.map((node) => (
-          <ClientRow
-            key={node.filter.id}
-            node={node}
-            scoped={scoped}
-            collapsed={collapsed}
-            onToggle={(id) => {
-              setExpanded(id, collapsed.has(id));
-            }}
-            onEdit={canManage ? setEdited : null}
-          />
-        ))}
-      </ul>
+      {tree.length === 0 ? (
+        <EmptyState title={t('noClients.title')} text={t('noClients.text')} />
+      ) : (
+        <ul aria-label={t('treeTitle')}>
+          {tree.map((node) => (
+            <ClientRow
+              key={node.filter.id}
+              node={node}
+              scoped={scoped}
+              users={users}
+              collapsed={collapsed}
+              onToggle={(id) => {
+                setExpanded(id, collapsed.has(id));
+              }}
+              manage={canManage ? { onEdit: setEdited, onAddRo: setRoClient } : null}
+            />
+          ))}
+        </ul>
+      )}
       <Dialog
         open={edited !== null}
         title={edited ? dialogTitle(edited) : ''}
@@ -110,6 +130,22 @@ function ClientHierarchy() {
         }}
       >
         {edited && <ClientEditForm edited={edited} onSave={save} onCancel={closeDialog} />}
+      </Dialog>
+      <Dialog
+        open={roClient !== null}
+        title={roClient ? t('ro.addLabel', { name: roClient.name }) : ''}
+        onClose={closeRoDialog}
+      >
+        {roClient && (
+          <RoIdentifierForm
+            onSave={(code) => {
+              addRoIdentifier({ code, owner: roClient.owner });
+              setExpanded(roClient.owner.id, true);
+              closeRoDialog();
+            }}
+            onCancel={closeRoDialog}
+          />
+        )}
       </Dialog>
     </div>
   );

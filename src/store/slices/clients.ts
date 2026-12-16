@@ -1,10 +1,10 @@
-import { AccessDeniedError } from '@/auth/permissions';
-import type { Company, Farmer, Holding } from '@/domain/types';
-import { NotImplementedError, RefusedError } from '@/lib/errors';
+import { AccessDeniedError, hasPermission } from '@/auth/permissions';
+import type { Company, DemoData, Farmer, Holding, RoIdentifier } from '@/domain/types';
+import { RefusedError } from '@/lib/errors';
 import { newId } from '@/lib/ids';
-import { requirePermission } from '../guards';
-import { filterParcels, scopeData } from '../scope';
-import type { ClientsSlice, Draft, SliceCreator } from '../types';
+import { currentUser, requirePermission } from '../guards';
+import { filterParcels, scopeData, type ScopedData } from '../scope';
+import type { AppState, ClientFilter, ClientsSlice, Draft, SliceCreator } from '../types';
 
 // `features/clients/clientForm.ts` repeats these two rules, because it cannot import this file.
 const comparable = (text: string) => text.trim().toLowerCase();
@@ -13,7 +13,7 @@ const comparableTaxId = (text: string) => comparable(text).replace(/^ro\s*/, '')
 
 function requireKnownId(records: readonly { id: string }[], id: string | undefined): void {
   if (id !== undefined && !records.some((record) => record.id === id)) {
-    throw new AccessDeniedError('unknown client');
+    throw new AccessDeniedError('unknown id');
   }
 }
 
@@ -36,6 +36,32 @@ function withRecord<T extends { id: string }>(records: readonly T[], saved: T): 
     : [...records, saved];
 }
 
+function isVisible(scoped: ScopedData, { kind, id }: ClientFilter): boolean {
+  const records = {
+    holding: scoped.holdings,
+    company: scoped.companies,
+    farmer: scoped.farmers,
+    roIdentifier: scoped.roIdentifiers,
+  }[kind];
+  return records.some((record) => record.id === id);
+}
+
+/**
+ * The client filter and the selected parcel that the current user keeps with the new data. The
+ * filter stays while its own node is visible, the parcel while the filter contains it.
+ */
+function visibleSelection(
+  state: AppState,
+  data: DemoData,
+): Pick<AppState, 'clientFilter' | 'selectedParcelId'> {
+  // The user also comes from the new data, because a change can be about the own access.
+  const scoped = scopeData(data, currentUser({ ...state, data }));
+  const { clientFilter: filter, selectedParcelId } = state;
+  const clientFilter = filter && isVisible(scoped, filter) ? filter : null;
+  const keepsParcel = filterParcels(scoped, clientFilter).some(({ id }) => id === selectedParcelId);
+  return { clientFilter, selectedParcelId: keepsParcel ? selectedParcelId : null };
+}
+
 // Client actions start with requirePermission(get(), 'clients.manage').
 export const createClientsSlice: SliceCreator<ClientsSlice> = (set, get) => ({
   saveHolding: (draft) => {
@@ -50,19 +76,15 @@ export const createClientsSlice: SliceCreator<ClientsSlice> = (set, get) => ({
   },
   saveCompany: (draft) => {
     const state = get();
-    const user = requirePermission(state, 'clients.manage');
+    requirePermission(state, 'clients.manage');
     const { companies } = state.data;
     requireKnownId(companies, draft.id);
     requireUnique<Draft<Company>>(companies, draft, ({ name }) => comparable(name));
     requireUnique<Draft<Company>>(companies, draft, ({ taxId }) => comparableTaxId(taxId));
     const saved: Company = { ...draft, id: draft.id ?? newId('company') };
     const data = { ...state.data, companies: withRecord(companies, saved) };
-    // A company that leaves the filtered holding takes its parcels off the map, and a parcel that
-    // is not on the map cannot stay selected.
-    const keepsParcel = filterParcels(scopeData(data, user), state.clientFilter).some(
-      ({ id }) => id === state.selectedParcelId,
-    );
-    set({ data, selectedParcelId: keepsParcel ? state.selectedParcelId : null });
+    // A company that leaves the filtered holding takes its parcels off the map.
+    set({ data, ...visibleSelection(state, data) });
     return saved.id;
   },
   saveFarmer: (draft) => {
@@ -76,14 +98,29 @@ export const createClientsSlice: SliceCreator<ClientsSlice> = (set, get) => ({
     set({ data: { ...state.data, farmers: withRecord(farmers, saved) } });
     return saved.id;
   },
-  /* v8 ignore start -- stubs: remove this pair with the story that implements them. */
-  // TODO(4.2): RO codes are unique.
-  addRoIdentifier: () => {
-    throw new NotImplementedError('4.2');
+  addRoIdentifier: ({ code, owner }) => {
+    const state = get();
+    requirePermission(state, 'clients.manage');
+    const { companies, farmers, roIdentifiers } = state.data;
+    requireKnownId(owner.kind === 'company' ? companies : farmers, owner.id);
+    // Always a new id: an RO identifier is never changed. Its code is stored in capital letters,
+    // because the import compares codes exactly. `features/clients/roCode.ts` repeats this rule.
+    const saved: RoIdentifier = { id: newId('ro'), code: code.trim().toUpperCase(), owner };
+    requireUnique(roIdentifiers, saved, (ro) => ro.code);
+    set({ data: { ...state.data, roIdentifiers: [...roIdentifiers, saved] } });
+    return saved.id;
   },
-  // TODO(4.2): requires 'users.manage'.
-  updateUserAccess: () => {
-    throw new NotImplementedError('4.2');
+  updateUserAccess: (userId, { permissions, scope }) => {
+    const state = get();
+    requirePermission(state, 'users.manage');
+    requireKnownId(state.data.users, userId);
+    const users = state.data.users.map((user) =>
+      user.id === userId ? { ...user, permissions, scope } : user,
+    );
+    if (!users.some((user) => hasPermission(user, 'users.manage'))) {
+      throw new RefusedError('lastAdministrator');
+    }
+    const data = { ...state.data, users };
+    set({ data, ...visibleSelection(state, data) });
   },
-  /* v8 ignore stop */
 });

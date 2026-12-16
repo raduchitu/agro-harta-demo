@@ -1,9 +1,11 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
+import type { OwnerRef, User } from '@/domain/types';
 import type { ClientFilter, ScopedData } from '@/store';
 import type { EditedClient } from './clientForm';
 import type { ClientNode } from './clientNodes';
+import { assignedUsers } from './userAccess';
 
 /** The client of a node, or `null` for an RO identifier. */
 function clientOf(scoped: ScopedData, { kind, id }: ClientFilter): EditedClient | null {
@@ -19,26 +21,39 @@ function clientOf(scoped: ScopedData, { kind, id }: ClientFilter): EditedClient 
   }
 }
 
+/** A client that can have RO identifiers and assigned users. */
+export interface NamedOwner {
+  owner: OwnerRef;
+  name: string;
+}
+
 /** The element id of the "Modifică" button of a client. */
 export const editButtonId = (clientId: string) => `edit-${clientId}`;
 
 interface ClientRowProps {
   node: ClientNode;
   scoped: ScopedData;
+  /** Every user. The row names those who are assigned to its client. */
+  users: User[];
   /** The ids of the collapsed nodes of the whole hierarchy. */
   collapsed: ReadonlySet<string>;
   onToggle: (id: string) => void;
-  /** `null` for a user who cannot manage clients: then no row has an edit button. */
-  onEdit: ((client: EditedClient) => void) | null;
+  /** `null` for a user who cannot manage clients: then no row has buttons to change them. */
+  manage: {
+    onEdit: (client: EditedClient) => void;
+    onAddRo: (client: NamedOwner) => void;
+  } | null;
 }
 
 /** One client or RO identifier, and below it the rows that belong to it. */
 export function ClientRow({ node, ...shared }: ClientRowProps) {
   const { t } = useTranslation(['clients', 'common']);
-  const { scoped, collapsed, onToggle, onEdit } = shared;
+  const { scoped, users, collapsed, onToggle, manage } = shared;
   const childrenId = useId();
   const { name, filter, parcelCount, children } = node;
   const client = clientOf(scoped, filter);
+  const owner = filter.kind === 'company' || filter.kind === 'farmer' ? filter : null;
+  const assigned = owner ? assignedUsers(users, owner) : [];
   const hasChildren = children.length > 0;
   const expanded = !collapsed.has(filter.id);
 
@@ -78,17 +93,32 @@ export function ClientRow({ node, ...shared }: ClientRowProps) {
               {t('farmerDetails', { cnp: client.record.cnp, county: client.record.county })}
             </p>
           )}
+          {assigned.length > 0 && (
+            <p className="text-stone-500">
+              {t('assignedUsers', { names: assigned.map((user) => user.name).join(', ') })}
+            </p>
+          )}
         </div>
         <span className="shrink-0 tabular-nums">{t('parcelCount', { count: parcelCount })}</span>
-        {onEdit && (
+        {manage && (
           // The same width without a button, so that the parcel counts stay in one column.
-          <div className="flex w-24 shrink-0 justify-end">
+          <div className="flex w-56 shrink-0 justify-end gap-2">
+            {owner && (
+              <Button
+                aria-label={t('ro.addLabel', { name })}
+                onClick={() => {
+                  manage.onAddRo({ owner, name });
+                }}
+              >
+                {t('ro.add')}
+              </Button>
+            )}
             {client && (
               <Button
                 id={editButtonId(filter.id)}
                 aria-label={t('editLabel', { name })}
                 onClick={() => {
-                  onEdit(client);
+                  manage.onEdit(client);
                 }}
               >
                 {t('common:edit')}

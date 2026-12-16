@@ -10,8 +10,9 @@ coverage, and shows physical block details and the details of the selected parce
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
 or reset the boundary of a parcel on the map, and compare it with the imported one. The import
 screen reads an SHP file and previews its parcels with their location and crop, but does not store
-them yet. Administrators add and edit holdings, companies and farmers. The rest of the dashboard and
-the insurance screen are placeholders until their phase.
+them yet. Administrators add and edit holdings, companies and farmers, add RO identifiers, and set
+what each user may see and do. The rest of the dashboard and the insurance screen are placeholders
+until their phase.
 
 ## Quick start
 
@@ -30,6 +31,8 @@ menu shows the role and the clients it can access, and the visible parcels chang
 | Administrator | All 40 parcels |
 | Utilizator companie (Agro Farm SRL) | 10 parcels |
 | Fermier (Ion Popescu) | 4 parcels, and no "Import SHP" screen |
+
+An administrator can change this on the clients screen. A data reset brings it back.
 
 The client tree to the left of the map lists the account's holdings, companies, farmers and RO
 identifiers with their parcel counts. Select a name to show only its parcels on the map and in the
@@ -147,7 +150,9 @@ own "Șterge filtrul" button.
 
 The clients screen, "Clienți", shows the account's holdings, companies, farmers and RO identifiers as
 a tree with parcel counts. Each company has its CUI and county, and each farmer the CNP and county.
-The screen neither uses nor changes the client filter of the map.
+"Utilizatori asociați" names the users who have this company or farmer in their access. It leaves out
+users with access to all clients. The client filter of the map does not narrow this screen. An
+account without clients gets a message instead of the tree.
 
 An administrator adds a client with "Adaugă holding", "Adaugă companie" or "Adaugă fermier", and
 changes one with "Modifică" in its row. Other users see their own clients without these buttons. The
@@ -163,6 +168,22 @@ Do not enter the CNP of a real person: the browser stores it as plain text. A ch
 place in the tree, and a company that gets another holding moves there with its parcels. If it thereby
 leaves the holding that filters the map, its selected parcel is no longer selected. The county of a
 client does not change the county of its parcels. Clients cannot be deleted.
+
+"Adaugă cod RO", in the row of a company or a farmer, adds an RO identifier. The code is `RO` and nine
+digits, and each code can exist only once. Small letters and outer spaces are corrected. An RO
+identifier cannot be changed or deleted.
+
+Beside the tree, "Utilizatori" lists every user, with "Modifică accesul" for the clients and the
+permissions of each. Only a user who may manage the access of users sees this list. The rules:
+
+- "Toți clienții" gives access to every client, also to those added later. Without it, the user sees
+  only the ticked companies and farmers, or nothing if none is ticked.
+- A user who manages clients or the access of users needs access to all clients.
+- At least one user must be able to manage the access of users.
+
+The new access of another user applies at the next switch to that account, and a change of the own
+access at once. If it hides the client that filters the map or the selected parcel, these are cleared.
+Users cannot be added or deleted, and their role cannot be changed.
 
 "Import SHP" previews a zipped shapefile. Choose the client and the RO identifier, then drop a ZIP
 file on the dashed area or use "Alege fișierul". The screen offers only the clients of the account,
@@ -274,21 +295,22 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the
   coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
   observation, the saving and deletion of a policy, the saving of a holding, a company and a farmer,
-  the saving and reset of a boundary, the shape check of a boundary, the difference of two
-  boundaries and its layers, the records larger than their parcel, the checks of the five forms, the
-  parcel summary, the insured area, the dashboard figures, the filter and order of the parcel table,
-  the question before unsaved form input is lost, the sample SHP files, the SHP import with damaged
-  files and other projections, the texts of its preview, the location, crop and warnings of the
-  previewed parcels, the county codes, the policy term, the area check, the date and decimal
-  formats, and the edit session rules of the demo map.
+  the adding of an RO identifier, the change of the access of a user, the saving and reset of a
+  boundary, the shape check of a boundary, the difference of two boundaries and its layers, the
+  records larger than their parcel, the checks of the seven forms, the parcel summary, the insured
+  area, the dashboard figures, the filter and order of the parcel table, the question before unsaved
+  form input is lost, the sample SHP files, the SHP import with damaged files and other projections,
+  the texts of its preview, the location, crop and warnings of the previewed parcels, the county
+  codes, the policy term, the area check, the date and decimal formats, and the edit session rules
+  of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
-  comparison with the imported boundary, the clients screen with its form, the import preview with
-  its question about missing locations, the dashboard figures and the shared components. Scenarios B
-  to F and the second scenario A also run. Scenarios tagged `@pending` are reported as skipped until
-  a story implements them.
+  comparison with the imported boundary, the clients screen with its form, the RO identifiers and
+  the access of users, the import preview with its question about missing locations, the dashboard
+  figures and the shared components. Scenarios B to F and the second scenario A also run. Scenarios
+  tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo
 

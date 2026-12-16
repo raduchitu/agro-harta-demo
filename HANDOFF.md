@@ -3,20 +3,30 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 4.2: RO identifiers and user access
+## Story 4.2: RO identifiers and user access
 
-Updated: 2026-12-16. Base revision `db7662e`; the changes are uncommitted and documents only.
+Updated: 2026-12-16. Base revision `3d30e74`; the changes are uncommitted.
 
-- **State:** approved by Radu on 2026-12-16 (`refined: true`). Not started. The ticket is `story-ro-identifiers-and-users.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`; its Notes hold the decisions.
-- **Owner decisions, new in this round:** the access form opens from a list of all users on the clients screen; a user may have no client, and the
-  clients screen says so; an RO code is corrected to capital letters without outer spaces; any user may get any company or farmer; everyone who
-  sees a client sees the names of its assigned users.
-- **Added from the code:** a change of the own access clears a filter or a selected parcel that the user may no longer see.
-- **Verified:** `spec_lint.py` and `tickets.py trace` are clean. One independent reviewer, six small findings, all applied; these fixes had no
-  second review. No application code changed, no test was run.
-- **Next step:** Radu's commit, then `bmad-build` in a fresh chat.
-- **Approval boundaries:** the commit and the start of the story are Radu's.
+- **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 3 low findings: 2 corrected in the documents, 1 rejected with a reason). The plan, `story-ro-identifiers-and-users-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status. The owner decisions are in the Notes of the ticket.
+- **Built:** on the clients screen, administrators add RO identifiers to companies and farmers, see every user in a list, and set the clients and
+  the permissions of each. Each company and farmer names its assigned users. An account without clients gets a message.
+- **How it works:** the store corrects the RO code and refuses duplicates, an unknown client or user, and the loss of the last administrator. It does not check the client ids in a new access: the form offers existing clients only. `roCode.ts` checks the
+  format and duplicates for the message at the field; it repeats the correction, and one table of cases in `roIdentifiers.test.ts` runs through both.
+  `userAccess.ts` has the rule that managers need all clients (E04-REQ-43). Only the access form checks it: the store accepts such an access.
+  `visibleSelection` in `store/slices/clients.ts` clears a filter or a parcel that the current user can no longer see; `saveCompany` uses it too.
+- **For story 4.4:** step A4 uses the button "Adaugă cod RO: <client>", the field "Cod RO" and "Salvează". `addRoIdentifier` returns the new id, needs
+  `clients.manage`, and does not check the format, so the import screen must check it too, without importing `roCode.ts` (AD-11). It may throw
+  `RefusedError('duplicate')`. The shared test helpers of the clients screen are in `tests/e2e/support/clients.ts`.
+- **Existing test changed:** the one that the plan lists, `clients.spec.ts`. No frozen file and no `STORE_VERSION` changed.
+- **Verified locally:** `npm run check` passes (740 unit tests). `npm run test:e2e`: 309 pass; the first scenario A stays skipped as `@pending`. In a copy
+  outside the repository, the new unit tests failed as they should with 14 parts of the rules broken one at a time. By eye in Chromium on the
+  production build at 1440 x 900: the tree, the list of users, both forms with messages, a very long name, and a user without clients. At
+  900 x 900, the list of users is below the tree.
+- **Known limits:** the account menu of a user without clients has an empty line for the clients; its file is frozen. The keyboard focus is lost when
+  administrators take `users.manage` from themselves, because the list with the button goes away.
+- **Not verified:** the manual check by Radu, and browsers other than Chromium.
+- **Next step:** Radu's commit. Story 4.4 is next in the build order, but it is not approved yet.
 
 ## Story 4.1: administrators create and edit clients
 
@@ -32,12 +42,8 @@ Updated: 2026-12-16. Base revision `cfd5a1e`; committed as `db7662e`.
   the same two comparison rules, and one table of cases in `clientRecords.test.ts` runs through both: change them together. `clientNodes.ts` has
   `buildTree`, which the tree of the map uses too. `saveCompany` clears the selected parcel when the client filter no longer contains it.
   After a save, the page focuses the "Modifică" button of the saved client, which also scrolls to it.
-- **For story 4.2:** the stubs `addRoIdentifier` and `updateUserAccess` are at the end of `store/slices/clients.ts`; remove the `v8 ignore` pair
-  with them. `requireUnique` there also fits RO codes. `ClientRow` has the place for new controls and for the assigned users. The form checks
-  duplicates only among the clients that the user sees, so E04-REQ-43 must hold: a manager without access to all clients would get an
-  unhandled `RefusedError`. A user without clients gets a blank clients screen. The Notes of story 4.2 say both.
-- **For story 4.4:** steps A2 and A3 use "Adaugă holding" and "Adaugă companie"; A3 must supply a CUI and a county. The helpers for the form are
-  inside `tests/e2e/clients.spec.ts`: move them to `support/` when the steps need them. `chooseRoIdentifier` still knows only the demo data.
+- **For story 4.4:** steps A2 and A3 use "Adaugă holding" and "Adaugă companie"; A3 must supply a CUI and a county. The helpers for the fields of
+  the form are inside `tests/e2e/clients.spec.ts`: move them to `support/clients.ts` when the steps need them. `chooseRoIdentifier` still knows only the demo data.
 - **Existing test changed:** the one that the plan lists, in `access.test.ts`.
 - **Verified locally:** `npm run check` passes (691 unit tests). `npm run test:e2e`: 293 pass; the first scenario A stays skipped as `@pending`.
   `generateSeed` for 2026-06-01 differs from before only in the three CNPs. In a copy outside the repository, the new unit tests failed as they
@@ -107,7 +113,7 @@ Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and do
 - **Owner decisions:** in the Notes of the epic and the stories. New in this round: the split, E04-REQ-45 (reject positions outside Romania),
   E04-REQ-46 (administrators enter an RO identifier during an import, story 4.4), E04-REQ-47 (warn about a larger crop area), and ISO dates in the attributes.
 - **Build order:** 4.3, 4.6, 4.1, 4.2, 4.4, 4.5. Story 4.3 completes the second scenario A, story 4.4 the first.
-- **Open:** nothing in story 4.2, see above. Story 4.1 was refined again, see above.
+- **Open:** nothing in stories 4.1 and 4.2, see above.
 - **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the split: nothing was lost; four
   findings, three applied, one rejected (leaving the map already clears the table filters). The fixes had no second review. Cut-off files and degrees without a `.prj` were tried with shpjs and proj4. No application code changed, no test was run.
 - **Not verified:** the preview of the real file, whose structure only was read; sample positions against PROJ.

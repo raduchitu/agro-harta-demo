@@ -12,6 +12,11 @@ export default {
   companyDetails: 'CUI {{taxId}}, {{county}}',
   farmerDetails: 'CNP {{cnp}}, {{county}}',
   editLabel: 'Modifică: {{name}}',
+  assignedUsers: 'Utilizatori asociați: {{names}}',
+  noClients: {
+    title: 'Niciun client asociat',
+    text: 'Contul nu are acces la niciun client. Un administrator poate modifica accesul.',
+  },
   add: {
     holding: 'Adaugă holding',
     company: 'Adaugă companie',
@@ -41,6 +46,43 @@ export default {
       cnpMissing: 'Scrie CNP-ul.',
       cnpTaken: 'Alt fermier are deja acest CNP.',
       countyMissing: 'Alege județul.',
+    },
+  },
+  ro: {
+    add: 'Adaugă cod RO',
+    addLabel: 'Adaugă cod RO: {{name}}',
+    code: 'Cod RO',
+    errors: {
+      invalid: 'Scrie RO și nouă cifre, de exemplu RO900000099.',
+      taken: 'Codul RO este deja înregistrat.',
+    },
+  },
+  users: {
+    title: 'Utilizatori',
+    edit: 'Modifică accesul',
+    editLabel: 'Modifică accesul: {{name}}',
+  },
+  access: {
+    clients: 'Clienți',
+    allClients: 'Toți clienții',
+    farmer: '{{name}}, CNP {{cnp}}',
+    permissionsTitle: 'Permisiuni',
+    // The keys are the permissions of `domain/types.ts`: i18next reads the dot as a level.
+    permissions: {
+      clients: { manage: 'Administrează clienții și codurile RO' },
+      users: { manage: 'Administrează accesul utilizatorilor' },
+      shp: { import: 'Importă fișiere SHP' },
+      parcels: {
+        editBoundary: 'Modifică contururile parcelelor',
+        editRecords: 'Modifică culturi, tratamente și observații',
+      },
+      insurance: { edit: 'Modifică polițele de asigurare' },
+    },
+    errors: {
+      needsAllClients:
+        'Cine administrează clienții sau accesul utilizatorilor are nevoie de acces la toți clienții.',
+      lastAdministrator:
+        'Cel puțin un utilizator trebuie să poată administra accesul utilizatorilor.',
     },
   },
 } as const;
