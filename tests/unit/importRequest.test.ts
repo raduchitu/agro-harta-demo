@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import type { County } from '@/domain/types';
+import { correctedRoCode } from '@/domain/roCode';
+import type { County, RoIdentifier } from '@/domain/types';
 import { checkRoCode } from '@/features/clients/roCode';
 import {
-  isRoCode,
+  checkParcels,
   toImportParcels,
   type PlaceValue,
   type PreviewParcel,
@@ -49,7 +50,16 @@ describe('the parcels of an import request', () => {
   });
 });
 
-/** The clients screen has the same check. Features cannot share it, so every case runs through both. */
+const CHOSEN: RoIdentifier = {
+  id: 'ro-01',
+  code: 'RO900000001',
+  owner: { kind: 'company', id: 'company-01' },
+};
+
+/**
+ * One rule for the store, which the import screen asks, for the form of the clients screen and for
+ * the column `farm_id` of a file.
+ */
 describe('a typed RO code', () => {
   it.each<[string, boolean]>([
     ['RO900000099', true],
@@ -59,13 +69,18 @@ describe('a typed RO code', () => {
     ['  ', false],
     ['ABC', false],
     ['RO90000009', false],
-    ['RO9000000999', false],
+    ['RO9000000999', true],
+    ['RO900000000000099', true],
+    ['RO000000001', true],
     ['900000099', false],
     ['RO 900000099', false],
     ['RO90000009A', false],
     ['XRO900000099', false],
   ])('"%s" has the format of a code: %s', (typed, valid) => {
-    expect(isRoCode(typed)).toBe(valid);
-    expect(checkRoCode(typed, []).error).toBe(valid ? null : 'invalid');
+    const code = valid ? typed.trim().toUpperCase() : null;
+    expect(correctedRoCode(typed)).toBe(code);
+    expect(checkRoCode(typed, [])).toEqual({ code, error: valid ? null : 'invalid' });
+    const file = [previewed({ attributes: { farm_id: typed } })];
+    expect(checkParcels(file, CHOSEN, []).otherRoCodes).toEqual(valid ? [code] : []);
   });
 });

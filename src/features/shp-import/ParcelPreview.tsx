@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button } from '@/components/ui/Button';
 import { Message } from '@/components/ui/Message';
 import { COUNTIES } from '@/domain/counties';
 import type { County, RoIdentifier } from '@/domain/types';
@@ -10,6 +9,7 @@ import { RefusedError } from '@/lib/errors';
 import { boundsOf, IS_DEMO_MAP, MapView, type PolygonLayer, type PolygonStyle } from '@/map';
 import { PARCEL_OUTLINE } from '@/map/layers/cropStyle';
 import { usePhysicalBlocks, useScopedData, useUi, type ImportParcel } from '@/store';
+import { ImportConfirmation, type ImportDestination } from './ImportConfirmation';
 import { cellText, cropText, parcelWarningTexts, warningTexts } from './importPreview';
 import { MissingLocation } from './MissingLocation';
 import {
@@ -36,16 +36,17 @@ interface ParcelPreviewProps {
   shp: ParsedShp;
   /** `undefined` while none is chosen. */
   roIdentifier: RoIdentifier | undefined;
+  destination: ImportDestination;
   /** Called after the parcels are stored for this RO identifier. */
   onImported: (roIdentifier: RoIdentifier) => void;
 }
 
 /**
  * The parcels of a file that is not imported yet, with the warnings about them. It asks for the
- * locations that are missing. The answers live here, so that another file discards them and a
- * refused import keeps them.
+ * locations that are missing. The answers live here, so that another file discards them, and a
+ * refused import or another client keeps them.
  */
-export function ParcelPreview({ shp, roIdentifier, onImported }: ParcelPreviewProps) {
+export function ParcelPreview({ shp, roIdentifier, destination, onImported }: ParcelPreviewProps) {
   const { t } = useTranslation('shpImport');
   const blocks = usePhysicalBlocks();
   const { parcels: storedParcels } = useScopedData();
@@ -120,19 +121,17 @@ export function ParcelPreview({ shp, roIdentifier, onImported }: ParcelPreviewPr
         onCountyChange={setCounty}
         onLocalityChange={setLocality}
       />
-      <div className="flex items-start gap-4">
-        <Button
-          variant="primary"
-          className="shrink-0"
-          disabled={!roIdentifier || !importParcels}
-          onClick={() => {
-            if (roIdentifier && importParcels) confirm(roIdentifier, importParcels);
-          }}
-        >
-          {t('confirm')}
-        </Button>
-        {storageFull && <Message kind="error">{t('storageFull')}</Message>}
-      </div>
+      <ImportConfirmation
+        key={roIdentifier?.id ?? ''}
+        destination={destination}
+        roCode={roIdentifier?.code}
+        parcelCount={shp.parcels.length}
+        complete={importParcels !== null}
+        storageFull={storageFull}
+        onConfirm={() => {
+          if (roIdentifier && importParcels) confirm(roIdentifier, importParcels);
+        }}
+      />
     </section>
   );
 }

@@ -49,12 +49,16 @@ export default {
     },
   },
   ro: {
-    add: 'Adaugă cod RO',
-    addLabel: 'Adaugă cod RO: {{name}}',
-    code: 'Cod RO',
+    add: 'Adaugă cod APIA (RO)',
+    addLabel: 'Adaugă cod APIA (RO): {{name}}',
+    correct: 'Corectează',
+    correctLabel: 'Corectează codul APIA (RO): {{code}}',
+    code: 'Cod APIA (RO)',
+    explanation:
+      'Codul unic de identificare atribuit de APIA, format din RO urmat de cel puțin 9 cifre.',
     errors: {
-      invalid: 'Scrie RO și nouă cifre, de exemplu RO900000099.',
-      taken: 'Codul RO este deja înregistrat.',
+      invalid: 'Scrie RO urmat de cel puțin 9 cifre, de exemplu RO900000099.',
+      taken: 'Codul APIA (RO) este deja înregistrat.',
     },
   },
   users: {
@@ -69,7 +73,7 @@ export default {
     permissionsTitle: 'Permisiuni',
     // The keys are the permissions of `domain/types.ts`: i18next reads the dot as a level.
     permissions: {
-      clients: { manage: 'Administrează clienții și codurile RO' },
+      clients: { manage: 'Administrează clienții și codurile APIA (RO)' },
       users: { manage: 'Administrează accesul utilizatorilor' },
       shp: { import: 'Importă fișiere SHP' },
       parcels: {

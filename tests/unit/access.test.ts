@@ -83,10 +83,10 @@ describe('scoped reads', () => {
 
 describe('client filter', () => {
   it.each<[ClientFilter, string[]]>([
-    [{ kind: 'holding', id: 'holding-01' }, ['ro-01', 'ro-02', 'ro-03']],
-    [{ kind: 'company', id: 'company-01' }, ['ro-01', 'ro-02']],
+    [{ kind: 'holding', id: 'holding-01' }, ['ro-01', 'ro-03']],
+    [{ kind: 'company', id: 'company-01' }, ['ro-01']],
     [{ kind: 'farmer', id: 'farmer-02' }, ['ro-07']],
-    [{ kind: 'roIdentifier', id: 'ro-02' }, ['ro-02']],
+    [{ kind: 'roIdentifier', id: 'ro-01' }, ['ro-01']],
   ])('keeps every parcel under %o and no other', (filter, roIds) => {
     const expected = data.parcels.filter(({ roIdentifierId }) => roIds.includes(roIdentifierId));
     const filtered = filterParcels(scopedFor('user-admin'), filter);

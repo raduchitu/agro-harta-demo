@@ -5,6 +5,7 @@
 import { booleanWithin } from '@turf/boolean-within';
 import { countyByCode } from '@/domain/counties';
 import { exceedsArea } from '@/domain/parcel';
+import { correctedRoCode } from '@/domain/roCode';
 import type {
   AttributeValue,
   County,
@@ -180,14 +181,6 @@ export function toImportParcels(parcels: readonly PreviewParcel[]): ImportParcel
   return complete;
 }
 
-const RO_CODE = /^RO\d{9}$/;
-
-/**
- * Whether a typed code has the right format. Outer spaces and small letters are allowed, because
- * the store corrects them. `features/clients/roCode.ts` has the same check; a test compares them.
- */
-export const isRoCode = (typed: string): boolean => RO_CODE.test(typed.trim().toUpperCase());
-
 // --- Doubtful data -----------------------------------------------------------
 
 export interface ParcelCheck {
@@ -216,7 +209,12 @@ export function checkParcels(
   };
   if (!roIdentifier) return { ...crops, otherRoCodes: [], knownNumbers: 0 };
 
-  const roCodes = new Set(parcels.map(({ attributes }) => textIn(attributes, 'farm_id')));
+  // Any other value in the column is not a code, so it is not compared.
+  const roCodes = new Set(
+    parcels
+      .map(({ attributes }) => correctedRoCode(textIn(attributes, 'farm_id')))
+      .filter((code) => code !== null),
+  );
   const storedNumbers = new Set(
     storedParcels
       .filter(({ roIdentifierId }) => roIdentifierId === roIdentifier.id)
@@ -224,7 +222,7 @@ export function checkParcels(
   );
   return {
     ...crops,
-    otherRoCodes: [...roCodes].filter((code) => RO_CODE.test(code) && code !== roIdentifier.code),
+    otherRoCodes: [...roCodes].filter((code) => code !== roIdentifier.code),
     knownNumbers: parcels.filter(({ number }) => storedNumbers.has(number)).length,
   };
 }

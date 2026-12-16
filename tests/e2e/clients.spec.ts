@@ -57,7 +57,7 @@ test('the administrator sees every client with its data, and collapses a holding
   await expectRows(page, ALL_ROWS);
   await toggle(page, HOLDING).click();
   await expect(toggle(page, HOLDING)).toHaveAttribute('aria-expanded', 'false');
-  await expectRows(page, [...ALL_ROWS.slice(0, 1), ...ALL_ROWS.slice(6)]);
+  await expectRows(page, [...ALL_ROWS.slice(0, 1), ...ALL_ROWS.slice(5)]);
   await toggle(page, HOLDING).click();
   await expectRows(page, ALL_ROWS);
 });
@@ -84,10 +84,10 @@ test('a new holding, company and farmer show in both trees, also after a reload'
 
   await page.reload();
   await expectRows(page, [
-    ...ALL_ROWS.slice(0, 9),
+    ...ALL_ROWS.slice(0, 8),
     'Holding Test | 0 parcele',
     'Companie Test SRL | CUI TEST-0001, Dolj | 0 parcele',
-    ...ALL_ROWS.slice(9),
+    ...ALL_ROWS.slice(8),
     'Fermier Test | CNP TEST-1001, Olt | 0 parcele',
   ]);
   await expect(branch(page, 'Holding Test')).toContainText('Companie Test SRL');
@@ -120,9 +120,9 @@ test('a collapsed holding opens for a new company and for a moved one', async ({
 test('an independent company moves to a holding with its parcels, and back', async ({ page }) => {
   await moveCompany(page, INDEPENDENT, OTHER_HOLDING);
   await expectRows(page, [
-    ...ALL_ROWS.slice(0, 6),
+    ...ALL_ROWS.slice(0, 5),
     'Dobrogea Agri Holding (demo) | 13 parcele',
-    ...ALL_ROWS.slice(7),
+    ...ALL_ROWS.slice(6),
   ]);
   await expect(branch(page, OTHER_HOLDING)).toContainText(INDEPENDENT);
 
@@ -318,16 +318,16 @@ test('other users see only their own clients, without a control to add or edit',
   page,
 }) => {
   const controls = page.getByRole('button', { name: /Adaugă|Modifică/ });
-  // Add a client, edit one, add an RO identifier, change the access of a user.
-  await expect(controls).toHaveCount(3 + 9 + 7 + 3);
+  // Add a client, edit one, change the access of a user. Every demo client has its code already.
+  await expect(controls).toHaveCount(3 + 9 + 3);
 
   await switchAccount(page, 'user-company');
-  await expectRows(page, ['Agro Group Câmpia (demo) | 10 parcele', ...ALL_ROWS.slice(1, 4)]);
+  await expectRows(page, ['Agro Group Câmpia (demo) | 10 parcele', ...ALL_ROWS.slice(1, 3)]);
   await expect(branch(page, HOLDING)).toContainText(COMPANY);
   await expect(controls).toHaveCount(0);
 
   await switchAccount(page, 'user-farmer');
-  await expectRows(page, ALL_ROWS.slice(11, 13));
+  await expectRows(page, ALL_ROWS.slice(10, 12));
   await expect(controls).toHaveCount(0);
 });
 

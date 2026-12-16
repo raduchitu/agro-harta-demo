@@ -9,7 +9,11 @@ const SAMPLES_DIR = path.resolve(import.meta.dirname, '../../../public/samples')
 export const samplePath = (fileName: string) => path.join(SAMPLES_DIR, fileName);
 
 export const clientField = (page: Page) => page.getByRole('combobox', { name: 'Client' });
-export const roField = (page: Page) => page.getByRole('combobox', { name: 'Identificator RO' });
+/** The list of codes, only for a client with several from earlier data. */
+export const roField = (page: Page) => page.getByRole('combobox', { name: 'Cod APIA (RO)' });
+/** The only code of the client, as text. The preview repeats it, so that one does not count. */
+export const chosenCode = (page: Page) =>
+  page.getByRole('main').locator('dd:not([aria-label="Previzualizare"] dd)');
 export const fileButton = (page: Page) => page.getByRole('button', { name: 'Alege fișierul' });
 export const dropZone = (page: Page) => page.getByRole('group', { name: 'Zona pentru fișier' });
 
@@ -25,8 +29,9 @@ export const warnings = (page: Page) => preview(page).getByRole('status');
 /** The options of a field, without "Alege". */
 export const optionsOf = (field: Locator) => field.locator('option:not([value=""])');
 
-export const newCodeField = (page: Page) => page.getByRole('textbox', { name: 'Cod RO nou' });
-export const addCodeButton = (page: Page) => page.getByRole('button', { name: 'Adaugă codul RO' });
+export const newCodeField = (page: Page) => page.getByRole('textbox', { name: 'Cod APIA (RO)' });
+export const addCodeButton = (page: Page) =>
+  page.getByRole('button', { name: 'Adaugă cod APIA (RO)' });
 export const confirmButton = (page: Page) =>
   preview(page).getByRole('button', { name: 'Importă parcelele' });
 export const mapLink = (page: Page) => page.getByRole('link', { name: 'Arată parcelele pe hartă' });
@@ -43,13 +48,40 @@ export async function storedTables(page: Page): Promise<DemoData> {
   return stored === null ? SEED : (JSON.parse(stored) as { state: { data: DemoData } }).state.data;
 }
 
-/** Chooses the client of this RO identifier, then the RO identifier. */
+/** Chooses the client of this RO identifier, then the code if the client has several. */
 export async function chooseRoIdentifier(page: Page, roCode: string) {
   const { roIdentifiers } = await storedTables(page);
   const ro = roIdentifiers.find(({ code }) => code === roCode);
   if (!ro) throw new Error(`No RO identifier ${roCode}`);
   await clientField(page).selectOption(ro.owner.id);
-  await roField(page).selectOption({ label: roCode });
+  if (roIdentifiers.filter(({ owner }) => owner.id === ro.owner.id).length > 1) {
+    await roField(page).selectOption({ label: roCode });
+  } else {
+    await expect(chosenCode(page)).toHaveText(roCode);
+  }
+}
+
+/** Each chosen file is read only after `releaseFiles`. */
+export async function holdFiles(page: Page) {
+  await page.evaluate(() => {
+    const read = Blob.prototype.arrayBuffer;
+    const held: (() => void)[] = [];
+    Blob.prototype.arrayBuffer = async function () {
+      // The map reads blobs too.
+      if (this instanceof File) await new Promise<void>((resolve) => held.push(resolve));
+      return read.call(this);
+    };
+    Object.assign(window, { heldFiles: held });
+  });
+}
+
+export const heldFileCount = (page: Page) =>
+  page.evaluate(() => (window as unknown as { heldFiles: unknown[] }).heldFiles.length);
+
+export async function releaseFiles(page: Page) {
+  await page.evaluate(() => {
+    (window as unknown as { heldFiles: (() => void)[] }).heldFiles.forEach((release) => release());
+  });
 }
 
 type ChosenFile = string | { name: string; mimeType: string; buffer: Buffer };

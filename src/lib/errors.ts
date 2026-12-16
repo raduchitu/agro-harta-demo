@@ -6,7 +6,13 @@ export class NotImplementedError extends Error {
   }
 }
 
-export type RefusalReason = 'storageFull' | 'duplicate' | 'lastAdministrator';
+export type RefusalReason =
+  | 'storageFull'
+  | 'duplicate'
+  | 'lastAdministrator'
+  | 'invalidRoCode'
+  | 'secondRoCode'
+  | 'usedRoCode';
 
 /** Thrown by a store action that changed nothing. The form shows a message for the reason. */
 export class RefusedError extends Error {

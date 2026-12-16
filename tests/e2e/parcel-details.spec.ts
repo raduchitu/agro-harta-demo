@@ -7,7 +7,7 @@ const TABS = ['General', 'Culturi', 'Tratamente', 'Observații', 'Modificări co
 const SUMMARY_001 = [
   'Număr: 001',
   'Proprietar: Maria Ionescu (demo)',
-  'Cod RO: RO900000007',
+  'Cod APIA (RO): RO900000007',
   'Suprafață: 30,90 ha',
   'Cultură: Porumb',
   'Asigurare: Asigurată',

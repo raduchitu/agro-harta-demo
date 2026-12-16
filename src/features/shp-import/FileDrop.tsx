@@ -2,6 +2,9 @@ import { useEffect, useRef, type DragEvent as ReactDragEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 
+/** The element id of the file button, which gets the focus after a first code. */
+export const FILE_BUTTON_ID = 'import-file-button';
+
 interface FileDropProps {
   disabled: boolean;
   hint: string;
@@ -52,6 +55,7 @@ export function FileDrop({ disabled, hint, onFiles }: FileDropProps) {
       }}
     >
       <Button
+        id={FILE_BUTTON_ID}
         disabled={disabled}
         onClick={() => {
           input.current?.click();

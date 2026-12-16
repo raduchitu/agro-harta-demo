@@ -4,20 +4,30 @@ import { strToU8 } from 'fflate';
 import { STORAGE_KEY } from '@/store/createAppStore';
 import { buildShapefileZip, type ShapefileRow } from '../../scripts/shapefile';
 import {
-  addButton,
+  acknowledgment,
+  addCompany,
+  addFarmer,
+  chooseClient,
+  expectNeedsAcknowledgment,
+  INVALID_CODE,
+  NEW_COMPANY,
+  NEW_COMPANY_ROW,
+  NEW_FARMER,
+  TAKEN_CODE,
+} from './support/apiaCode';
+import {
   ALL_ROWS,
-  countyField,
   expectError,
   expectRows,
   expectSaved,
   form,
   openScreen,
-  textField,
 } from './support/clients';
 import {
   addCodeButton,
   chooseFile,
   chooseRoIdentifier,
+  chosenCode,
   clientField,
   confirmButton,
   expectMapFits,
@@ -25,7 +35,6 @@ import {
   importResult,
   newCodeField,
   openImportedParcels,
-  optionsOf,
   preview,
   previewTable,
   roField,
@@ -35,7 +44,6 @@ import {
 } from './support/import';
 import {
   client,
-  openMap,
   parcelCount,
   parcels,
   SEED,
@@ -47,7 +55,8 @@ import {
 const IALOMITA = 'demo-ialomita-stereo70.zip';
 const TELEORMAN = 'demo-teleorman-fara-prj.zip';
 const BRAILA = 'demo-braila-apia.zip';
-const COMPANY = 'Agro Farm SRL (demo)';
+/** In the field of the import screen. */
+const NEW_FARMER_LABEL = `${NEW_FARMER}, CNP TEST-1001`;
 const IALOMITA_RESULT = `Au fost importate 4 parcele din ${IALOMITA} pentru RO900000001.`;
 const PARCEL_SIZE_M = 100;
 
@@ -88,6 +97,10 @@ async function openSample(page: Page, fileName: string, count: number, roCode: s
 
 async function openWithoutLocation(page: Page) {
   await openImport(page, 'RO900000001');
+  await chooseWithoutLocation(page);
+}
+
+async function chooseWithoutLocation(page: Page) {
   await chooseFile(page, {
     name: 'test.zip',
     mimeType: 'application/zip',
@@ -101,8 +114,6 @@ async function addNewCode(page: Page, code: string) {
   await addCodeButton(page).click();
 }
 
-const chosenRoCode = (page: Page) => roField(page).locator('option:checked');
-
 /** The records that were added to the demo data. */
 async function added(page: Page) {
   const { imports, parcels: allParcels, crops } = await storedTables(page);
@@ -111,6 +122,16 @@ async function added(page: Page) {
     parcels: allParcels.slice(SEED.parcels.length),
     crops: crops.slice(SEED.crops.length),
   };
+}
+
+/** Registers a company and, on the import screen, its first code. */
+async function openImportForNewCompany(page: Page, code: string) {
+  await page.goto('/clienti');
+  await addCompany(page);
+  await openScreen(page, 'Import SHP');
+  await chooseClient(page, NEW_COMPANY);
+  await addNewCode(page, code);
+  await expect(chosenCode(page)).toHaveText(code);
 }
 
 const appStorage = (page: Page) => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
@@ -162,13 +183,14 @@ test('confirm waits for every location, and each parcel is stored with its own',
   ]);
 });
 
-test('confirm waits for the RO identifier after another client is chosen', async ({ page }) => {
+test('confirm waits for the acknowledgment after another client is chosen', async ({ page }) => {
   await openSample(page, IALOMITA, 4, 'RO900000001');
   await expect(confirmButton(page)).toBeEnabled();
   await clientField(page).selectOption('farmer-01');
   await expectPreview(page, IALOMITA, 4);
+  await expect(chosenCode(page)).toHaveText('RO900000006');
   await expect(confirmButton(page)).toBeDisabled();
-  await roField(page).selectOption({ label: 'RO900000006' });
+  await acknowledgment(page).check();
   await expect(confirmButton(page)).toBeEnabled();
   await confirmButton(page).click();
   await expect(importResult(page)).toContainText('pentru RO900000006.');
@@ -187,7 +209,7 @@ test('a confirmed import is stored with its 4 parcels and replaces the preview',
   const after = new Date().toISOString();
   await expect(preview(page)).toHaveCount(0);
   await expect(clientField(page)).toHaveValue('company-01');
-  await expect(chosenRoCode(page)).toHaveText('RO900000001');
+  await expect(chosenCode(page)).toHaveText('RO900000001');
 
   const { imports, parcels: stored, crops } = await added(page);
   const importedAt = imports[0]?.importedAt ?? '';
@@ -229,17 +251,17 @@ test('a double click stores one import and stays on the screen', async ({ page }
 test('a company user imports for the own company', async ({ page }) => {
   await page.goto('/import');
   await switchAccount(page, 'user-company');
-  await chooseRoIdentifier(page, 'RO900000002');
+  await chooseRoIdentifier(page, 'RO900000001');
   await chooseFile(page, samplePath(IALOMITA));
   await expectPreview(page, IALOMITA, 4);
   await confirmButton(page).click();
-  await expect(importResult(page)).toContainText('pentru RO900000002.');
+  await expect(importResult(page)).toContainText('pentru RO900000001.');
   expect((await added(page)).imports.map((record) => record.importedByUserId)).toEqual([
     'user-company',
   ]);
   await openImportedParcels(page);
-  await expect(parcelCount(page)).toHaveText('8 parcele vizibile');
-  await expect(tableRows(page)).toHaveCount(8);
+  await expect(parcelCount(page)).toHaveText('14 parcele vizibile');
+  await expect(tableRows(page)).toHaveCount(14);
 });
 
 test('the next file replaces the result and keeps the client and the RO identifier', async ({
@@ -253,7 +275,7 @@ test('the next file replaces the result and keeps the client and the RO identifi
   await expectPreview(page, TELEORMAN, 3);
   await expect(importResult(page)).toHaveCount(0);
   await expect(clientField(page)).toHaveValue('company-01');
-  await expect(chosenRoCode(page)).toHaveText('RO900000001');
+  await expect(chosenCode(page)).toHaveText('RO900000001');
   await expect(confirmButton(page)).toBeEnabled();
 });
 
@@ -276,7 +298,7 @@ test('the same file can be imported again, with a warning about its numbers', as
   await expect(importResult(page)).toBeVisible();
   await chooseFile(page, samplePath(IALOMITA));
   await expectPreview(page, IALOMITA, 4);
-  const known = '4 parcele din fișier au numere care există deja la acest identificator RO.';
+  const known = '4 parcele din fișier au numere care există deja la acest cod APIA (RO).';
   await expect(warnings(page)).toHaveText([known]);
   await confirmButton(page).click();
   await expect(importResult(page)).toHaveText(IALOMITA_RESULT);
@@ -290,7 +312,9 @@ test('the same file can be imported again, with a warning about its numbers', as
 test('an import with a warning stores the warning and the crops', async ({ page }) => {
   await openSample(page, BRAILA, 5, 'RO900000001');
   const shown = await warnings(page).allTextContents();
-  expect(shown).toEqual(['Codul RO din fișier (RO900000005) diferă de cel ales (RO900000001).']);
+  expect(shown).toEqual([
+    'Codul APIA (RO) din fișier (RO900000005) diferă de cel ales (RO900000001).',
+  ]);
   await confirmButton(page).click();
   await expect(importResult(page)).toBeVisible();
 
@@ -304,10 +328,12 @@ test('an import with a warning stores the warning and the crops', async ({ page 
 });
 
 test('the link turns the parcels on and fits the map to the new ones', async ({ page }) => {
-  await openMap(page);
+  await page.goto('/clienti');
+  await addCompany(page);
+  await openScreen(page, 'Hartă');
   await parcels(page).uncheck();
   await openScreen(page, 'Import SHP');
-  await clientField(page).selectOption('company-01');
+  await chooseClient(page, NEW_COMPANY);
   await addNewCode(page, 'RO900000099');
   await chooseFile(page, samplePath(IALOMITA));
   await expectPreview(page, IALOMITA, 4);
@@ -325,23 +351,22 @@ test('the link turns the parcels on and fits the map to the new ones', async ({ 
 });
 
 test('the result and the link keep the RO identifier of the import', async ({ page }) => {
-  await openSample(page, IALOMITA, 4, 'RO900000002');
+  await openSample(page, IALOMITA, 4, 'RO900000001');
   await confirmButton(page).click();
   await chooseRoIdentifier(page, 'RO900000006');
-  await expect(importResult(page)).toContainText('pentru RO900000002.');
+  await expect(importResult(page)).toContainText('pentru RO900000001.');
   await openImportedParcels(page);
-  await expect(client(page, 'RO900000002')).toHaveAttribute('aria-current', 'true');
-  await expect(tableRows(page)).toHaveCount(8);
-  await expect(tableRows(page).filter({ hasText: 'RO900000002' })).toHaveCount(8);
+  await expect(client(page, 'RO900000001')).toHaveAttribute('aria-current', 'true');
+  await expect(tableRows(page)).toHaveCount(14);
+  await expect(tableRows(page).filter({ hasText: 'RO900000001' })).toHaveCount(14);
 });
 
 test('a full storage keeps the earlier data and the preview, until there is space', async ({
   page,
 }) => {
-  await openWithoutLocation(page);
   // The earlier saved change.
-  await addNewCode(page, 'RO900000098');
-  await expect(chosenRoCode(page)).toHaveText('RO900000098');
+  await openImportForNewCompany(page, 'RO900000098');
+  await chooseWithoutLocation(page);
   await commonCounty(page).selectOption('Galați');
   await commonLocality(page).fill('Tecuci');
   await localityOf(page, 12).fill('Ianca');
@@ -368,63 +393,76 @@ test('a full storage keeps the earlier data and the preview, until there is spac
 });
 
 test('after a refused import, the other screens show the earlier data', async ({ page }) => {
-  await openSample(page, IALOMITA, 4, 'RO900000001');
-  await addNewCode(page, 'RO900000098');
+  await openImportForNewCompany(page, 'RO900000098');
+  await chooseFile(page, samplePath(IALOMITA));
+  await expectPreview(page, IALOMITA, 4);
   await fillStorage(page);
   await confirmButton(page).click();
   await expect(problem(page)).toContainText('Nu s-a salvat nimic din acest import');
   await openScreen(page, 'Clienți');
   await expectRows(page, [
-    ...ALL_ROWS.slice(0, 4),
+    ...ALL_ROWS.slice(0, 10),
+    NEW_COMPANY_ROW,
     'RO900000098 | 0 parcele',
-    ...ALL_ROWS.slice(4),
+    ...ALL_ROWS.slice(10),
   ]);
 });
 
 test('a new RO code is stored at once and chosen, without an import', async ({ page }) => {
-  await openImport(page);
+  await page.goto('/clienti');
+  await addCompany(page);
+  await openScreen(page, 'Import SHP');
   await expect(newCodeField(page)).toHaveCount(0);
-  await clientField(page).selectOption({ label: COMPANY });
+  await chooseClient(page, NEW_COMPANY);
   await addNewCode(page, 'RO900000098');
-  await expect(chosenRoCode(page)).toHaveText('RO900000098');
-  await expect(newCodeField(page)).toHaveValue('');
+  await expect(chosenCode(page)).toHaveText('RO900000098');
+  await expect(newCodeField(page)).toHaveCount(0);
+  await expect(addCodeButton(page)).toHaveCount(0);
 
   await openScreen(page, 'Clienți');
   await expectRows(page, [
-    ...ALL_ROWS.slice(0, 4),
+    ...ALL_ROWS.slice(0, 10),
+    NEW_COMPANY_ROW,
     'RO900000098 | 0 parcele',
-    ...ALL_ROWS.slice(4),
+    ...ALL_ROWS.slice(10),
   ]);
 });
 
-test('a new RO code for the same client keeps the open preview', async ({ page }) => {
-  await openSample(page, IALOMITA, 4, 'RO900000001');
-  await addNewCode(page, 'RO900000097');
-  await expect(chosenRoCode(page)).toHaveText('RO900000097');
+test('the first RO code of another client keeps the open preview', async ({ page }) => {
+  await page.goto('/clienti');
+  await addCompany(page);
+  await openScreen(page, 'Import SHP');
+  await chooseRoIdentifier(page, 'RO900000001');
+  await chooseFile(page, samplePath(IALOMITA));
   await expectPreview(page, IALOMITA, 4);
+  await chooseClient(page, NEW_COMPANY);
+  await addNewCode(page, 'RO900000097');
+  await expect(chosenCode(page)).toHaveText('RO900000097');
+  await expectPreview(page, IALOMITA, 4);
+  await expectNeedsAcknowledgment(page, NEW_COMPANY, 'RO900000097');
+  await acknowledgment(page).check();
   await expect(confirmButton(page)).toBeEnabled();
 });
 
 test('a new RO code of a farmer is corrected', async ({ page }) => {
-  await openImport(page);
-  await clientField(page).selectOption('farmer-02');
+  await page.goto('/clienti');
+  await addFarmer(page);
+  await openScreen(page, 'Import SHP');
+  await chooseClient(page, NEW_FARMER_LABEL);
   await newCodeField(page).fill(' ro900000096 ');
   await newCodeField(page).press('Enter');
-  await expect(chosenRoCode(page)).toHaveText('RO900000096');
-  expect((await storedTables(page)).roIdentifiers.at(-1)).toMatchObject({
+  await expect(chosenCode(page)).toHaveText('RO900000096');
+  const { farmers, roIdentifiers } = await storedTables(page);
+  expect(roIdentifiers.at(-1)).toMatchObject({
     code: 'RO900000096',
-    owner: { kind: 'farmer', id: 'farmer-02' },
+    owner: { kind: 'farmer', id: farmers.at(-1)?.id },
   });
 });
 
 test('only an administrator is told to enter the first code of a client', async ({ page }) => {
-  const name = 'Companie Test SRL';
+  const name = NEW_COMPANY;
   await page.goto('/clienti');
-  await addButton(page, 'companie').click();
-  await textField(page, 'Nume').fill(name);
-  await textField(page, 'CUI').fill('TEST-0001');
-  await countyField(page).selectOption('Dolj');
-  await expectSaved(page);
+  await addCompany(page);
   await page.getByRole('button', { name: 'Modifică accesul: Mihai Agro Farm (demo)' }).click();
   await form(page).getByRole('checkbox', { name, exact: true }).check();
   await expectSaved(page);
@@ -432,38 +470,35 @@ test('only an administrator is told to enter the first code of a client', async 
   await openScreen(page, 'Import SHP');
   await clientField(page).selectOption({ label: name });
   await expect(page.getByRole('status')).toHaveText(
-    'Clientul ales nu are niciun identificator RO. Adaugă mai jos un cod, ca să poți importa un fișier pentru el.',
+    'Clientul ales nu are un cod APIA (RO). Adaugă-l mai jos, ca să poți importa un fișier pentru el.',
   );
   await expect(newCodeField(page)).toBeVisible();
 
   await switchAccount(page, 'user-company');
   await clientField(page).selectOption({ label: name });
   await expect(page.getByRole('status')).toHaveText(
-    'Clientul ales nu are niciun identificator RO, deci nu se poate importa un fișier pentru el.',
+    'Clientul ales nu are un cod APIA (RO), deci nu se poate importa un fișier pentru el.',
   );
   await expect(newCodeField(page)).toHaveCount(0);
 });
 
 test('a bad RO code is refused with the reason, until it is changed', async ({ page }) => {
-  const taken = 'Codul RO este deja înregistrat.';
-  const invalid = 'Scrie RO și nouă cifre, de exemplu RO900000099.';
-  await openImport(page);
-  // The state is stored on the first change.
-  await switchAccount(page, 'user-company');
-  await switchAccount(page, 'user-admin');
+  await page.goto('/clienti');
+  await addFarmer(page);
+  await openScreen(page, 'Import SHP');
   const before = await appStorage(page);
-  await clientField(page).selectOption('farmer-02');
+  await chooseClient(page, NEW_FARMER_LABEL);
 
   for (const [code, message] of [
-    ['RO900000001', taken],
-    ['ro900000001', taken],
-    ['ABC', invalid],
-    ['', invalid],
+    ['RO900000001', TAKEN_CODE],
+    ['ro900000001', TAKEN_CODE],
+    ['ABC', INVALID_CODE],
+    ['', INVALID_CODE],
   ] as const) {
     await addNewCode(page, code);
     await expectError(newCodeField(page), message);
     await expect(newCodeField(page)).toHaveValue(code);
-    await expect(roField(page)).toHaveValue('');
+    await expect(chosenCode(page)).toHaveCount(0);
     await newCodeField(page).fill('RO9');
     await expectError(newCodeField(page), '');
   }
@@ -471,20 +506,24 @@ test('a bad RO code is refused with the reason, until it is changed', async ({ p
 });
 
 test('another client gets an empty field for a new code, without a message', async ({ page }) => {
-  await openImport(page);
-  await clientField(page).selectOption('company-01');
+  await page.goto('/clienti');
+  await addCompany(page);
+  await addFarmer(page);
+  await openScreen(page, 'Import SHP');
+  await chooseClient(page, NEW_COMPANY);
   await addNewCode(page, 'ABC');
-  await expectError(newCodeField(page), 'Scrie RO și nouă cifre, de exemplu RO900000099.');
-  await clientField(page).selectOption('farmer-02');
+  await expectError(newCodeField(page), INVALID_CODE);
+  await chooseClient(page, NEW_FARMER_LABEL);
   await expect(newCodeField(page)).toHaveValue('');
   await expectError(newCodeField(page), '');
 });
 
-test('a company user gets the own codes and no field for a new one', async ({ page }) => {
+test('a company user gets the own code and no field for a new one', async ({ page }) => {
   await openImport(page);
   await switchAccount(page, 'user-company');
   await clientField(page).selectOption('company-01');
-  await expect(optionsOf(roField(page))).toHaveText(['RO900000001', 'RO900000002']);
+  await expect(chosenCode(page)).toHaveText('RO900000001');
+  await expect(roField(page)).toHaveCount(0);
   await expect(newCodeField(page)).toHaveCount(0);
   await expect(addCodeButton(page)).toHaveCount(0);
 });

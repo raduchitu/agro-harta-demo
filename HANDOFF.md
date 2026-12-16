@@ -3,24 +3,42 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Correct course: one APIA code per client, stories 4.7 and 4.8
+## Story 4.7: one APIA code per client, and the destination of an import
 
-Updated: 2026-12-16. Base revision `ce39d4c`; the changes are uncommitted and documents only.
+Updated: 2026-12-16. Base revision `7d78617`; the changes are uncommitted.
 
-- **State:** Radu approved the change on 2026-12-16. He approved the text of story 4.7 later that day: `refined: true`. Story 4.8 is an entry in
-  `tickets.toml` without a file. No story has started, and no application code, test or demo data changed.
-- **Paths:** `story-one-apia-code.md` in `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`. Amended: the spec (section 14 lists
-  the changes), the architecture (version 1.7.0, AD-14), the epic, `story-import-history.md` (waits for 4.7) and `deferred-work.md`.
-- **Decisions:** in the Notes of the epic, with a list of what they supersede in the finished stories 4.2 and 4.4. Those files are unchanged.
-- **Build order:** 4.7, 4.5, 4.8, then epic 5, decided by Radu. The three stories change the import screen.
-- **Evidence:** a trial in a copy outside the repository, with the new format, one code per client and the merged demo data: 21 of 772 unit tests and
-  35 of 330 browser tests failed, scenarios A to F passed. The story lists every changed expectation with its reason. The correction of a code, the
-  destination and the acknowledgment were not part of the trial.
-- **Regulation:** Ordinul MADR nr. 102/2024, read on the legislative portal. Its history of amendments did not load, and no source found explains `farm_id`.
-- **Open:** nothing in story 4.7. Its former assumptions are decisions now. Stories 4.5 and 4.8 are not refined.
-- **Checked:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer compared the story with the code and the tests: 10 findings,
-  all applied. The fixes and the focus rules that Radu added had no second review.
-- **Next step:** Radu's commit of these documents, then the build of story 4.7 when he starts it.
+- **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 4 findings: 3 fixed, 1 rejected with a reason). The plan, `story-one-apia-code-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status.
+- **Built:** a company or a farmer gets at most one code, of `RO` and at least nine digits. Administrators correct a code on the clients screen while it
+  has no import and no parcel. The import screen chooses the only code, shows the client, the code and the number of parcels above the confirmation, and
+  asks for a tick when the client is not the one for which the file was chosen. The interface calls the code "Cod APIA (RO)" everywhere.
+- **How it works:** `domain/roCode.ts` has the only rule for the format and `isRoIdentifierUsed`. The store gives the reasons `invalidRoCode`, `duplicate`,
+  `secondRoCode` and `usedRoCode`. In `ImportPage.tsx` the chosen code is derived from the client; state holds it only for a client with several earlier
+  codes. The step `ready` of `FileState` keeps the client of the file. `ImportConfirmation.tsx` has the destination, the tick and the button, with the RO
+  identifier as its key, so each change discards the tick. The answers stay in `ParcelPreview`, which must not get such a key.
+- **Focus:** after a first code, an effect in `ImportForm` waits until no file is read, then focuses the acknowledgment or the file button, unless the
+  user has moved on. On the clients screen, the focus goes to "Modifică" of the client. Known and left: with a full storage, a first code on the import
+  screen stays in memory, the raw error is thrown (AD-10) and the focus is lost.
+- **Decision after the review:** Radu, 2026-12-16: with several earlier codes and none chosen, the hint beside the file button is "Alege întâi un cod APIA
+  (RO) din listă."
+- **Demo data:** 7 codes, 8 imports, 40 parcels. RO900000001 has two imports, so a code no longer names one import. Browsers keep their stored data:
+  `STORE_VERSION` stays 4, and the new demo data shows after a reset only. `tests/support/twoCodes.ts` rebuilds the earlier data with two codes.
+- **For story 4.5:** "Agro Farm SRL (demo)" has two imports in the demo data, of two users and dates. A client with two earlier codes has imports under both.
+  `TODO(4.5)` is still in `ImportPage.tsx`. `confirmImport` did not change.
+- **For story 4.8:** it changes the rule that a file needs a chosen code: see `disabled` of `FileDrop`. A code from the file goes through `correctedRoCode`.
+  A first code can then come with a preview that needs no acknowledgment, so the refinement must say where the focus goes; today it goes to the file button.
+- **Existing tests changed:** only those that the ticket lists, with its reasons R1 to R6. No feature file, sample file or type of the stored data changed.
+  Frozen files changed: only those that the architecture approves for this story.
+- **Verified locally:** `npm run check` passes (802 unit tests). `npm run test:e2e`: 356 pass, none skipped, with all scenarios A to F.
+  The demo data for 2026-06-01, saved before and after, differs only as the ticket says. In a copy outside the repository, the new tests
+  failed as they should with 24 parts of the rules broken one at a time. Seen in screenshots of the production build at 1440 x 900, driven by a
+  script: both forms with the explanation, the only code as text, the destination, the acknowledgment with the focus, the correction, the map.
+- **Manual check:** done by Radu on 2026-12-16, as expected. His screenshots show the warning about another code with `demo-braila-apia.zip`, and the real
+  file with 69 parcels in the preview, with the destination, the tick and the disabled button for another client.
+- **Not verified:** browsers other than Chromium. The fixes after the review had no second review, only the full test runs.
+- **Earlier decisions and the regulation:** in the Notes of the epic and in AD-14. The history of amendments of Ordinul MADR nr. 102/2024 did not load, and no
+  source found explains `farm_id`. Corrections of a used code and merging two codes are in `deferred-work.md`.
+- **Next step:** Radu's commit. The build order after it is 4.5, 4.8, then epic 5; neither story is refined.
 
 ## Story 4.4: confirm an import and see the parcels
 

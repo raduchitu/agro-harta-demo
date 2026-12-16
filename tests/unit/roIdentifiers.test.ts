@@ -3,16 +3,20 @@ import { AccessDeniedError } from '@/auth/permissions';
 import { generateSeed } from '@/data/generateSeed';
 import type { OwnerRef } from '@/domain/types';
 import { checkRoCode } from '@/features/clients/roCode';
-import { RefusedError } from '@/lib/errors';
+import { RefusedError, type RefusalReason } from '@/lib/errors';
 import { createAppStore } from '@/store/createAppStore';
+import { addCompany, addFarmer } from '../support/newClients';
 
 const data = generateSeed({ referenceDate: '2026-06-01' });
 
-// In the demo data, company-01 has RO900000001 and RO900000002.
+// In the demo data, every client has one code, and company-01 has RO900000001.
 const COMPANY: OwnerRef = { kind: 'company', id: 'company-01' };
 const OTHER_COMPANY: OwnerRef = { kind: 'company', id: 'company-03' };
 const FARMER: OwnerRef = { kind: 'farmer', id: 'farmer-02' };
 const NEW_CODE = 'RO900000099';
+
+const refusedWith = (reason: RefusalReason) =>
+  expect.objectContaining({ name: 'RefusedError', reason }) as RefusedError;
 
 let stored = '';
 const storage = () => ({
@@ -33,15 +37,18 @@ beforeEach(() => {
 
 describe('adding an RO identifier', () => {
   it('puts it last with its own id, and keeps it in the browser', () => {
-    const companyRoId = state().addRoIdentifier({ code: NEW_CODE, owner: COMPANY });
-    const farmerRoId = state().addRoIdentifier({ code: 'RO900000098', owner: FARMER });
+    const company = addCompany(state());
+    const farmer = addFarmer(state());
+    const before = state().data;
+    const companyRoId = state().addRoIdentifier({ code: NEW_CODE, owner: company });
+    const farmerRoId = state().addRoIdentifier({ code: 'RO900000098', owner: farmer });
 
     const expected = {
-      ...data,
+      ...before,
       roIdentifiers: [
         ...data.roIdentifiers,
-        { id: companyRoId, code: NEW_CODE, owner: COMPANY },
-        { id: farmerRoId, code: 'RO900000098', owner: FARMER },
+        { id: companyRoId, code: NEW_CODE, owner: company },
+        { id: farmerRoId, code: 'RO900000098', owner: farmer },
       ],
     };
     expect(companyRoId).not.toBe(farmerRoId);
@@ -50,12 +57,30 @@ describe('adding an RO identifier', () => {
   });
 
   it('never changes an existing one, also with its id', () => {
-    const id = state().addRoIdentifier({ id: 'ro-01', code: NEW_CODE, owner: FARMER });
+    const owner = addFarmer(state());
+    const id = state().addRoIdentifier({ id: 'ro-01', code: NEW_CODE, owner });
     expect(id).not.toBe('ro-01');
     expect(state().data.roIdentifiers).toEqual([
       ...data.roIdentifiers,
-      { id, code: NEW_CODE, owner: FARMER },
+      { id, code: NEW_CODE, owner },
     ]);
+  });
+
+  it.each<[string, OwnerRef]>([
+    ['a company', COMPANY],
+    ['a farmer', FARMER],
+  ])('is refused for %s with a code', (_name, owner) => {
+    expect(() => state().addRoIdentifier({ code: NEW_CODE, owner })).toThrow(
+      refusedWith('secondRoCode'),
+    );
+    expect(state().data).toBe(data);
+  });
+
+  it.each(['ABC', '', 'RO90000009'])('is refused without a form for the code "%s"', (code) => {
+    const owner = addCompany(state());
+    const before = state().data;
+    expect(() => state().addRoIdentifier({ code, owner })).toThrow(refusedWith('invalidRoCode'));
+    expect(state().data).toBe(before);
   });
 
   it.each(['user-company', 'user-farmer'])('is refused for %s, also for the own client', (user) => {
@@ -80,7 +105,7 @@ describe('adding an RO identifier', () => {
 describe('a typed RO code', () => {
   it.each([NEW_CODE, ' ro900000099 ', 'Ro900000099\t'])('is corrected: "%s"', (typed) => {
     expect(checkRoCode(typed, data.roIdentifiers)).toEqual({ code: NEW_CODE, error: null });
-    const id = state().addRoIdentifier({ code: typed, owner: COMPANY });
+    const id = state().addRoIdentifier({ code: typed, owner: addCompany(state()) });
     expect(state().data.roIdentifiers.find((ro) => ro.id === id)?.code).toBe(NEW_CODE);
   });
 
@@ -98,23 +123,30 @@ describe('a typed RO code', () => {
   );
 
   it('is refused the second time, also for the same client', () => {
-    state().addRoIdentifier({ code: NEW_CODE, owner: COMPANY });
+    const owner = addCompany(state());
+    state().addRoIdentifier({ code: NEW_CODE, owner });
     const before = state().data;
     expect(checkRoCode(NEW_CODE, before.roIdentifiers).error).toBe('taken');
-    expect(() => state().addRoIdentifier({ code: NEW_CODE, owner: COMPANY })).toThrow(RefusedError);
+    expect(() => state().addRoIdentifier({ code: NEW_CODE, owner })).toThrow(
+      refusedWith('duplicate'),
+    );
     expect(state().data).toBe(before);
   });
 
-  it.each([
-    '',
-    '  ',
-    'ABC',
-    'RO90000009',
-    'RO9000000999',
-    '900000099',
-    'RO 900000099',
-    'RO90000009A',
-  ])('is refused by the form without nine digits after RO: "%s"', (typed) => {
-    expect(checkRoCode(typed, data.roIdentifiers)).toEqual({ code: null, error: 'invalid' });
-  });
+  it.each(['RO900000099', 'RO9000000999', 'RO900000000000099', 'RO000000001', ' ro9000000999 '])(
+    'is accepted with at least nine digits, and keeps every zero: "%s"',
+    (typed) => {
+      const code = typed.trim().toUpperCase();
+      expect(checkRoCode(typed, data.roIdentifiers)).toEqual({ code, error: null });
+      const id = state().addRoIdentifier({ code: typed, owner: addCompany(state()) });
+      expect(state().data.roIdentifiers.at(-1)).toMatchObject({ id, code });
+    },
+  );
+
+  it.each(['', '  ', 'ABC', 'RO90000009', '900000099', 'RO 900000099', 'RO90000009A'])(
+    'is refused by the form with fewer than nine digits after RO: "%s"',
+    (typed) => {
+      expect(checkRoCode(typed, data.roIdentifiers)).toEqual({ code: null, error: 'invalid' });
+    },
+  );
 });

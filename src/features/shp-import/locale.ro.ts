@@ -2,24 +2,28 @@ export default {
   title: 'Import SHP',
   client: 'Client',
   farmer: '{{name}}, CNP {{cnp}}',
-  roIdentifier: 'Identificator RO',
+  roIdentifier: 'Cod APIA (RO)',
   noRoIdentifier:
-    'Clientul ales nu are niciun identificator RO, deci nu se poate importa un fișier pentru el.',
+    'Clientul ales nu are un cod APIA (RO), deci nu se poate importa un fișier pentru el.',
   // Both texts start with the same words.
   noRoIdentifierManage:
-    'Clientul ales nu are niciun identificator RO. Adaugă mai jos un cod, ca să poți importa un fișier pentru el.',
+    'Clientul ales nu are un cod APIA (RO). Adaugă-l mai jos, ca să poți importa un fișier pentru el.',
   newRoIdentifier: {
-    code: 'Cod RO nou',
-    add: 'Adaugă codul RO',
+    add: 'Adaugă cod APIA (RO)',
+    explanation:
+      'Codul unic de identificare atribuit de APIA, format din RO urmat de cel puțin 9 cifre.',
+    // The keys are the reasons of the store.
     errors: {
-      invalid: 'Scrie RO și nouă cifre, de exemplu RO900000099.',
-      duplicate: 'Codul RO este deja înregistrat.',
+      invalidRoCode: 'Scrie RO urmat de cel puțin 9 cifre, de exemplu RO900000099.',
+      duplicate: 'Codul APIA (RO) este deja înregistrat.',
     },
   },
   chooseFile: 'Alege fișierul',
   dropZone: 'Zona pentru fișier',
   dropHint: 'Trage aici un fișier ZIP cu un singur strat SHP sau alege-l de pe calculator.',
-  chooseFirst: 'Alege întâi clientul și identificatorul RO.',
+  chooseFirst: 'Alege întâi un client cu cod APIA (RO).',
+  /** For a client with several codes from earlier data. */
+  chooseCodeFirst: 'Alege întâi un cod APIA (RO) din listă.',
   samples: 'Fișiere de probă:',
   reading: 'Se citește fișierul {{name}}…',
   problems: {
@@ -45,13 +49,13 @@ export default {
     skippedRows_one: '{{count}} rând fără contur a fost omis.',
     skippedRows_few: '{{count}} rânduri fără contur au fost omise.',
     skippedRows_other: '{{count}} de rânduri fără contur au fost omise.',
-    otherRoCode: 'Codul RO din fișier ({{codes}}) diferă de cel ales ({{chosen}}).',
+    otherRoCode: 'Codul APIA (RO) din fișier ({{codes}}) diferă de cel ales ({{chosen}}).',
     knownNumbers_one:
-      '{{count}} parcelă din fișier are un număr care există deja la acest identificator RO.',
+      '{{count}} parcelă din fișier are un număr care există deja la acest cod APIA (RO).',
     knownNumbers_few:
-      '{{count}} parcele din fișier au numere care există deja la acest identificator RO.',
+      '{{count}} parcele din fișier au numere care există deja la acest cod APIA (RO).',
     knownNumbers_other:
-      '{{count}} de parcele din fișier au numere care există deja la acest identificator RO.',
+      '{{count}} de parcele din fișier au numere care există deja la acest cod APIA (RO).',
     unusableCrops_one:
       '{{count}} parcelă are un cod de cultură cunoscut, dar anul sau suprafața declarată lipsește sau nu este validă. Parcela rămâne fără cultură.',
     unusableCrops_few:
@@ -84,6 +88,14 @@ export default {
   countyOf: 'Județ, parcela {{number}}',
   localityOf: 'Localitate, parcela {{number}}',
   cropValue: '{{name}}, {{season}}, {{area}} ha',
+  destination: {
+    parcels: 'Parcele',
+    noClient: 'Niciun client ales',
+    noCode: 'Clientul nu are un cod',
+    noCodeChosen: 'Niciun cod ales',
+  },
+  acknowledgment:
+    'Confirm că parcelele se importă pentru clientul {{name}}, cod APIA (RO) {{code}}.',
   confirm: 'Importă parcelele',
   storageFull:
     'Nu s-a salvat nimic din acest import, pentru că spațiul de stocare al browserului este plin. Datele anterioare au rămas neschimbate. Încearcă un fișier mai mic sau resetează datele demo din meniul contului. Resetarea șterge toate modificările.',

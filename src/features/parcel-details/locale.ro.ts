@@ -5,7 +5,7 @@ export default {
   summaryTitle: 'Parcelă',
   number: 'Număr',
   owner: 'Proprietar',
-  roCode: 'Cod RO',
+  roCode: 'Cod APIA (RO)',
   area: 'Suprafață',
   areaValue: '{{area}} ha',
   crop: 'Cultură',

@@ -114,6 +114,8 @@ export interface ClientsSlice {
   saveCompany(company: Draft<Company>): string;
   saveFarmer(farmer: Draft<Farmer>): string;
   addRoIdentifier(roIdentifier: Draft<RoIdentifier>): string;
+  /** Replaces the code of an RO identifier that no import and no parcel uses. */
+  correctRoIdentifier(roIdentifierId: string, code: string): void;
   updateUserAccess(
     userId: string,
     access: { permissions: Permission[]; scope: 'all' | OwnerRef[] },

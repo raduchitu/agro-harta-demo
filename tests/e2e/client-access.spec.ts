@@ -15,8 +15,18 @@ import {
   row,
   storedData,
   submit,
-  toggle,
 } from './support/clients';
+import {
+  addCompany,
+  addFarmer,
+  editButton,
+  INVALID_CODE,
+  NEW_COMPANY,
+  NEW_COMPANY_ROW,
+  NEW_FARMER,
+  NEW_FARMER_ROW,
+  TAKEN_CODE,
+} from './support/apiaCode';
 import {
   client,
   panel,
@@ -36,7 +46,7 @@ const COMPANY_USER = 'Mihai Agro Farm (demo)';
 const FARMER_USER = 'Ion Popescu (demo)';
 const ALL_CLIENTS = 'Toți clienții';
 
-const MANAGE_CLIENTS = 'Administrează clienții și codurile RO';
+const MANAGE_CLIENTS = 'Administrează clienții și codurile APIA (RO)';
 const MANAGE_USERS = 'Administrează accesul utilizatorilor';
 const IMPORT = 'Importă fișiere SHP';
 const EDIT_BOUNDARIES = 'Modifică contururile parcelelor';
@@ -77,15 +87,19 @@ test.beforeEach(async ({ page }) => {
 test('a new RO code shows under its company or farmer, also in the tree of the map', async ({
   page,
 }) => {
-  await addRoCode(page, COMPANY, 'RO900000099');
-  await expect(roButton(page, COMPANY)).toBeFocused();
-  await addRoCode(page, FARMER, 'RO900000098');
+  await addCompany(page);
+  await addFarmer(page);
+  await addRoCode(page, NEW_COMPANY, 'RO900000099');
+  await expect(editButton(page, NEW_COMPANY)).toBeFocused();
+  await addRoCode(page, NEW_FARMER, 'RO900000098');
+  await expect(editButton(page, NEW_FARMER)).toBeFocused();
   const rows = [
-    ...ALL_ROWS.slice(0, 4),
+    ...ALL_ROWS.slice(0, 10),
+    NEW_COMPANY_ROW,
     'RO900000099 | 0 parcele',
-    ...ALL_ROWS.slice(4, 15),
+    ...ALL_ROWS.slice(10),
+    NEW_FARMER_ROW,
     'RO900000098 | 0 parcele',
-    ...ALL_ROWS.slice(15),
   ];
   await expectRows(page, rows);
   await page.reload();
@@ -93,40 +107,35 @@ test('a new RO code shows under its company or farmer, also in the tree of the m
 
   await openScreen(page, 'Hartă');
   for (const [owner, code] of [
-    [COMPANY, 'RO900000099'],
-    [FARMER, 'RO900000098'],
+    [NEW_COMPANY, 'RO900000099'],
+    [NEW_FARMER, 'RO900000098'],
   ] as const) {
     await expect(client(page, code)).toHaveAccessibleName(`${code}, 0 parcele`);
     await expect(client(page, owner).locator('../..')).toContainText(code);
   }
 });
 
-test('a collapsed client opens and shows its new code, which is corrected', async ({ page }) => {
-  await toggle(page, COMPANY).click();
-  await expect(toggle(page, COMPANY)).toHaveAttribute('aria-expanded', 'false');
-  await addRoCode(page, COMPANY, ' ro900000099 ');
-  await expect(toggle(page, COMPANY)).toHaveAttribute('aria-expanded', 'true');
-  await expect(row(page, 'RO900000099')).toBeVisible();
-  await expect(branch(page, COMPANY)).toContainText('RO900000099');
-  expect(await storedData(page)).toContain('\\"code\\":\\"RO900000099\\"');
+test('a new code is corrected', async ({ page }) => {
+  await addCompany(page);
+  await addRoCode(page, NEW_COMPANY, ' ro9000000999 ');
+  await expect(row(page, 'RO9000000999')).toBeVisible();
+  await expect(branch(page, NEW_COMPANY)).toContainText('RO9000000999');
+  expect(await storedData(page)).toContain('\\"code\\":\\"RO9000000999\\"');
 });
 
 test('the form refuses a code that exists or has another format, until it is corrected', async ({
   page,
 }) => {
-  const invalid = 'Scrie RO și nouă cifre, de exemplu RO900000099.';
-  const taken = 'Codul RO este deja înregistrat.';
-  await addRoCode(page, COMPANY, 'RO900000099');
+  await addCompany(page);
+  await addFarmer(page);
   const before = await storedData(page);
 
   for (const [name, code, message] of [
-    [FARMER, '', invalid],
-    [FARMER, 'RO900000001', taken],
-    [FARMER, 'ro900000001', taken],
-    [COMPANY, 'RO900000099', taken],
-    [FARMER, 'ABC', invalid],
-    [FARMER, 'RO90000009', invalid],
-    [FARMER, 'RO9000000999', invalid],
+    [NEW_FARMER, '', INVALID_CODE],
+    [NEW_FARMER, 'RO900000001', TAKEN_CODE],
+    [NEW_COMPANY, 'ro900000001', TAKEN_CODE],
+    [NEW_FARMER, 'ABC', INVALID_CODE],
+    [NEW_FARMER, 'RO90000009', INVALID_CODE],
   ] as const) {
     await roButton(page, name).click();
     await roCodeField(page).fill(code);
@@ -140,6 +149,8 @@ test('the form refuses a code that exists or has another format, until it is cor
     await expect(form(page)).toBeHidden();
   }
   expect(await storedData(page)).toBe(before);
+  await addRoCode(page, NEW_FARMER, 'RO9000000999');
+  await expect(branch(page, NEW_FARMER)).toContainText('RO9000000999');
 });
 
 test('each client names its assigned users, but not those with access to all clients', async ({
@@ -181,7 +192,7 @@ test('only an administrator sees the users and the controls for access and RO co
     await expect(hierarchy(page)).toBeVisible();
     await expect(userList(page)).toHaveCount(0);
     await expect(
-      page.getByRole('main').getByRole('button', { name: /accesul|cod RO/ }),
+      page.getByRole('main').getByRole('button', { name: /accesul|APIA|Corectează/ }),
     ).toHaveCount(0);
   }
 });
@@ -234,10 +245,10 @@ test('a user with a second company sees both, also after a reload', async ({ pag
   await switchAccount(page, 'user-company');
   const rows = [
     'Agro Group Câmpia (demo) | 10 parcele',
-    ...ALL_ROWS.slice(1, 4),
+    ...ALL_ROWS.slice(1, 3),
     'Dobrogea Agri Holding (demo) | 7 parcele',
-    ALL_ROWS[7]?.replace(' | 7', ` | Utilizatori asociați: ${COMPANY_USER} | 7`) ?? '',
-    ...ALL_ROWS.slice(8, 9),
+    ALL_ROWS[6]?.replace(' | 7', ` | Utilizatori asociați: ${COMPANY_USER} | 7`) ?? '',
+    ...ALL_ROWS.slice(7, 8),
   ];
   await expectRows(page, rows);
   await page.reload();
@@ -298,7 +309,7 @@ test('an administrator who limits the own access loses the hidden filter and par
     'Agro Group Câmpia (demo) | 10 parcele',
     // The company user now has access to all clients, so the administrator is the only one here.
     ALL_ROWS[1]?.replace(COMPANY_USER, ADMIN_USER) ?? '',
-    ...ALL_ROWS.slice(2, 4),
+    ...ALL_ROWS.slice(2, 3),
   ]);
 
   await openScreen(page, 'Hartă');
@@ -369,8 +380,9 @@ test('a user who manages clients or users needs access to all clients', async ({
   await expect(userList(page)).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Adaugă holding' })).toBeVisible();
   await expect(page.getByRole('button', { name: /^Modifică: / })).toHaveCount(9);
-  await addRoCode(page, OTHER_COMPANY, 'RO900000099');
-  await expect(branch(page, OTHER_COMPANY)).toContainText('RO900000099');
+  await addCompany(page);
+  await addRoCode(page, NEW_COMPANY, 'RO900000099');
+  await expect(branch(page, NEW_COMPANY)).toContainText('RO900000099');
 });
 
 for (const [way, cancel] of [

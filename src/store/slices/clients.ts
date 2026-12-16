@@ -1,4 +1,5 @@
 import { AccessDeniedError, hasPermission } from '@/auth/permissions';
+import { correctedRoCode, isRoIdentifierUsed } from '@/domain/roCode';
 import type { Company, DemoData, Farmer, Holding, RoIdentifier } from '@/domain/types';
 import { RefusedError } from '@/lib/errors';
 import { newId } from '@/lib/ids';
@@ -27,6 +28,12 @@ function requireUnique<T extends { id?: string }>(
   if (records.some((record) => record.id !== draft.id && keyOf(record) === key)) {
     throw new RefusedError('duplicate');
   }
+}
+
+function requireRoCode(typed: string): string {
+  const code = correctedRoCode(typed);
+  if (code === null) throw new RefusedError('invalidRoCode');
+  return code;
 }
 
 /** A changed record keeps its place; a new one comes last. */
@@ -103,12 +110,25 @@ export const createClientsSlice: SliceCreator<ClientsSlice> = (set, get) => ({
     requirePermission(state, 'clients.manage');
     const { companies, farmers, roIdentifiers } = state.data;
     requireKnownId(owner.kind === 'company' ? companies : farmers, owner.id);
-    // Always a new id: an RO identifier is never changed. Its code is stored in capital letters,
-    // because the import compares codes exactly. `features/clients/roCode.ts` repeats this rule.
-    const saved: RoIdentifier = { id: newId('ro'), code: code.trim().toUpperCase(), owner };
+    // Always a new id, so that this action never changes an existing RO identifier.
+    const saved: RoIdentifier = { id: newId('ro'), code: requireRoCode(code), owner };
     requireUnique(roIdentifiers, saved, (ro) => ro.code);
+    if (roIdentifiers.some((ro) => ro.owner.kind === owner.kind && ro.owner.id === owner.id)) {
+      throw new RefusedError('secondRoCode');
+    }
     set({ data: { ...state.data, roIdentifiers: [...roIdentifiers, saved] } });
     return saved.id;
+  },
+  correctRoIdentifier: (roIdentifierId, code) => {
+    const state = get();
+    requirePermission(state, 'clients.manage');
+    const { roIdentifiers } = state.data;
+    const ro = roIdentifiers.find(({ id }) => id === roIdentifierId);
+    if (!ro) throw new AccessDeniedError('unknown id');
+    if (isRoIdentifierUsed(state.data, ro.id)) throw new RefusedError('usedRoCode');
+    const saved: RoIdentifier = { ...ro, code: requireRoCode(code) };
+    requireUnique(roIdentifiers, saved, (other) => other.code);
+    set({ data: { ...state.data, roIdentifiers: withRecord(roIdentifiers, saved) } });
   },
   updateUserAccess: (userId, { permissions, scope }) => {
     const state = get();

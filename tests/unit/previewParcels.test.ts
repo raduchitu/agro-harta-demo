@@ -410,12 +410,20 @@ describe('the RO codes in the file', () => {
     ).toEqual(['RO900000007', 'RO900000005']);
   });
 
-  it.each([[null], [''], ['900000005'], ['RO90000000'], ['RO9000000055'], [900000005]])(
+  it.each([[null], [''], ['900000005'], ['RO90000000'], [900000005]])(
     'are ignored for the value %j',
     (farmId) => {
       expect(codes([farmId])).toEqual([]);
     },
   );
+
+  it('can have more than nine digits', () => {
+    expect(codes(['RO9000000055'])).toEqual(['RO9000000055']);
+  });
+
+  it('are corrected before they are compared', () => {
+    expect(codes([' ro900000001 ', 'ro900000005', 'RO900000005'])).toEqual(['RO900000005']);
+  });
 
   it('are not compared while no RO identifier is chosen', () => {
     const parcels = resolve(parsed({ farm_id: 'RO900000005' }));
@@ -459,7 +467,7 @@ describe('the warnings about the parcels', () => {
 
   it('name the other RO codes and the chosen one', () => {
     expect(texts({ otherRoCodes: ['RO900000005', 'RO900000007'] })).toEqual([
-      'Codul RO din fișier (RO900000005, RO900000007) diferă de cel ales (RO900000001).',
+      'Codul APIA (RO) din fișier (RO900000005, RO900000007) diferă de cel ales (RO900000001).',
     ]);
   });
 
@@ -489,9 +497,9 @@ describe('the warnings about the parcels', () => {
   });
 
   it.each([
-    [1, '1 parcelă din fișier are un număr care există deja la acest identificator RO.'],
-    [2, '2 parcele din fișier au numere care există deja la acest identificator RO.'],
-    [20, '20 de parcele din fișier au numere care există deja la acest identificator RO.'],
+    [1, '1 parcelă din fișier are un număr care există deja la acest cod APIA (RO).'],
+    [2, '2 parcele din fișier au numere care există deja la acest cod APIA (RO).'],
+    [20, '20 de parcele din fișier au numere care există deja la acest cod APIA (RO).'],
   ])('say that %i numbers are known', (knownNumbers, text) => {
     expect(texts({ knownNumbers })).toEqual([text]);
   });

@@ -3,8 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const FULL_TREE = [
   'Agro Group Câmpia (demo), 16 parcele',
   'Agro Farm SRL (demo), 10 parcele',
-  'RO900000001, 6 parcele',
-  'RO900000002, 4 parcele',
+  'RO900000001, 10 parcele',
   'Green Fields SRL (demo), 6 parcele',
   'RO900000003, 6 parcele',
   'Dobrogea Agri Holding (demo), 7 parcele',
@@ -71,7 +70,7 @@ test('a collapsed holding hides its companies until it is expanded', async ({ pa
   const holding = toggle(page, 'Agro Group Câmpia (demo)');
   await holding.click();
   await expect(holding).toHaveAttribute('aria-expanded', 'false');
-  await expect(nodes(page)).toHaveCount(FULL_TREE.length - 5);
+  await expect(nodes(page)).toHaveCount(FULL_TREE.length - 4);
   await expect(node(page, 'Agro Farm SRL (demo)')).toHaveCount(0);
   await expect(node(page, 'Green Fields SRL (demo)')).toHaveCount(0);
   await expect(parcelCount(page)).toHaveText('40 de parcele vizibile');
@@ -87,7 +86,7 @@ test('a selected node narrows the parcels, not the tree, until the filter is cle
   await expect(clearFilter(page)).toHaveCount(0);
   for (const [name, count] of [
     ['Agro Group Câmpia (demo)', 16],
-    ['RO900000002', 4],
+    ['RO900000003', 6],
     ['Maria Ionescu (demo)', 5],
     ['Agro Farm SRL (demo)', 10],
   ] as const) {
@@ -113,8 +112,8 @@ test('a collapsed row is marked, lighter, while it hides the selected node', asy
     await page.mouse.move(0, 0);
   };
   const unmarked = await background('Agro Group Câmpia (demo)');
-  await node(page, 'RO900000002').click();
-  const selected = await background('RO900000002');
+  await node(page, 'RO900000001').click();
+  const selected = await background('RO900000001');
 
   await collapse('Agro Farm SRL (demo)');
   const hidesSelected = await background('Agro Farm SRL (demo)');
@@ -164,8 +163,7 @@ test('the company user sees only the own company under the parent holding', asyn
   expect(await nodeNames(page)).toEqual([
     'Agro Group Câmpia (demo), 10 parcele',
     'Agro Farm SRL (demo), 10 parcele',
-    'RO900000001, 6 parcele',
-    'RO900000002, 4 parcele',
+    'RO900000001, 10 parcele',
   ]);
 });
 
@@ -173,7 +171,7 @@ test('every level starts expanded again after an account switch', async ({ page 
   await toggle(page, 'Agro Farm SRL (demo)').click();
   await toggle(page, 'Agro Group Câmpia (demo)').click();
   await switchAccount(page, 'user-company');
-  await expect(nodes(page)).toHaveCount(4);
+  await expect(nodes(page)).toHaveCount(3);
   await switchAccount(page, 'user-admin');
   await expect(nodes(page)).toHaveCount(FULL_TREE.length);
 });

@@ -73,13 +73,24 @@ const FARMERS: Farmer[] = [
 
 const RO_IDENTIFIERS: RoIdentifier[] = [
   { id: 'ro-01', code: 'RO900000001', owner: { kind: 'company', id: 'company-01' } },
-  { id: 'ro-02', code: 'RO900000002', owner: { kind: 'company', id: 'company-01' } },
   { id: 'ro-03', code: 'RO900000003', owner: { kind: 'company', id: 'company-02' } },
   { id: 'ro-04', code: 'RO900000004', owner: { kind: 'company', id: 'company-03' } },
   { id: 'ro-05', code: 'RO900000005', owner: { kind: 'company', id: 'company-04' } },
   { id: 'ro-06', code: 'RO900000006', owner: { kind: 'farmer', id: 'farmer-01' } },
   { id: 'ro-07', code: 'RO900000007', owner: { kind: 'farmer', id: 'farmer-02' } },
   { id: 'ro-08', code: 'RO900000008', owner: { kind: 'farmer', id: 'farmer-03' } },
+];
+
+/** The demo imports, oldest first. Only RO900000001 has two. */
+const IMPORTS: Pick<ShpImport, 'id' | 'roIdentifierId' | 'fileName'>[] = [
+  { id: 'import-ro-01', roIdentifierId: 'ro-01', fileName: 'parcele_RO900000001_demo.zip' },
+  { id: 'import-ro-02', roIdentifierId: 'ro-01', fileName: 'parcele_RO900000001_2_demo.zip' },
+  { id: 'import-ro-03', roIdentifierId: 'ro-03', fileName: 'parcele_RO900000003_demo.zip' },
+  { id: 'import-ro-04', roIdentifierId: 'ro-04', fileName: 'parcele_RO900000004_demo.zip' },
+  { id: 'import-ro-05', roIdentifierId: 'ro-05', fileName: 'parcele_RO900000005_demo.zip' },
+  { id: 'import-ro-06', roIdentifierId: 'ro-06', fileName: 'parcele_RO900000006_demo.zip' },
+  { id: 'import-ro-07', roIdentifierId: 'ro-07', fileName: 'parcele_RO900000007_demo.zip' },
+  { id: 'import-ro-08', roIdentifierId: 'ro-08', fileName: 'parcele_RO900000008_demo.zip' },
 ];
 
 const USERS: User[] = [
@@ -107,23 +118,23 @@ const USERS: User[] = [
 ];
 
 /**
- * Which RO identifier works each strip of a block, west to east. Blocks IL-0001 and TR-0001 are
- * shared by two clients, so a role switch visibly removes neighbouring parcels.
+ * The import of each strip of a block, west to east. Blocks IL-0001 and TR-0001 are shared by two
+ * clients, so a role switch visibly removes neighbouring parcels.
  * Blocks missing here stay empty; `sampleShp.ts` uses them for the import demo.
  */
 const STRIPS: Record<string, string[]> = {
-  'IL-0001': ['ro-01', 'ro-01', 'ro-01', 'ro-06', 'ro-06'],
-  'IL-0002': ['ro-01', 'ro-01', 'ro-01'],
-  'IL-0003': ['ro-06', 'ro-06'],
-  'CL-0001': ['ro-02', 'ro-02', 'ro-02', 'ro-02'],
-  'CL-0002': ['ro-03', 'ro-03', 'ro-03'],
-  'CL-0003': ['ro-03', 'ro-03', 'ro-03'],
-  'CT-0001': ['ro-04', 'ro-04', 'ro-04', 'ro-04'],
-  'CT-0002': ['ro-04', 'ro-04', 'ro-04'],
-  'TR-0001': ['ro-05', 'ro-05', 'ro-05', 'ro-08', 'ro-08'],
-  'TR-0002': ['ro-05', 'ro-05', 'ro-05'],
-  'IF-0001': ['ro-07', 'ro-07', 'ro-07'],
-  'IF-0002': ['ro-07', 'ro-07'],
+  'IL-0001': ['import-ro-01', 'import-ro-01', 'import-ro-01', 'import-ro-06', 'import-ro-06'],
+  'IL-0002': ['import-ro-01', 'import-ro-01', 'import-ro-01'],
+  'IL-0003': ['import-ro-06', 'import-ro-06'],
+  'CL-0001': ['import-ro-02', 'import-ro-02', 'import-ro-02', 'import-ro-02'],
+  'CL-0002': ['import-ro-03', 'import-ro-03', 'import-ro-03'],
+  'CL-0003': ['import-ro-03', 'import-ro-03', 'import-ro-03'],
+  'CT-0001': ['import-ro-04', 'import-ro-04', 'import-ro-04', 'import-ro-04'],
+  'CT-0002': ['import-ro-04', 'import-ro-04', 'import-ro-04'],
+  'TR-0001': ['import-ro-05', 'import-ro-05', 'import-ro-05', 'import-ro-08', 'import-ro-08'],
+  'TR-0002': ['import-ro-05', 'import-ro-05', 'import-ro-05'],
+  'IF-0001': ['import-ro-07', 'import-ro-07', 'import-ro-07'],
+  'IF-0002': ['import-ro-07', 'import-ro-07'],
 };
 
 /**
@@ -213,12 +224,10 @@ export function generateSeed({ seed = DEFAULT_SEED, referenceDate }: SeedOptions
   const blocks = buildBlocks(random);
   const seasonYear = Number(referenceDate.slice(0, 4));
 
-  const imports: ShpImport[] = RO_IDENTIFIERS.map((ro, index) => ({
-    id: `import-${ro.id}`,
-    roIdentifierId: ro.id,
-    fileName: `parcele_${ro.code}_demo.zip`,
+  const imports: ShpImport[] = IMPORTS.map((file, index) => ({
+    ...file,
     importedAt: `${addDays(referenceDate, -60 + index * 5)}T09:00:00.000Z`,
-    importedByUserId: ro.id === 'ro-02' ? 'user-company' : 'user-admin',
+    importedByUserId: file.id === 'import-ro-02' ? 'user-company' : 'user-admin',
     crsSource: 'prj',
     warnings: [],
   }));
@@ -227,15 +236,16 @@ export function generateSeed({ seed = DEFAULT_SEED, referenceDate }: SeedOptions
   for (const block of blocks) {
     const strips = STRIPS[block.id] ?? [];
     splitBlock(block, strips.length).forEach((quad, index) => {
-      const ro = RO_IDENTIFIERS.find(({ id }) => id === strips[index]);
-      if (!ro) throw new Error(`Unknown RO identifier for block ${block.id}`);
+      const file = IMPORTS.find(({ id }) => id === strips[index]);
+      const ro = RO_IDENTIFIERS.find(({ id }) => id === file?.roIdentifierId);
+      if (!file || !ro) throw new Error(`Unknown import for block ${block.id}`);
       const geometry = quadToPolygon(quad);
       const number = String(parcels.length + 1).padStart(3, '0');
       parcels.push({
         id: `parcel-${number}`,
         number,
         roIdentifierId: ro.id,
-        importId: `import-${ro.id}`,
+        importId: file.id,
         county: block.county,
         locality: block.locality,
         geometryOriginal: geometry,

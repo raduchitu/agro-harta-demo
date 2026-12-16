@@ -9,8 +9,7 @@ import { map } from './map';
 export const ALL_ROWS = [
   'Agro Group Câmpia (demo) | 16 parcele',
   'Agro Farm SRL (demo) | CUI DEMO-0001, Ialomița | Utilizatori asociați: Mihai Agro Farm (demo) | 10 parcele',
-  'RO900000001 | 6 parcele',
-  'RO900000002 | 4 parcele',
+  'RO900000001 | 10 parcele',
   'Green Fields SRL (demo) | CUI DEMO-0002, Călărași | 6 parcele',
   'RO900000003 | 6 parcele',
   'Dobrogea Agri Holding (demo) | 7 parcele',
@@ -52,9 +51,9 @@ export const countyField = (page: Page) => form(page).getByRole('combobox', { na
 export const holdingField = (page: Page) => form(page).getByRole('combobox', { name: 'Holding' });
 
 export const roButton = (page: Page, name: string) =>
-  hierarchy(page).getByRole('button', { name: `Adaugă cod RO: ${name}`, exact: true });
+  hierarchy(page).getByRole('button', { name: `Adaugă cod APIA (RO): ${name}`, exact: true });
 export const roCodeField = (page: Page) =>
-  form(page).getByRole('textbox', { name: 'Cod RO', exact: true });
+  form(page).getByRole('textbox', { name: 'Cod APIA (RO)', exact: true });
 
 export async function addRoCode(page: Page, name: string, code: string) {
   await roButton(page, name).click();

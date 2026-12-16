@@ -5,11 +5,11 @@ import { buildShapefileZip, type ShapefileRow } from '../../scripts/shapefile';
 import {
   chooseFile,
   chooseRoIdentifier,
+  chosenCode,
   clientField,
   preview,
   previewRows,
   previewTable,
-  roField,
   samplePath,
   warnings,
 } from './support/import';
@@ -122,7 +122,7 @@ test('another RO code in the file gives a warning until that RO identifier is ch
   await chooseRoIdentifier(page, 'RO900000001');
   await chooseFile(page, samplePath(BRAILA));
   await expect(warnings(page)).toHaveText([
-    'Codul RO din fișier (RO900000005) diferă de cel ales (RO900000001).',
+    'Codul APIA (RO) din fișier (RO900000005) diferă de cel ales (RO900000001).',
   ]);
 
   await chooseRoIdentifier(page, 'RO900000005');
@@ -225,7 +225,7 @@ test('another file does not keep the answers', async ({ page }) => {
   }
 });
 
-test('another client keeps the preview and the answers, without the two warnings about the RO identifier', async ({
+test('another client keeps the preview and the answers, without the warning about known numbers', async ({
   page,
 }) => {
   // RO900000001 has the parcel 016 in the demo data.
@@ -233,14 +233,17 @@ test('another client keeps the preview and the answers, without the two warnings
   await openFile(page, rows);
   await expect(warnings(page)).toHaveText([
     ASSUMED,
-    /^Codul RO din fișier/,
-    '1 parcelă din fișier are un număr care există deja la acest identificator RO.',
+    /^Codul APIA \(RO\) din fișier/,
+    '1 parcelă din fișier are un număr care există deja la acest cod APIA (RO).',
   ]);
   await commonLocality(page).fill('Tecuci');
 
   await clientField(page).selectOption('farmer-01');
-  await expect(roField(page)).toHaveValue('');
-  await expect(warnings(page)).toHaveText([ASSUMED]);
+  await expect(chosenCode(page)).toHaveText('RO900000006');
+  await expect(warnings(page)).toHaveText([
+    ASSUMED,
+    'Codul APIA (RO) din fișier (RO900000005) diferă de cel ales (RO900000006).',
+  ]);
   await expect(previewRows(page)).toHaveCount(1);
   await expect(commonLocality(page)).toHaveValue('Tecuci');
   await expect(previewTable(page).getByRole('textbox')).toHaveValue('Tecuci');

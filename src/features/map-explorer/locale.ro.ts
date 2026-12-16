@@ -27,7 +27,7 @@ export default {
   columns: {
     number: 'Număr',
     owner: 'Proprietar',
-    roCode: 'Cod RO',
+    roCode: 'Cod APIA (RO)',
     county: 'Județ',
     locality: 'Localitate',
     areaHa: 'Suprafață (ha)',
@@ -35,7 +35,7 @@ export default {
     statusName: 'Asigurare',
   },
   tableSearch: 'Caută în tabel',
-  tableSearchHint: 'Caută număr, proprietar, cod RO sau localitate',
+  tableSearchHint: 'Caută număr, proprietar, cod APIA (RO) sau localitate',
   allCounties: 'Toate județele',
   allCrops: 'Toate culturile',
   allStatuses: 'Toate stările',

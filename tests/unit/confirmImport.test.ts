@@ -15,13 +15,14 @@ import { parseShpZip } from '@/gis/shpImport';
 import { RefusedError } from '@/lib/errors';
 import { createAppStore } from '@/store/createAppStore';
 import type { ImportParcel, ImportRequest } from '@/store/types';
+import { addCompany } from '../support/newClients';
 
 const SAMPLES_DIR = path.resolve(import.meta.dirname, '../../public/samples');
 const data = generateSeed({ referenceDate: '2026-06-01' });
 const t = i18next.getFixedT('ro', 'shpImport');
 
-// In the demo data, company-01 has ro-01 and ro-02, and farmer-01 has ro-06.
-const OWN_RO = 'ro-02';
+// In the demo data, company-01 has ro-01, and farmer-01 has ro-06.
+const OWN_RO = 'ro-01';
 const FOREIGN_RO = 'ro-03';
 const FARMER_RO = 'ro-06';
 
@@ -209,7 +210,7 @@ describe('a confirmed import', () => {
     state().confirmImport(sent);
     const { imports, parcels, crops } = added();
     expect(imports[0]?.warnings).toEqual([
-      'Codul RO din fișier (RO900000005) diferă de cel ales (RO900000001).',
+      'Codul APIA (RO) din fișier (RO900000005) diferă de cel ales (RO900000001).',
     ]);
     expect(parcels.map(({ number }) => number)).toEqual(['101', '102', '103', '104', '105']);
     expect(crops.map(({ parcelId }) => parcelId)).toEqual(parcels.map(({ id }) => id));
@@ -250,7 +251,7 @@ describe('an import is refused', () => {
 describe('a storage that refuses the import', () => {
   /** An earlier change is stored, and nothing larger fits. Returns what must stay. */
   function fillStorage() {
-    state().addRoIdentifier({ code: 'RO900000099', owner: { kind: 'company', id: 'company-01' } });
+    state().addRoIdentifier({ code: 'RO900000099', owner: addCompany(state()) });
     limit = stored.length;
     return { memory: state().data, browser: stored };
   }
@@ -265,12 +266,11 @@ describe('a storage that refuses the import', () => {
   });
 
   it('gives the same reason when the earlier data in memory does not fit either', () => {
+    const owner = addCompany(state(), 2);
     const { browser } = fillStorage();
     const code = 'RO900000098';
     // A full storage outside an import keeps the change in memory (AD-10).
-    expect(() =>
-      state().addRoIdentifier({ code, owner: { kind: 'company', id: 'company-01' } }),
-    ).toThrow(refusal);
+    expect(() => state().addRoIdentifier({ code, owner })).toThrow(refusal);
     const memory = state().data;
     const roIdentifierId = memory.roIdentifiers.find((ro) => ro.code === code)?.id ?? '';
 

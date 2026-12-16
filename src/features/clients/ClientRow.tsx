@@ -1,7 +1,8 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
-import type { OwnerRef, User } from '@/domain/types';
+import { isRoIdentifierUsed } from '@/domain/roCode';
+import type { OwnerRef, RoIdentifier, User } from '@/domain/types';
 import type { ClientFilter, ScopedData } from '@/store';
 import type { EditedClient } from './clientForm';
 import type { ClientNode } from './clientNodes';
@@ -21,7 +22,13 @@ function clientOf(scoped: ScopedData, { kind, id }: ClientFilter): EditedClient 
   }
 }
 
-/** A client that can have RO identifiers and assigned users. */
+/** The RO identifier of a node while its code can still be corrected. */
+function correctableRo(scoped: ScopedData, { kind, id }: ClientFilter): RoIdentifier | undefined {
+  if (kind !== 'roIdentifier' || isRoIdentifierUsed(scoped, id)) return undefined;
+  return scoped.roIdentifiers.find((ro) => ro.id === id);
+}
+
+/** A client that can have an RO identifier and assigned users. */
 export interface NamedOwner {
   owner: OwnerRef;
   name: string;
@@ -42,6 +49,7 @@ interface ClientRowProps {
   manage: {
     onEdit: (client: EditedClient) => void;
     onAddRo: (client: NamedOwner) => void;
+    onCorrectRo: (roIdentifier: RoIdentifier) => void;
   } | null;
 }
 
@@ -56,6 +64,7 @@ export function ClientRow({ node, ...shared }: ClientRowProps) {
   const assigned = owner ? assignedUsers(users, owner) : [];
   const hasChildren = children.length > 0;
   const expanded = !collapsed.has(filter.id);
+  const correctable = correctableRo(scoped, filter);
 
   return (
     <li>
@@ -102,8 +111,9 @@ export function ClientRow({ node, ...shared }: ClientRowProps) {
         <span className="shrink-0 tabular-nums">{t('parcelCount', { count: parcelCount })}</span>
         {manage && (
           // The same width without a button, so that the parcel counts stay in one column.
-          <div className="flex w-56 shrink-0 justify-end gap-2">
-            {owner && (
+          <div className="flex w-72 shrink-0 justify-end gap-2">
+            {/* The rows below a company or a farmer are its codes: it gets one only. */}
+            {owner && !hasChildren && (
               <Button
                 aria-label={t('ro.addLabel', { name })}
                 onClick={() => {
@@ -111,6 +121,16 @@ export function ClientRow({ node, ...shared }: ClientRowProps) {
                 }}
               >
                 {t('ro.add')}
+              </Button>
+            )}
+            {correctable && (
+              <Button
+                aria-label={t('ro.correctLabel', { code: correctable.code })}
+                onClick={() => {
+                  manage.onCorrectRo(correctable);
+                }}
+              >
+                {t('ro.correct')}
               </Button>
             )}
             {client && (

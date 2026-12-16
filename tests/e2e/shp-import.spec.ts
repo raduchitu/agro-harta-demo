@@ -2,19 +2,25 @@ import { writeFile } from 'node:fs/promises';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { strToU8, unzipSync, zipSync } from 'fflate';
 import { buildShapefileZip, type ShapefileRow } from '../../scripts/shapefile';
+import { addCompany, chooseClient, NEW_COMPANY } from './support/apiaCode';
+import { openScreen } from './support/clients';
 import {
   chooseFile,
   chooseRoIdentifier,
+  chosenCode,
   clientField,
   dropFiles,
   dropZone,
   expectPreview,
   fileButton,
+  heldFileCount,
+  holdFiles,
   optionsOf,
   preview,
   previewMap,
   previewRows,
   previewTable,
+  releaseFiles,
   roField,
   samplePath,
   warnings,
@@ -99,7 +105,8 @@ async function openImport(page: Page, roCode?: string) {
 async function expectEmptyScreen(page: Page) {
   await expect(page).toHaveURL('/import');
   await expect(clientField(page)).toHaveValue('');
-  await expect(roField(page)).toHaveValue('');
+  await expect(chosenCode(page)).toHaveCount(0);
+  await expect(roField(page)).toHaveCount(0);
   await expect(fileButton(page)).toBeDisabled();
   await expect(preview(page)).toHaveCount(0);
   await expect(progress(page)).toHaveCount(0);
@@ -112,29 +119,6 @@ async function resetDemoData(page: Page) {
   const dialog = page.getByRole('dialog', { name: 'Resetezi datele demo?' });
   await dialog.getByRole('button', { name: 'Resetează' }).click();
   await expect(dialog).toBeHidden();
-}
-
-/** Each chosen file is read only after `releaseFiles`. */
-async function holdFiles(page: Page) {
-  await page.evaluate(() => {
-    const read = Blob.prototype.arrayBuffer;
-    const held: (() => void)[] = [];
-    Blob.prototype.arrayBuffer = async function () {
-      // The map reads blobs too.
-      if (this instanceof File) await new Promise<void>((resolve) => held.push(resolve));
-      return read.call(this);
-    };
-    Object.assign(window, { heldFiles: held });
-  });
-}
-
-const heldFileCount = (page: Page) =>
-  page.evaluate(() => (window as unknown as { heldFiles: unknown[] }).heldFiles.length);
-
-async function releaseFiles(page: Page) {
-  await page.evaluate(() => {
-    (window as unknown as { heldFiles: (() => void)[] }).heldFiles.forEach((release) => release());
-  });
 }
 
 /** The most common colour of the preview map, and where the outlines are, in its pixels. */
@@ -248,7 +232,9 @@ test('a file with the official columns shows its numbers, dates and missing valu
 });
 
 test('no file can be chosen or dropped before the RO identifier is chosen', async ({ page }) => {
-  await openImport(page);
+  await page.goto('/clienti');
+  await addCompany(page);
+  await openScreen(page, 'Import SHP');
   const dropEverywhere = async () => {
     await expect(fileButton(page)).toBeDisabled();
     for (const target of [dropZone(page), page.getByRole('heading', { name: 'Import SHP' })]) {
@@ -263,14 +249,14 @@ test('no file can be chosen or dropped before the RO identifier is chosen', asyn
   };
   await holdFiles(page);
   await dropEverywhere();
-  await clientField(page).selectOption('company-01');
+  await chooseClient(page, NEW_COMPANY);
   await dropEverywhere();
   expect(await heldFileCount(page)).toBe(0);
 
-  await roField(page).selectOption({ label: 'RO900000002' });
+  await clientField(page).selectOption('company-01');
   await expect(fileButton(page)).toBeEnabled();
   // Another client takes the RO identifier back.
-  await clientField(page).selectOption('farmer-01');
+  await chooseClient(page, NEW_COMPANY);
   await dropEverywhere();
 });
 
@@ -361,7 +347,8 @@ test('a company user sees only the own company and its RO identifiers', async ({
   await switchAccount(page, 'user-company');
   await expect(optionsOf(clientField(page))).toHaveText(['Agro Farm SRL (demo)']);
   await clientField(page).selectOption('company-01');
-  await expect(optionsOf(roField(page))).toHaveText(['RO900000001', 'RO900000002']);
+  await expect(chosenCode(page)).toHaveText('RO900000001');
+  await expect(roField(page)).toHaveCount(0);
 });
 
 test('a client without an RO identifier gets a message', async ({ page }) => {
@@ -377,11 +364,12 @@ test('a client without an RO identifier gets a message', async ({ page }) => {
   }, STORAGE_KEY);
   await page.reload();
 
-  const message = page.getByText('Clientul ales nu are niciun identificator RO');
+  const message = page.getByText('Clientul ales nu are un cod APIA (RO)');
   await expect(message).toHaveCount(0);
   await clientField(page).selectOption('company-99');
   await expect(message).toBeVisible();
-  await expect(roField(page)).toBeDisabled();
+  await expect(chosenCode(page)).toHaveCount(0);
+  await expect(roField(page)).toHaveCount(0);
   await expect(fileButton(page)).toBeDisabled();
 
   await clientField(page).selectOption('company-01');

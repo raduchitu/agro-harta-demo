@@ -30,6 +30,27 @@ describe('generateSeed', () => {
     );
   });
 
+  it('has one APIA code per client, and two imports for RO900000001', () => {
+    expect(data.roIdentifiers).toHaveLength(7);
+    expect(new Set(data.roIdentifiers.map(({ owner }) => owner.id)).size).toBe(7);
+    expect(data.imports).toHaveLength(8);
+    expect(data.parcels).toHaveLength(40);
+    const imports = data.imports.filter(({ roIdentifierId }) => roIdentifierId === 'ro-01');
+    expect(imports.map(({ id, fileName }) => [id, fileName])).toEqual([
+      ['import-ro-01', 'parcele_RO900000001_demo.zip'],
+      ['import-ro-02', 'parcele_RO900000001_2_demo.zip'],
+    ]);
+  });
+
+  it('gives every parcel the RO identifier of its import', () => {
+    for (const { id, importId, roIdentifierId, originalAttributes } of data.parcels) {
+      const ofImport = data.imports.find((record) => record.id === importId)?.roIdentifierId;
+      expect(roIdentifierId, id).toBe(ofImport);
+      const ro = data.roIdentifiers.find((record) => record.id === roIdentifierId);
+      expect(originalAttributes['COD_RO'], id).toBe(ro?.code);
+    }
+  });
+
   it('places every parcel inside the physical block named in its attributes', () => {
     for (const parcel of data.parcels) {
       const block = data.physicalBlocks.find(

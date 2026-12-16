@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Page } from '@/components/ui/Page';
+import type { RoIdentifier } from '@/domain/types';
 import { useCurrentUser, useDemoUsers, usePermission, useScopedData, useUi } from '@/store';
 import { ClientEditForm } from './ClientEditForm';
 import { ClientRow, editButtonId, type NamedOwner } from './ClientRow';
@@ -28,7 +29,11 @@ export function ClientsPage() {
   );
 }
 
-/** Every client of the user. An administrator adds and edits them, and adds RO identifiers. */
+/** What the dialog for an APIA code does: a first code of a client, or a correction. */
+type EditedRoCode =
+  { type: 'first'; client: NamedOwner } | { type: 'correction'; roIdentifier: RoIdentifier };
+
+/** Every client of the user. An administrator adds and edits them and their APIA codes. */
 function ClientHierarchy() {
   const { t } = useTranslation('clients');
   const scoped = useScopedData();
@@ -39,12 +44,13 @@ function ClientHierarchy() {
   const saveCompany = useUi((state) => state.saveCompany);
   const saveFarmer = useUi((state) => state.saveFarmer);
   const addRoIdentifier = useUi((state) => state.addRoIdentifier);
+  const correctRoIdentifier = useUi((state) => state.correctRoIdentifier);
   // Kept here and not in each row, because a save opens the client of the saved record.
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
   /** The client in the dialog, or `null` while it is closed. */
   const [edited, setEdited] = useState<EditedClient | null>(null);
-  /** The client that gets an RO identifier, or `null` while that dialog is closed. */
-  const [roClient, setRoClient] = useState<NamedOwner | null>(null);
+  /** `null` while the dialog for a code is closed. */
+  const [editedCode, setEditedCode] = useState<EditedRoCode | null>(null);
   /** The client to focus once the dialog has closed, or `null` after a cancel. */
   const savedId = useRef<string | null>(null);
 
@@ -79,9 +85,24 @@ function ClientHierarchy() {
     document.getElementById(editButtonId(savedId.current))?.focus();
     savedId.current = null;
   };
-  const closeRoDialog = () => {
-    setRoClient(null);
+  const closeCodeDialog = () => {
+    setEditedCode(null);
   };
+  const saveCode = (edit: EditedRoCode, code: string) => {
+    if (edit.type === 'first') {
+      const { owner } = edit.client;
+      addRoIdentifier({ code, owner });
+      // The button that opened the dialog goes away with the first code.
+      savedId.current = owner.id;
+    } else {
+      correctRoIdentifier(edit.roIdentifier.id, code);
+    }
+    closeCodeDialog();
+  };
+  const codeDialogTitle = (edit: EditedRoCode) =>
+    edit.type === 'first'
+      ? t('ro.addLabel', { name: edit.client.name })
+      : t('ro.correctLabel', { code: edit.roIdentifier.code });
   const dialogTitle = (client: EditedClient) =>
     client.record ? t(`form.editTitle.${client.type}`) : t(`add.${client.type}`);
 
@@ -116,7 +137,19 @@ function ClientHierarchy() {
               onToggle={(id) => {
                 setExpanded(id, collapsed.has(id));
               }}
-              manage={canManage ? { onEdit: setEdited, onAddRo: setRoClient } : null}
+              manage={
+                canManage
+                  ? {
+                      onEdit: setEdited,
+                      onAddRo: (client) => {
+                        setEditedCode({ type: 'first', client });
+                      },
+                      onCorrectRo: (roIdentifier) => {
+                        setEditedCode({ type: 'correction', roIdentifier });
+                      },
+                    }
+                  : null
+              }
             />
           ))}
         </ul>
@@ -132,18 +165,20 @@ function ClientHierarchy() {
         {edited && <ClientEditForm edited={edited} onSave={save} onCancel={closeDialog} />}
       </Dialog>
       <Dialog
-        open={roClient !== null}
-        title={roClient ? t('ro.addLabel', { name: roClient.name }) : ''}
-        onClose={closeRoDialog}
+        open={editedCode !== null}
+        title={editedCode ? codeDialogTitle(editedCode) : ''}
+        onClose={() => {
+          closeCodeDialog();
+          focusSaved();
+        }}
       >
-        {roClient && (
+        {editedCode && (
           <RoIdentifierForm
+            corrected={editedCode.type === 'correction' ? editedCode.roIdentifier : undefined}
             onSave={(code) => {
-              addRoIdentifier({ code, owner: roClient.owner });
-              setExpanded(roClient.owner.id, true);
-              closeRoDialog();
+              saveCode(editedCode, code);
             }}
-            onCancel={closeRoDialog}
+            onCancel={closeCodeDialog}
           />
         )}
       </Dialog>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Message } from '@/components/ui/Message';
 import { Page } from '@/components/ui/Page';
@@ -6,7 +6,8 @@ import { SelectField } from '@/components/ui/SelectField';
 import type { OwnerRef, RoIdentifier } from '@/domain/types';
 import { parseShpZip, ShpImportError, type ParsedShp, type ShpImportReason } from '@/gis/shpImport';
 import { useCurrentUser, usePermission, usePhysicalBlocks, useScopedData } from '@/store';
-import { FileDrop } from './FileDrop';
+import { FILE_BUTTON_ID, FileDrop } from './FileDrop';
+import { ACKNOWLEDGMENT_ID } from './ImportConfirmation';
 import { ImportResult } from './ImportResult';
 import { NewRoIdentifier } from './NewRoIdentifier';
 import { ParcelPreview } from './ParcelPreview';
@@ -47,7 +48,8 @@ type FileState =
   | { step: 'none' }
   | { step: 'reading'; fileName: string }
   | { step: 'failed'; problem: ShpImportReason | 'severalFiles' }
-  | { step: 'ready'; shp: ParsedShp }
+  /** `clientId` is the client for which the file was chosen. */
+  | { step: 'ready'; shp: ParsedShp; clientId: string }
   | { step: 'imported'; fileName: string; count: number; roIdentifier: RoIdentifier };
 
 function ImportForm() {
@@ -55,23 +57,46 @@ function ImportForm() {
   const { companies, farmers, roIdentifiers } = useScopedData();
   const canManageClients = usePermission('clients.manage');
   const [clientId, setClientId] = useState('');
-  const [roIdentifierId, setRoIdentifierId] = useState('');
+  /** Only for a client with several codes from earlier data. */
+  const [chosenRoId, setChosenRoId] = useState('');
   const [file, setFile] = useState<FileState>({ step: 'none' });
+  /** A first code was stored, and its field went away with the focus. */
+  const focusPending = useRef(false);
 
   // Ids have a type prefix, so a company and a farmer never have the same one.
-  const clients: { owner: OwnerRef; label: string }[] = [
-    ...companies.map(({ id, name }) => ({ owner: { kind: 'company' as const, id }, label: name })),
+  const clients: { owner: OwnerRef; name: string; label: string }[] = [
+    ...companies.map(({ id, name }) => ({
+      owner: { kind: 'company' as const, id },
+      name,
+      label: name,
+    })),
     // Two farmers can have the same name.
     ...farmers.map(({ id, name, cnp }) => ({
       owner: { kind: 'farmer' as const, id },
+      name,
       label: t('farmer', { name, cnp }),
     })),
   ];
-  const chosenOwner = clients.find(({ owner }) => owner.id === clientId)?.owner;
-  const clientRoIdentifiers = roIdentifiers
-    .filter(({ owner }) => owner.id === clientId)
-    .map(({ id, code }) => ({ value: id, label: code }));
-  const hasNoRoIdentifier = clientId !== '' && clientRoIdentifiers.length === 0;
+  const client = clients.find(({ owner }) => owner.id === clientId);
+  const clientRos = roIdentifiers.filter(({ owner }) => owner.id === clientId);
+  // The only code of a client is chosen without a click.
+  const roIdentifier =
+    clientRos.length === 1 ? clientRos[0] : clientRos.find(({ id }) => id === chosenRoId);
+  const hasSeveralCodes = clientRos.length > 1;
+  const hasNoCode = client !== undefined && clientRos.length === 0;
+  const missingChoice = hasSeveralCodes ? 'chooseCodeFirst' : 'chooseFirst';
+
+  // After every render, because the file button and the acknowledgment can take the focus only once
+  // no file is read.
+  useEffect(() => {
+    if (!focusPending.current || file.step === 'reading') return;
+    focusPending.current = false;
+    // The user has moved on to another control.
+    if (document.activeElement !== document.body) return;
+    const target =
+      document.getElementById(ACKNOWLEDGMENT_ID) ?? document.getElementById(FILE_BUTTON_ID);
+    target?.focus();
+  });
 
   const readFiles = async ([chosen, ...others]: File[]): Promise<void> => {
     if (!chosen) return;
@@ -81,7 +106,9 @@ function ImportForm() {
     }
     setFile({ step: 'reading', fileName: chosen.name });
     try {
-      setFile({ step: 'ready', shp: await parseShpZip(chosen) });
+      const shp = await parseShpZip(chosen);
+      // The client of this render, also when another one was chosen during the reading.
+      setFile({ step: 'ready', shp, clientId });
     } catch (error) {
       if (!(error instanceof ShpImportError)) throw error;
       setFile({ step: 'failed', problem: error.reason });
@@ -97,29 +124,43 @@ function ImportForm() {
           options={clients.map(({ owner, label }) => ({ value: owner.id, label }))}
           onValueChange={(id) => {
             setClientId(id);
-            setRoIdentifierId('');
+            setChosenRoId('');
           }}
         />
-        <SelectField
-          label={t('roIdentifier')}
-          value={roIdentifierId}
-          options={clientRoIdentifiers}
-          disabled={clientRoIdentifiers.length === 0}
-          onValueChange={setRoIdentifierId}
-        />
+        {hasSeveralCodes && (
+          <SelectField
+            label={t('roIdentifier')}
+            value={chosenRoId}
+            options={clientRos.map(({ id, code }) => ({ value: id, label: code }))}
+            onValueChange={setChosenRoId}
+          />
+        )}
+        {!hasSeveralCodes && roIdentifier && (
+          // The same lines as a field.
+          <dl className="space-y-1 text-sm text-stone-800">
+            <dt className="font-medium text-stone-700">{t('roIdentifier')}</dt>
+            <dd className="py-1.5">{roIdentifier.code}</dd>
+          </dl>
+        )}
       </div>
-      {hasNoRoIdentifier && (
+      {hasNoCode && (
         <Message kind="info">
           {t(canManageClients ? 'noRoIdentifierManage' : 'noRoIdentifier')}
         </Message>
       )}
-      {canManageClients && chosenOwner && (
+      {canManageClients && hasNoCode && (
         // Keyed, so that another client gets an empty field without a message.
-        <NewRoIdentifier key={clientId} owner={chosenOwner} onAdded={setRoIdentifierId} />
+        <NewRoIdentifier
+          key={clientId}
+          owner={client.owner}
+          onAdded={() => {
+            focusPending.current = true;
+          }}
+        />
       )}
       <FileDrop
-        disabled={roIdentifierId === '' || file.step === 'reading'}
-        hint={roIdentifierId === '' ? t('chooseFirst') : t('dropHint')}
+        disabled={!roIdentifier || file.step === 'reading'}
+        hint={t(roIdentifier ? 'dropHint' : missingChoice)}
         onFiles={(files) => void readFiles(files)}
       />
       <p className="flex flex-wrap gap-x-4 text-sm text-stone-600">
@@ -140,10 +181,21 @@ function ImportForm() {
       {file.step === 'ready' && (
         <ParcelPreview
           shp={file.shp}
-          roIdentifier={roIdentifiers.find(({ id }) => id === roIdentifierId)}
-          onImported={(roIdentifier) => {
+          roIdentifier={roIdentifier}
+          destination={{
+            client: client
+              ? { name: client.name, label: client.label, hasCode: clientRos.length > 0 }
+              : null,
+            clientChanged: clientId !== file.clientId,
+          }}
+          onImported={(importedFor) => {
             const { fileName, parcels } = file.shp;
-            setFile({ step: 'imported', fileName, count: parcels.length, roIdentifier });
+            setFile({
+              step: 'imported',
+              fileName,
+              count: parcels.length,
+              roIdentifier: importedFor,
+            });
           }}
         />
       )}

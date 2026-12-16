@@ -55,7 +55,7 @@ test('the client selected in the tree narrows the figures and is named', async (
     ['Agro Group Câmpia (demo)', ['322,40 ha', '179,50 ha']],
     [COMPANY, ['185,10 ha', '93,01 ha']],
     ['Maria Ionescu (demo)', ['145,73 ha', '52,25 ha']],
-    ['RO900000002', ['64,67 ha', '64,68 ha']],
+    ['RO900000003', ['137,30 ha', '86,49 ha']],
   ] as const) {
     await selectClientAndOpenDashboard(page, name);
     await expectFigures(page, [...figures]);
