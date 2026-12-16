@@ -15,3 +15,7 @@
 - source_plan: `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-one-apia-code.md`
   summary: Let an administrator correct an APIA code that already has imports or parcels, and decide what happens to a client with two codes.
   evidence: Deferred by Radu on 2026-12-16. Story 4.7 corrects a code only while nothing uses it, and keeps both codes of a client that already has two. A wrong code with imports therefore stays until the demo data is reset. To settle it, decide whether the imports, the warnings stored with them and the parcels follow the corrected code, and who may merge two codes. Ordinul MADR nr. 102/2024 gives no rule for merged, transferred or inherited codes.
+
+- source_plan: `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-import-history-plan.md`
+  summary: Wrap a long file name without spaces in the heading of the import preview and in the message after an import.
+  evidence: Measured in Chromium at 1440 x 900 on 2026-12-16. With a file name of 192 characters, the import screen is 121 px too wide with the preview and 61 px with the result; with 150 characters it fits. The `h2` in `ParcelPreview.tsx` and the first `p` in `ImportResult.tsx` have no class that breaks a long word. Both are older than story 4.5, whose history wraps such a name.

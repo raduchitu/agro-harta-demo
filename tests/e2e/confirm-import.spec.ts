@@ -32,6 +32,7 @@ import {
   confirmButton,
   expectMapFits,
   expectPreview,
+  fillStorage,
   importResult,
   newCodeField,
   openImportedParcels,
@@ -135,21 +136,6 @@ async function openImportForNewCompany(page: Page, code: string) {
 }
 
 const appStorage = (page: Page) => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
-
-/** Fills the real storage of the browser, so that not one more character fits. */
-async function fillStorage(page: Page) {
-  await page.evaluate(() => {
-    let filler = '';
-    for (let size = 2 ** 23; size >= 1; size /= 2) {
-      try {
-        localStorage.setItem('filler', filler + 'x'.repeat(size));
-        filler += 'x'.repeat(size);
-      } catch {
-        // Too large: the next size is half of it.
-      }
-    }
-  });
-}
 
 test.beforeEach(async ({ page }) => {
   await stubTiles(page);

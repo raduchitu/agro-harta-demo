@@ -3,18 +3,33 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 4.5: import history
+## Story 4.5: import history
 
-Updated: 2026-12-16. Base revision `2571995`; the changes are uncommitted and documents only.
+Updated: 2026-12-16. Base revision `f95773e`; the changes are uncommitted.
 
-- **State:** approved by Radu on 2026-12-16, `refined: true`. No plan, not started. The ticket is `story-import-history.md` in
-  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`.
-- **Owner decisions:** in the Notes of the ticket: a farmer by name only, the place, no limit, the time beside the date, the texts. Nothing is open.
-- **Found:** the import record, the store and the demo data need no change. One existing browser test changes, see the ticket.
-- **Verified:** with a trial history in a copy outside the repository, now deleted: 802 unit tests and 355 of 356 browser tests pass, and the
-  one that fails is the one in the ticket. `spec_lint.py` and `tickets.py trace` are clean. No application code changed.
-- **For story 5.1:** its dashboard links to each recent import, and its ticket does not say where such a link goes.
-- **Next step:** the build in a fresh chat. The commit and the start are Radu's.
+- **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 2 findings: 1 fixed, 1 deferred). The plan, `story-import-history-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status. The owner decisions are in the Notes of the ticket.
+- **Built:** "Istoricul importurilor" on the import screen, always visible below the form, the preview and the result. It lists every import in the
+  scope of the user, newest first, with the file, client, APIA code, user, date with the time, number of parcels and every warning in full.
+- **How it works:** `ImportHistory.tsx` in `features/shp-import/` reads `useScopedData`, and `useDemoUsers` for the names only. It stands outside
+  `ImportForm`, so it needs no key. The order is the reversed stored order, not a sort by time. The parcels are counted by `importId`. The table has fixed
+  column widths, so long texts wrap.
+- **Existing tests changed:** only the count that the ticket names, in `shp-import.spec.ts`: 2 after a data reset, still 0 after an account switch.
+  `fillStorage` and `resetDemoData` moved unchanged to `tests/e2e/support/import.ts`. No frozen file, stored type, demo data or feature file changed.
+- **Verified locally:** `npm run check` passes (802 unit tests). `npm run test:e2e`: 370 pass, none skipped, with all scenarios A to F. The first 13 new tests
+  failed before the build. In a copy outside the repository, they also failed as they should with 10 parts of the rules broken one at a time. Seen in
+  screenshots of the production build at 1440 x 900, driven by a script: two imports of `demo-teleorman-fara-prj.zip` with their warnings, and a
+  file name of 192 characters that wraps in the history.
+- **Added after the review:** a 14th test in `import-history.spec.ts` for such a file name. It fails without `table-fixed` and without `break-words`.
+  The full runs above include it.
+- **Found and left:** the preview heading and the result message of stories 4.3 and 4.4 do not wrap such a file name, see `deferred-work.md`.
+- **Not verified:** browsers other than Chromium.
+- **For story 4.8:** the history reads only stored imports, so a code taken from the file changes nothing in it. Existing tests read every `status` on the
+  import screen, and every `dd` outside the preview as the chosen code, so the history has neither.
+- **For story 5.1:** a feature cannot import another one, so the dashboard needs its own lookup of the client, user and count, as in `ImportHistory.tsx`.
+  `useScopedData().imports` is stored oldest first. The dashboard links to each recent import, and its ticket does not say where such a link goes; the
+  history has no link or page per import.
+- **Next step:** Radu's commit. Story 4.8 is next in the build order and is not refined.
 
 ## Story 4.7: one APIA code per client, and the destination of an import
 

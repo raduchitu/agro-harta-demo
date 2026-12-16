@@ -8,6 +8,7 @@ import { parseShpZip, ShpImportError, type ParsedShp, type ShpImportReason } fro
 import { useCurrentUser, usePermission, usePhysicalBlocks, useScopedData } from '@/store';
 import { FILE_BUTTON_ID, FileDrop } from './FileDrop';
 import { ACKNOWLEDGMENT_ID } from './ImportConfirmation';
+import { ImportHistory } from './ImportHistory';
 import { ImportResult } from './ImportResult';
 import { NewRoIdentifier } from './NewRoIdentifier';
 import { ParcelPreview } from './ParcelPreview';
@@ -32,7 +33,6 @@ function useDataSession(): number {
   return session.number;
 }
 
-// TODO(4.5): history.
 export function ImportPage() {
   const { t } = useTranslation('shpImport');
   const session = useDataSession();
@@ -40,6 +40,7 @@ export function ImportPage() {
     <Page title={t('title')}>
       {/* A new form drops the chosen client, the preview and a file that is still being read. */}
       <ImportForm key={session} />
+      <ImportHistory />
     </Page>
   );
 }

@@ -103,6 +103,14 @@ export default {
   result_few: 'Au fost importate {{count}} parcele din {{name}} pentru {{code}}.',
   result_other: 'Au fost importate {{count}} de parcele din {{name}} pentru {{code}}.',
   showOnMap: 'Arată parcelele pe hartă',
+  history: {
+    title: 'Istoricul importurilor',
+    none: 'Nu există niciun import pentru clienții tăi.',
+    file: 'Fișier',
+    user: 'Utilizator',
+    date: 'Data',
+    warnings: 'Avertismente',
+  },
   yes: 'Da',
   no: 'Nu',
 } as const;

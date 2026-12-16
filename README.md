@@ -245,6 +245,12 @@ filter and turns "Parcele" on; parcels of earlier imports for this code show too
 be imported twice, and its parcels are then stored twice. If the storage of the browser is full, a
 message says so, nothing is stored, and the preview stays with its answers.
 
+"Istoricul importurilor", always visible at the bottom of the screen, lists every import for the
+clients of the account, newest first: the file, the client, the APIA code, the user, the date with
+the time, the number of parcels and the full text of each warning. A dash means no warnings. A
+farmer has no CNP there, and a renamed client has its new name in older rows too. An import cannot
+be opened, repeated or deleted.
+
 The file needs one layer with polygons, in a `.shp` and a `.dbf` file. The `.prj` file decides the
 position:
 
@@ -339,9 +345,9 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   comparison with the imported boundary, the clients screen with its form, the APIA codes and the
   access of users, the import preview with its question about missing locations, the confirmed
   import with its link to the map, a full storage, a new APIA code, the destination and its
-  confirmation, the dashboard figures and the shared components. Scenarios A to F also run. A
-  scenario tagged `@pending` is reported as skipped until a story implements it; none has the tag
-  now.
+  confirmation, the import history, the dashboard figures and the shared components. Scenarios A to
+  F also run. A scenario tagged `@pending` is reported as skipped until a story implements it; none
+  has the tag now.
 
 ## Running a demo
 

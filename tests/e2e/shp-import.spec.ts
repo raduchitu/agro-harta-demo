@@ -21,6 +21,7 @@ import {
   previewRows,
   previewTable,
   releaseFiles,
+  resetDemoData,
   roField,
   samplePath,
   warnings,
@@ -111,14 +112,6 @@ async function expectEmptyScreen(page: Page) {
   await expect(preview(page)).toHaveCount(0);
   await expect(progress(page)).toHaveCount(0);
   await expect(problem(page)).toHaveCount(0);
-}
-
-async function resetDemoData(page: Page) {
-  await page.getByRole('button', { name: /^Cont:/ }).click();
-  await page.getByRole('button', { name: 'Resetează datele demo' }).click();
-  const dialog = page.getByRole('dialog', { name: 'Resetezi datele demo?' });
-  await dialog.getByRole('button', { name: 'Resetează' }).click();
-  await expect(dialog).toBeHidden();
 }
 
 /** The most common colour of the preview map, and where the outlines are, in its pixels. */
@@ -412,8 +405,9 @@ for (const [name, change] of Object.entries(CHANGES)) {
     await expectPreview(page, TELEORMAN, 3);
     await change(page);
     await expectEmptyScreen(page);
+    // After a reset, the list of clients and the history name this client.
     await expect(page.getByText('Teleorman Cereale SRL (demo)')).toHaveCount(
-      name === 'a data reset' ? 1 : 0,
+      name === 'a data reset' ? 2 : 0,
     );
   });
 

@@ -150,3 +150,26 @@ export async function expectMapFits(page: Page, geometries: AreaGeometry[]) {
     expect(Math.abs(distance), `${edge} edge`).toBeLessThanOrEqual(OUTLINE_TOLERANCE_PX);
   }
 }
+
+/** Fills the real storage of the browser, so that not one more character fits. */
+export async function fillStorage(page: Page) {
+  await page.evaluate(() => {
+    let filler = '';
+    for (let size = 2 ** 23; size >= 1; size /= 2) {
+      try {
+        localStorage.setItem('filler', filler + 'x'.repeat(size));
+        filler += 'x'.repeat(size);
+      } catch {
+        // Too large: the next size is half of it.
+      }
+    }
+  });
+}
+
+export async function resetDemoData(page: Page) {
+  await page.getByRole('button', { name: /^Cont:/ }).click();
+  await page.getByRole('button', { name: 'Resetează datele demo' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Resetezi datele demo?' });
+  await dialog.getByRole('button', { name: 'Resetează' }).click();
+  await expect(dialog).toBeHidden();
+}
