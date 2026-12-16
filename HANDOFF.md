@@ -3,9 +3,24 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 4.2: RO identifiers and user access
+
+Updated: 2026-12-16. Base revision `db7662e`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-16 (`refined: true`). Not started. The ticket is `story-ro-identifiers-and-users.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`; its Notes hold the decisions.
+- **Owner decisions, new in this round:** the access form opens from a list of all users on the clients screen; a user may have no client, and the
+  clients screen says so; an RO code is corrected to capital letters without outer spaces; any user may get any company or farmer; everyone who
+  sees a client sees the names of its assigned users.
+- **Added from the code:** a change of the own access clears a filter or a selected parcel that the user may no longer see.
+- **Verified:** `spec_lint.py` and `tickets.py trace` are clean. One independent reviewer, six small findings, all applied; these fixes had no
+  second review. No application code changed, no test was run.
+- **Next step:** Radu's commit, then `bmad-build` in a fresh chat.
+- **Approval boundaries:** the commit and the start of the story are Radu's.
+
 ## Story 4.1: administrators create and edit clients
 
-Updated: 2026-12-16. Base revision `cfd5a1e`; the changes are uncommitted.
+Updated: 2026-12-16. Base revision `cfd5a1e`; committed as `db7662e`.
 
 - **State:** done, marked with Radu's approval on 2026-12-16 (four reviewers, 31 findings: 9 of them fixed with six changes, the others rejected with a reason). The plan, `story-manage-clients-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status.
@@ -32,8 +47,7 @@ Updated: 2026-12-16. Base revision `cfd5a1e`; the changes are uncommitted.
 - **Ticket error:** the two selection cases of the ticket name parcel 001, which belongs to "Maria Ionescu (demo)". The plan and the tests use 006.
 - **Known limits:** the tree of the map and the parcel table show two farmers with the same name by name and RO code only, without the CNP.
 - **Not verified:** a second review of the fixes, the manual check by Radu, browsers other than Chromium, and screens smaller than 1440 x 900.
-- **Next step:** Radu's commit. Story 4.2 is next in the build order, and is not approved yet.
-- **Approval boundaries:** the commit, and the approval and start of story 4.2, are Radu's.
+- **Next step:** none. Committed as `db7662e`; story 4.2 is above.
 
 ## Story 4.6: complete and check the parcels in the preview
 
@@ -88,12 +102,12 @@ Updated: 2026-12-16. Base revision `3b45654`; committed as `9f16c67`.
 
 Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and documents only.
 
-- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Story 4.1 was approved later that day, see above. Stories 4.2, 4.4 and 4.5 are not approved. Story 4.3 is done, see above.
+- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1 and 4.2 were approved later that day, see above. Stories 4.4 and 4.5 are not approved. Story 4.3 is done, see above.
 - **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`. New: `tickets/story-check-preview-data.md` (story 4.6).
 - **Owner decisions:** in the Notes of the epic and the stories. New in this round: the split, E04-REQ-45 (reject positions outside Romania),
   E04-REQ-46 (administrators enter an RO identifier during an import, story 4.4), E04-REQ-47 (warn about a larger crop area), and ISO dates in the attributes.
 - **Build order:** 4.3, 4.6, 4.1, 4.2, 4.4, 4.5. Story 4.3 completes the second scenario A, story 4.4 the first.
-- **Open:** the `Assumption:` line in story 4.2. Story 4.1 was refined again, see above.
+- **Open:** nothing in story 4.2, see above. Story 4.1 was refined again, see above.
 - **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the split: nothing was lost; four
   findings, three applied, one rejected (leaving the map already clears the table filters). The fixes had no second review. Cut-off files and degrees without a `.prj` were tried with shpjs and proj4. No application code changed, no test was run.
 - **Not verified:** the preview of the real file, whose structure only was read; sample positions against PROJ.
