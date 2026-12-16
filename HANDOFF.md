@@ -5,18 +5,19 @@ or approval; see `AGENTS.md`.
 
 ## Refinement of epic 4: clients and import
 
-Updated: 2026-12-16. Base revision `93f26ff`; the changes are uncommitted and documents only.
+Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and documents only.
 
-- **State:** drafted and reviewed, not approved. The epic and its five stories are `refined: false`, and no story has started.
-- **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`.
-- **Owner decisions:** eight of 2026-12-16, in the Notes of the epic and of stories 4.1, 4.2 and 4.3. New: E04-REQ-32 to 44.
-- **Build order:** 4.3, 4.1, 4.2, 4.4, 4.5. Story 4.3 completes the second scenario A, story 4.4 the first.
-- **Open:** Radu confirms the lines marked `Assumption:` in stories 4.1, 4.2 and 4.3; each then becomes a dated decision.
-- **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the tickets against the code, the demo
-  data and shpjs: 12 findings, all applied; the fixes had no second review. No frozen file has to change. No application code changed, no test was run.
+- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1, 4.2, 4.4 and 4.5 are not approved. No story has started.
+- **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`. New: `tickets/story-check-preview-data.md` (story 4.6).
+- **Owner decisions:** in the Notes of the epic and the stories. New in this round: the split, E04-REQ-45 (reject positions outside Romania),
+  E04-REQ-46 (administrators enter an RO identifier during an import, story 4.4), E04-REQ-47 (warn about a larger crop area), and ISO dates in the attributes.
+- **Build order:** 4.3, 4.6, 4.1, 4.2, 4.4, 4.5. Story 4.3 completes the second scenario A, story 4.4 the first.
+- **Open:** the `Assumption:` lines in stories 4.1 and 4.2. Neither blocks stories 4.3 and 4.6.
+- **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the split: nothing was lost; four
+  findings, three applied, one rejected (leaving the map already clears the table filters). The fixes had no second review. Cut-off files and degrees without a `.prj` were tried with shpjs and proj4. No application code changed, no test was run.
 - **Not verified:** the preview of the real file, whose structure only was read; sample positions against PROJ.
-- **Next step:** Radu's approval and commit, then story 4.3 in a fresh chat.
-- **Approval boundaries:** the approval, the commit and the start of story 4.3 are Radu's.
+- **Next step:** Radu's commit, then story 4.3 in a fresh chat.
+- **Approval boundaries:** the commit, the start of story 4.3 and the approval of the other four stories are Radu's.
 
 ## Epic 3: boundary editing, closed
 

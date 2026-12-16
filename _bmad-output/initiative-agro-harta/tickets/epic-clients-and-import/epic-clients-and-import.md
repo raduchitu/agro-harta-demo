@@ -7,7 +7,7 @@ invariants: ["INV-1", "INV-2", "INV-3", "INV-6"]
 sources: [docs/spec/agro-harta-spec.md]
 companions: [_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md]
 after: ["epic-map-explorer"]
-refined: false
+refined: true
 risk: high
 ---
 
@@ -67,6 +67,9 @@ An administrator registers a client and sees the parcels from a state SHP file o
 - **E04-REQ-42 — Show the hierarchy:** The clients screen shall show the user's holdings, companies, farmers and RO identifiers as an expandable tree with parcel counts.
 - **E04-REQ-43 — Keep managers unlimited:** IF a user without access to all clients would hold `clients.manage` or `users.manage`, THEN the access form shall save nothing.
 - **E04-REQ-44 — Refuse access changes:** IF the user lacks `users.manage`, THEN the store shall refuse a change of a user's access.
+- **E04-REQ-45 — Reject positions outside Romania:** IF a converted position is outside Romania, THEN the import screen shall name the problem.
+- **E04-REQ-46 — Enter a new RO identifier:** WHEN an administrator enters a new RO identifier on the import screen, the store shall add it to the chosen client at once.
+- **E04-REQ-47 — Warn about a larger crop area:** IF a declared crop area is larger than its parcel, THEN the preview shall keep the crop and warn with the parcel count.
 
 ## Story Coverage Matrix
 
@@ -74,10 +77,11 @@ In build order.
 
 | Story | Slice | Requirements | Invariants | Scenario steps |
 | --- | --- | --- | --- | --- |
-| **4.3** | Users upload an SHP file and preview it | E04-REQ-10 to 17, 24 to 30, 32 to 40 | INV-1, INV-3, INV-6 | A5, A6 |
+| **4.3** | Users upload an SHP file and preview it | E04-REQ-10 to 13, 16 to 17, 25 to 27, 32 to 35, 40, 45 | INV-1, INV-3, INV-6 | A5, A6 |
+| **4.6** | Users complete and check the parcels in the preview | E04-REQ-14 to 15, 24, 28 to 30, 36 to 39, 47 | INV-1 | None |
 | **4.1** | Administrators create and edit clients | E04-REQ-01 to 04, 41 to 42 | INV-1 | A1, A2, A3 |
 | **4.2** | Administrators add RO identifiers and set user access | E04-REQ-04 to 09, 43 to 44 | INV-1 | A4 |
-| **4.4** | Users confirm an import and see the parcels | E04-REQ-15, 18 to 21, 31 | INV-1, INV-2 | A7, A8 |
+| **4.4** | Users confirm an import and see the parcels | E04-REQ-15, 18 to 21, 31, 46 | INV-1, INV-2 | A7, A8 |
 | **4.5** | Users review past imports | E04-REQ-22 to 23 | INV-1 | None |
 
 ## Done when
@@ -109,7 +113,9 @@ In build order.
 - Decision: 2026-12-13, owner — replan after a real parcel file arrived: its columns are the reference import format (AD-13). Stories 4.3 and 4.4 changed; E04-REQ-24 to 31 are new.
 - Decision: 2026-12-13, owner — a different RO code in the file gives a warning and does not stop the import.
 - Decision: 2026-12-15, owner — an imported crop is a main crop. Story 2.7 adds main and second crops to the crop record and must be done before this epic starts. `tickets.toml` does not show this, because a declared dependency would make this epic wait for all of epic 2. Story 2.7 is done.
-- Decision: 2026-12-16, owner — the build order is 4.3, 4.1, 4.2, 4.4, 4.5. Reading SHP files is the riskiest part and needs no client screen. Story 4.3 waits only for story 1.7, so it can also run beside story 4.1.
+- Decision: 2026-12-16, owner — the build order is 4.3, 4.1, 4.2, 4.4, 4.5. Reading SHP files is the riskiest part and needs no client screen. Story 4.3 waits only for story 1.7, so it can also run beside story 4.1. Story 4.6 was added after 4.3 later that day, see below.
 - Decision: 2026-12-16, owner — an open preview or client form is lost without a question when the user opens another screen. Nothing stored is affected, and no frozen file changes.
-- Decision: 2026-12-16, owner — the rules for crops, locations, empty rows and known numbers are in the Notes of story 4.3, the CUI in story 4.1, and the access of managers in story 4.2.
+- Decision: 2026-12-16, owner — the rules for crops, locations, empty rows and known numbers are in the Notes of stories 4.3 and 4.6, the CUI in story 4.1, and the access of managers in story 4.2.
+- Decision: 2026-12-16, owner — story 4.3 was twice the size of any other story, so it was split. Story 4.3 reads and places the file; the new story 4.6 adds location, crop and the warnings about them. The build order is now 4.3, 4.6, 4.1, 4.2, 4.4, 4.5.
+- Decision: 2026-12-16, owner — a file with parcels outside Romania is rejected (E04-REQ-45), administrators can enter a new RO identifier during an import (E04-REQ-46), and a crop area larger than the parcel gives a warning (E04-REQ-47).
 - No epic PRD or UX design: the initiative decision of 2026-12-13 skips them, and the spec, the architecture and these Notes settle the epic.
