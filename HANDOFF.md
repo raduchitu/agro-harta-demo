@@ -3,6 +3,20 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Second check of story 3.3: compare the boundaries
+
+Updated: 2026-12-16. Base revision `009622a`; the changes are uncommitted and change documents only.
+
+- **State:** approved by Radu on 2026-12-16, `refined: true`. The story has not started.
+- **Path:** `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/story-compare-boundaries.md`.
+- **Owner decisions:** in its Notes: three legend entries, no switch during an edit, the switch also for users without the edit
+  permission, and two accepted limits. Three checks are new: leaving the map, colours, and a reader.
+- **Verified:** checked against the code. A throwaway comparison, in a copy outside the repository, ran `boundary-edit`, `map-layers` and
+  `parcel-table.spec.ts`: 89 pass, 4 fail for the two expected reasons in the Notes. No application code changed.
+- **Not verified:** the other browser tests with a comparison, and final colours. The trial code is not a basis for the build.
+- **Next step:** Radu's commit, then the build in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 3.3 are Radu's.
+
 ## Story 3.2: move a parcel, reset the boundary
 
 Updated: 2026-12-16. Base revision `3bf629c`; the changes are uncommitted.
