@@ -1,10 +1,26 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Message } from '@/components/ui/Message';
+import { COUNTIES } from '@/domain/counties';
+import type { County, RoIdentifier } from '@/domain/types';
 import type { ParsedShp } from '@/gis/shpImport';
+import { today } from '@/lib/dates';
 import { boundsOf, IS_DEMO_MAP, MapView, type PolygonLayer, type PolygonStyle } from '@/map';
 import { PARCEL_OUTLINE } from '@/map/layers/cropStyle';
-import { cellText, warningTexts } from './importPreview';
+import { usePhysicalBlocks, useScopedData } from '@/store';
+import { cellText, cropText, parcelWarningTexts, warningTexts } from './importPreview';
+import { MissingLocation } from './MissingLocation';
+import {
+  answerAll,
+  answerFor,
+  answerOne,
+  applyAnswers,
+  checkParcels,
+  NO_ANSWER,
+  resolveParcels,
+  type LocationAnswer,
+  type PreviewParcel,
+} from './previewParcels';
 
 /** A light fill, so that the satellite image shows whether the parcels are in the right place. */
 const PREVIEW_STYLE: PolygonStyle = {
@@ -13,21 +29,70 @@ const PREVIEW_STYLE: PolygonStyle = {
   ...PARCEL_OUTLINE,
 };
 
-/** The parcels of a file that is not imported yet, with the warnings about the file. */
-export function ParcelPreview({ shp }: { shp: ParsedShp }) {
+interface ParcelPreviewProps {
+  shp: ParsedShp;
+  /** `undefined` while none is chosen. */
+  roIdentifier: RoIdentifier | undefined;
+}
+
+/**
+ * The parcels of a file that is not imported yet, with the warnings about them. It asks for the
+ * locations that are missing. The answers live here, so that another file discards them.
+ */
+export function ParcelPreview({ shp, roIdentifier }: ParcelPreviewProps) {
   const { t } = useTranslation('shpImport');
+  const blocks = usePhysicalBlocks();
+  const { parcels: storedParcels } = useScopedData();
+  const [county, setCounty] = useState<LocationAnswer<County>>(NO_ANSWER);
+  const [locality, setLocality] = useState<LocationAnswer<string>>(NO_ANSWER);
+
+  const resolved = useMemo(
+    () => resolveParcels(shp.parcels, blocks, Number(today().slice(0, 4))),
+    [shp.parcels, blocks],
+  );
+  // By the source and not by the value, so that the question stays open after the answer.
+  const asksCounty = resolved.some((parcel) => parcel.county.source === 'user');
+  const asksLocality = resolved.some((parcel) => parcel.locality.source === 'user');
+  const warnings = [
+    ...warningTexts(shp, t),
+    ...parcelWarningTexts(
+      checkParcels(resolved, roIdentifier, storedParcels),
+      roIdentifier?.code ?? '',
+      t,
+    ),
+  ];
+
   return (
     <section aria-label={t('preview')} className="space-y-3">
       <h2 className="text-sm font-semibold text-stone-800">
         {t('previewSummary', { name: shp.fileName, count: shp.parcels.length })}
       </h2>
-      {warningTexts(shp, t).map((warning) => (
+      {warnings.map((warning) => (
         <Message key={warning} kind="warning">
           {warning}
         </Message>
       ))}
+      {(asksCounty || asksLocality) && (
+        <MissingLocation
+          county={asksCounty ? county.common : undefined}
+          locality={asksLocality ? locality.common : undefined}
+          onCountyChange={(value) => {
+            setCounty(answerAll(county, value));
+          }}
+          onLocalityChange={(value) => {
+            setLocality(answerAll(locality, value));
+          }}
+        />
+      )}
       <PreviewMap shp={shp} />
-      <PreviewTable shp={shp} />
+      <PreviewTable
+        parcels={applyAnswers(resolved, county, locality)}
+        dateColumns={shp.dateColumns}
+        county={county}
+        locality={locality}
+        onCountyChange={setCounty}
+        onLocalityChange={setLocality}
+      />
     </section>
   );
 }
@@ -68,7 +133,26 @@ function PreviewMap({ shp: { parcels } }: { shp: ParsedShp }) {
   );
 }
 
-function PreviewTable({ shp: { parcels, dateColumns } }: { shp: ParsedShp }) {
+const CELL_FIELD_STYLE =
+  'w-40 rounded border border-stone-300 bg-white px-1 py-0.5 focus-visible:outline-2 focus-visible:outline-green-700';
+
+interface PreviewTableProps {
+  parcels: PreviewParcel[];
+  dateColumns: string[];
+  county: LocationAnswer<County>;
+  locality: LocationAnswer<string>;
+  onCountyChange: (answer: LocationAnswer<County>) => void;
+  onLocalityChange: (answer: LocationAnswer<string>) => void;
+}
+
+function PreviewTable({
+  parcels,
+  dateColumns,
+  county,
+  locality,
+  onCountyChange,
+  onLocalityChange,
+}: PreviewTableProps) {
   const { t } = useTranslation('shpImport');
   // Every row of a .dbf file has the same columns.
   const columns = Object.keys(parcels[0]?.attributes ?? {});
@@ -83,7 +167,7 @@ function PreviewTable({ shp: { parcels, dateColumns } }: { shp: ParsedShp }) {
       <table className="w-full text-left text-xs">
         <thead className="sticky top-0 bg-stone-100 text-stone-600">
           <tr className="h-7">
-            {[t('number'), ...columns].map((name, index) => (
+            {[t('number'), t('county'), t('locality'), t('crop'), ...columns].map((name, index) => (
               <th key={index} className="px-2 font-medium whitespace-nowrap">
                 {name}
               </th>
@@ -91,12 +175,48 @@ function PreviewTable({ shp: { parcels, dateColumns } }: { shp: ParsedShp }) {
           </tr>
         </thead>
         <tbody>
-          {parcels.map(({ number, attributes }, index) => (
+          {parcels.map((parcel, index) => (
             <tr key={index} className="h-7 border-b border-stone-100">
-              <td className="px-2 font-medium whitespace-nowrap">{number}</td>
+              <td className="px-2 font-medium whitespace-nowrap">{parcel.number}</td>
+              <td className="px-2 whitespace-nowrap">
+                {parcel.county.source === 'user' ? (
+                  <select
+                    aria-label={t('countyOf', { number: parcel.number })}
+                    className={CELL_FIELD_STYLE}
+                    value={answerFor(county, index)}
+                    onChange={({ target }) => {
+                      const chosen = COUNTIES.find((name) => name === target.value);
+                      onCountyChange(answerOne(county, index, chosen ?? ''));
+                    }}
+                  >
+                    <option value="">{t('choose', { ns: 'common' })}</option>
+                    {COUNTIES.map((name) => (
+                      <option key={name}>{name}</option>
+                    ))}
+                  </select>
+                ) : (
+                  parcel.county.value
+                )}
+              </td>
+              <td className="px-2 whitespace-nowrap">
+                {parcel.locality.source === 'user' ? (
+                  <input
+                    type="text"
+                    aria-label={t('localityOf', { number: parcel.number })}
+                    className={CELL_FIELD_STYLE}
+                    value={answerFor(locality, index)}
+                    onChange={({ target }) => {
+                      onLocalityChange(answerOne(locality, index, target.value));
+                    }}
+                  />
+                ) : (
+                  parcel.locality.value
+                )}
+              </td>
+              <td className="px-2 whitespace-nowrap">{cropText(parcel.crop, t)}</td>
               {columns.map((name) => (
                 <td key={name} className="px-2 whitespace-nowrap">
-                  {cellText(attributes[name], dateColumns.includes(name), t)}
+                  {cellText(parcel.attributes[name], dateColumns.includes(name), t)}
                 </td>
               ))}
             </tr>

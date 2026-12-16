@@ -3,9 +3,35 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 4.6: complete and check the parcels in the preview
+
+Updated: 2026-12-16. Base revision `9f16c67`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval on 2026-12-16 (one reviewer, 3 low findings, all fixed). The plan, `story-check-preview-data-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status.
+- **Built:** the preview shows the county, the locality and the crop of each parcel, asks once for a missing location, lets the user change
+  it parcel by parcel, and gives four new warnings. Nothing is stored. No frozen file, sample file or `gis/shpImport.ts` changed.
+- **How it works:** `previewParcels.ts` has two pure steps: `resolveParcels` reads the file and the blocks, once per file, and `applyAnswers`
+  adds the answers of the user. `checkParcels` gives the RO codes and the three counts. The answers are state of `ParcelPreview`, so another
+  file, an account switch and a data reset discard them.
+- **Owner decision, 2026-12-16:** `farm_id`, `judet`, `commune`, `crop_code`, `year` and `area_dec` also count in capital letters, like `parcel_nr`.
+- **For story 4.4:** the result of `applyAnswers` in `ParcelPreview` has everything for `ImportParcel`, but `county` and `locality` are
+  `{ source, value }`, and `value` is `null` while the user has not answered: then the confirmation stays disabled. Drop `cropIssue`. Store
+  the list `warnings` of `ParcelPreview`, which joins `warningTexts` and `parcelWarningTexts`. `ParcelPreview` gets the chosen RO identifier, or
+  `undefined`. `chooseRoIdentifier` in `tests/e2e/support/import.ts` knows only the demo data, so the first scenario needs a way to choose its
+  own new client and code.
+- **Existing tests changed:** the two that the plan lists, `shp-import.spec.ts` and `epic-4.steps.ts`.
+- **Verified locally:** `npm run check` passes (651 unit tests). `npm run test:e2e`: 277 pass; the first scenario A stays skipped as
+  `@pending`. In Chromium at 1440 x 900 with real tiles: demo-braila-apia.zip for RO900000001 by eye. The real file by counts only: 69
+  parcels, each with a county, a locality and a crop, no question, and one warning, about another RO code.
+- **Architecture:** AD-13 now says that the seven columns also count in capital letters (version 1.5.0), with Radu's approval.
+- **Not verified:** a second review of the fixes, whether Radu previewed the real file by hand, browsers other than Chromium, and files with far more parcels than 69.
+- **Next step:** Radu commits. After that, story 4.1, which is not approved yet and has open `Assumption:` lines.
+- **Approval boundaries:** the commit, and the approval and start of story 4.1, are Radu's.
+
 ## Story 4.3: upload an SHP file and preview it
 
-Updated: 2026-12-16. Base revision `3b45654`; the changes are uncommitted.
+Updated: 2026-12-16. Base revision `3b45654`; committed as `9f16c67`.
 
 - **State:** done, with Radu's approval on 2026-12-16 (four reviewers; 3 defects, 5 missing tests and small text corrections fixed, the rest rejected with a reason). The plan, `story-upload-and-preview-plan.md` in
   `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`, owns the status.
@@ -14,11 +40,7 @@ Updated: 2026-12-16. Base revision `3b45654`; the changes are uncommitted.
   `demo-braila-apia.zip`, with the AD-13 columns and without a `.cpg`. The second scenario A runs without `@pending`. No frozen file changed.
 - **How it works:** `ImportForm` has a `key` that changes with the account and with a data reset. The new form drops the client, the preview
   and a file that is still being read. Keep new state of the screen inside that form.
-- **For story 4.6:** `ParsedShp` has the parcels with `number` and `attributes`; blank values are `null` and dates are ISO text. `crop_code`
-  is a number in the sample and in the real file, so compare it as text. `ParcelPreview` does not get the RO identifier yet. Add the new
-  warnings to `warningTexts` in `importPreview.ts`.
-- **For story 4.4:** store the result of `warningTexts`. `ImportForm` holds the chosen RO identifier and the preview. `chooseRoIdentifier` in
-  `tests/e2e/support/import.ts` knows only the demo data, so the first scenario needs a way to choose its own new client and code.
+- **For story 4.4:** see story 4.6 above.
 - **Existing tests changed:** the two that the plan lists, `sampleShp.test.ts` and `smoke.spec.ts`.
 - **Verified locally:** `npm run check` passes (565 unit tests). `npm run test:e2e`: 267 pass; the first scenario A stays skipped as `@pending`.
   One corner of each sample is within 1 m of PROJ 9.5.1. `npm run data:shp` leaves the three older samples unchanged. By eye at 1440 x 900
@@ -27,10 +49,9 @@ Updated: 2026-12-16. Base revision `3b45654`; the changes are uncommitted.
 - **Known limits:** those in the Notes of the story. Also, shpjs 6.2 drops a part of a parcel whose points run in the opposite direction to
   the other parts, which the format does not allow. The importer refuses such a file as an unreadable `.shp`.
 - **Decided by Radu after the review:** `parcel_nr` is also recognised in capital letters, and a date with a very old year counts as missing. The limit,
-  1 January 1900, is the implementer's choice. The other AD-13 columns are first read in story 4.6, which has to decide about capital letters for them.
+  1 January 1900, is the implementer's choice.
 - **Not verified:** a second review of the fixes, browsers other than Chromium, and screens smaller than 1440 x 900.
-- **Next step:** Radu commits. After that, story 4.6.
-- **Approval boundaries:** the commit and the start of story 4.6 are Radu's.
+- **Next step:** none. Committed as `9f16c67`; story 4.6 is above.
 
 ## Refinement of epic 4: clients and import
 

@@ -2,10 +2,10 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.4.0
+version: 1.5.0
 status: final
 created: 2026-12-13
-updated: 2026-12-15
+updated: 2026-12-16
 sources: [docs/spec/agro-harta-spec.md, _bmad-output/initiative-agro-harta/initiative-agro-harta.md]
 ---
 
@@ -172,7 +172,7 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 
 - **Binds:** E01 (story 1.7), E04
 - **Prevents:** Guessed column names, and questions to the user that the file already answers.
-- **Rule:** The importer knows one set of column names, listed below. Any other column stays an original attribute. A value it cannot use counts as missing and never stops the import.
+- **Rule:** The importer knows one set of column names, listed below. The seven columns that it uses also count in capital letters (Radu, 2026-12-16). Any other column stays an original attribute. A value it cannot use counts as missing and never stops the import.
 - **Location:** The file first, then the physical block that contains the parcel, then the user. County and locality are resolved separately.
 - **Text:** The `.cpg` file decides. Without one, UTF-8 is tried first, then Windows-1250.
 - **Private data:** The real file is in `private-data/`. Its RO code, names and shapes never appear in code, tests, samples or documents.

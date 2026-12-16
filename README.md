@@ -8,9 +8,9 @@ client tree, the map, the parcel table and two dashboard figures work. The map h
 and panel controls, colours each parcel by its current crop and, on request, by its insurance
 coverage, and shows physical block details and the details of the selected parcel. Users can record
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
-or reset the boundary of a parcel on the map, and compare it with the imported one. The import screen
-reads an SHP file and previews its parcels, but does not store them yet. The rest of the dashboard
-and the other screens are placeholders until their phase.
+or reset the boundary of a parcel on the map, and compare it with the imported one. The import
+screen reads an SHP file and previews its parcels with their location and crop, but does not store
+them yet. The rest of the dashboard and the other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -152,6 +152,28 @@ and an empty value is a dash, also for a date before 1 January 1900. "Număr" is
 `parcel_nr`, in small or capital letters, or the number of the row when the file has no such value.
 Nothing is stored yet. An account switch, a data reset or another screen discards the preview.
 
+The next three columns show what the parcel gets from the import:
+
+- **"Județ" and "Localitate"** come from the columns `judet`, a county code such as `BR`, and
+  `commune`. A missing or unknown value comes from the physical block that contains the whole parcel.
+- **"Cultură"** shows the crop, the season and the declared area, from `crop_code`, `year` and
+  `area_dec`. A parcel with an unknown code, or without one, has a dash. The codes are in AD-13 of the
+  architecture document.
+
+These column names count in small or capital letters. If neither the file nor a block gives a county
+or a locality, the preview asks for it once and fills every parcel that misses it. These values have
+a field in the table, so each parcel can get its own. A new common answer keeps the parcels that
+have their own value. Values from the file or a block cannot be changed. Another file discards the
+answers.
+
+A warning does not stop the import. The preview warns about:
+
+- an RO code in the column `farm_id` that differs from the chosen RO identifier;
+- parcel numbers that the chosen RO identifier already has;
+- a known crop code without a usable season, from 2000 to next year, or without an area above zero:
+  the parcel gets no crop;
+- a declared area larger than the parcel, both at two decimals: the crop is kept.
+
 The file needs one layer with polygons, in a `.shp` and a `.dbf` file. The `.prj` file decides the
 position:
 
@@ -231,19 +253,20 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the
   coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
   observation, the saving and deletion of a policy, the saving and reset of a boundary, the shape
-  check of a boundary, the difference of two boundaries and its layers, the records larger than their
-  parcel, the checks of the four forms, the parcel summary, the insured area, the dashboard figures,
-  the filter and order of the parcel table, the question before unsaved form input is lost, the
-  sample SHP files, the SHP import with damaged files and other projections, the texts of its preview,
-  the county codes, the policy term, the area check, the date and decimal formats, and the edit
-  session rules of the demo map.
+  check of a boundary, the difference of two boundaries and its layers, the records larger than
+  their parcel, the checks of the four forms, the parcel summary, the insured area, the dashboard
+  figures, the filter and order of the parcel table, the question before unsaved form input is lost,
+  the sample SHP files, the SHP import with damaged files and other projections, the texts of its
+  preview, the location, crop and warnings of the previewed parcels, the county codes, the policy
+  term, the area check, the date and decimal formats, and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
-  comparison with the imported boundary, the import preview, the dashboard figures and the shared
-  components. Scenarios B to F and the second scenario A also run. Scenarios tagged `@pending` are
-  reported as skipped until a story implements them.
+  comparison with the imported boundary, the import preview with its question about missing
+  locations, the dashboard figures and the shared components. Scenarios B to F and the second
+  scenario A also run. Scenarios tagged `@pending` are reported as skipped until a story implements
+  them.
 
 ## Running a demo
 

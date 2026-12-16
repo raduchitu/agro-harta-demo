@@ -200,6 +200,9 @@ for (const [way, give] of Object.entries(WAYS)) {
     await expect(warnings(page)).toHaveCount(0);
     await expect(previewTable(page).getByRole('columnheader')).toHaveText([
       'Număr',
+      'Județ',
+      'Localitate',
+      'Cultură',
       'NR_PARC',
       'BLOC_FIZ',
       'JUDET',
@@ -209,6 +212,9 @@ for (const [way, give] of Object.entries(WAYS)) {
     ]);
     await expect(previewRows(page).first().getByRole('cell')).toHaveText([
       '1',
+      'Ialomița',
+      'Căzănești',
+      '–',
       'D1',
       'IL-0004',
       'Ialomița',
@@ -235,7 +241,8 @@ test('a file with the official columns shows its numbers, dates and missing valu
     previewRows(page).nth(row).getByRole('cell', { name: text, exact: true });
   await expect(previewRows(page).getByRole('cell').first()).toHaveText('101');
   await expect(cell(3, '15.03.2026')).toBeVisible();
-  await expect(cell(3, 'Însurăței')).toBeVisible();
+  // In the column of the file, and as the locality of the parcel.
+  await expect(cell(3, 'Însurăței')).toHaveCount(2);
   await expect(cell(3, '2026')).toBeVisible();
   await expect(cell(4, '–')).toHaveCount(1);
 });

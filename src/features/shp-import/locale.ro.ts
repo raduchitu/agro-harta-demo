@@ -33,6 +33,29 @@ export default {
     skippedRows_one: '{{count}} rând fără contur a fost omis.',
     skippedRows_few: '{{count}} rânduri fără contur au fost omise.',
     skippedRows_other: '{{count}} de rânduri fără contur au fost omise.',
+    otherRoCode: 'Codul RO din fișier ({{codes}}) diferă de cel ales ({{chosen}}).',
+    knownNumbers_one:
+      '{{count}} parcelă din fișier are un număr care există deja la acest identificator RO.',
+    knownNumbers_few:
+      '{{count}} parcele din fișier au numere care există deja la acest identificator RO.',
+    knownNumbers_other:
+      '{{count}} de parcele din fișier au numere care există deja la acest identificator RO.',
+    unusableCrops_one:
+      '{{count}} parcelă are un cod de cultură cunoscut, dar anul sau suprafața declarată lipsește sau nu este validă. Parcela rămâne fără cultură.',
+    unusableCrops_few:
+      '{{count}} parcele au un cod de cultură cunoscut, dar anul sau suprafața declarată lipsește sau nu este validă. Parcelele rămân fără cultură.',
+    unusableCrops_other:
+      '{{count}} de parcele au un cod de cultură cunoscut, dar anul sau suprafața declarată lipsește sau nu este validă. Parcelele rămân fără cultură.',
+    largerCropAreas_one:
+      '{{count}} parcelă are o suprafață cultivată declarată mai mare decât suprafața ei.',
+    largerCropAreas_few:
+      '{{count}} parcele au o suprafață cultivată declarată mai mare decât suprafața lor.',
+    largerCropAreas_other:
+      '{{count}} de parcele au o suprafață cultivată declarată mai mare decât suprafața lor.',
+  },
+  missingLocation: {
+    title: 'Completează localizarea',
+    text: 'Nici fișierul, nici blocurile fizice nu dau localizarea tuturor parcelelor. Valoarea de aici se aplică fiecărei parcele căreia îi lipsește. O poți schimba apoi în tabel, parcelă cu parcelă.',
   },
   preview: 'Previzualizare',
   previewSummary_one: '{{name}}: {{count}} parcelă',
@@ -43,6 +66,12 @@ export default {
   demoMapHint: 'Fără cheie Google Maps: imagini Esri și OpenStreetMap.',
   tableLabel: 'Parcelele din fișier',
   number: 'Număr',
+  county: 'Județ',
+  locality: 'Localitate',
+  crop: 'Cultură',
+  countyOf: 'Județ, parcela {{number}}',
+  localityOf: 'Localitate, parcela {{number}}',
+  cropValue: '{{name}}, {{season}}, {{area}} ha',
   yes: 'Da',
   no: 'Nu',
 } as const;

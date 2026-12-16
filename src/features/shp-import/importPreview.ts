@@ -2,11 +2,12 @@
 import type { TFunction } from 'i18next';
 import type { AttributeValue } from '@/domain/types';
 import type { ParsedShp } from '@/gis/shpImport';
-import { formatDate, NO_VALUE } from '@/lib/format';
+import { formatDate, formatHectares, NO_VALUE } from '@/lib/format';
+import type { ParcelCheck, PreviewParcel } from './previewParcels';
 
 type ImportTexts = TFunction<'shpImport'>;
 
-/** What the user should check before an import. The import record stores the same texts. */
+/** What the user should check about the file. The import record stores the same texts. */
 export function warningTexts(
   { crsSource, skippedRows }: Pick<ParsedShp, 'crsSource' | 'skippedRows'>,
   t: ImportTexts,
@@ -16,6 +17,34 @@ export function warningTexts(
   if (crsSource === 'unverified-prj') warnings.push(t('warnings.unverifiedSystem'));
   if (skippedRows > 0) warnings.push(t('warnings.skippedRows', { count: skippedRows }));
   return warnings;
+}
+
+/** What the user should check about the parcels. The import record stores these texts too. */
+export function parcelWarningTexts(
+  { otherRoCodes, unusableCrops, largerCropAreas, knownNumbers }: ParcelCheck,
+  chosenRoCode: string,
+  t: ImportTexts,
+): string[] {
+  const warnings: string[] = [];
+  if (otherRoCodes.length > 0) {
+    warnings.push(
+      t('warnings.otherRoCode', { codes: otherRoCodes.join(', '), chosen: chosenRoCode }),
+    );
+  }
+  if (knownNumbers > 0) warnings.push(t('warnings.knownNumbers', { count: knownNumbers }));
+  if (unusableCrops > 0) warnings.push(t('warnings.unusableCrops', { count: unusableCrops }));
+  if (largerCropAreas > 0) warnings.push(t('warnings.largerCropAreas', { count: largerCropAreas }));
+  return warnings;
+}
+
+/** `Orzoaică, 2026, 12,34 ha`, or the dash. */
+export function cropText(crop: PreviewParcel['crop'], t: ImportTexts): string {
+  if (!crop) return NO_VALUE;
+  return t('cropValue', {
+    name: t(`crop.${crop.type}`, { ns: 'common' }),
+    season: crop.seasonYear,
+    area: formatHectares(crop.cultivatedAreaHa),
+  });
 }
 
 /**

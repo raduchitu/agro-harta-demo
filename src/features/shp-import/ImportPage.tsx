@@ -28,7 +28,7 @@ function useDataSession(): number {
   return session.number;
 }
 
-// TODO(4.6): location, crop and the warnings about them. TODO(4.4): confirm. TODO(4.5): history.
+// TODO(4.4): confirm. TODO(4.5): history.
 export function ImportPage() {
   const { t } = useTranslation('shpImport');
   const session = useDataSession();
@@ -116,7 +116,12 @@ function ImportForm() {
         </Message>
       )}
       {file.step === 'failed' && <Message kind="error">{t(`problems.${file.problem}`)}</Message>}
-      {file.step === 'ready' && <ParcelPreview shp={file.shp} />}
+      {file.step === 'ready' && (
+        <ParcelPreview
+          shp={file.shp}
+          roIdentifier={roIdentifiers.find(({ id }) => id === roIdentifierId)}
+        />
+      )}
     </div>
   );
 }

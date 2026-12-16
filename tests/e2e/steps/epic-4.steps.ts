@@ -32,7 +32,7 @@ Then('the preview shows {int} parcels with their attributes', async ({ page }, c
   await expect(previewRows(page)).toHaveCount(count);
   // The columns of the sample files.
   for (const name of ['NR_PARC', 'BLOC_FIZ', 'JUDET', 'LOCALIT', 'SUPRAF_HA']) {
-    await expect(previewTable(page).getByRole('columnheader', { name })).toBeVisible();
+    await expect(previewTable(page).getByRole('columnheader', { name, exact: true })).toBeVisible();
   }
   for (let row = 0; row < count; row += 1) {
     await expect(
