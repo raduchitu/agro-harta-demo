@@ -3,12 +3,11 @@ import type { Polygon } from 'geojson';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { TerraDraw, TerraDrawRenderMode, TerraDrawSelectMode } from 'terra-draw';
 import { TerraDrawMapLibreGLAdapter } from 'terra-draw-maplibre-gl-adapter';
+import { COORDINATE_DECIMALS } from '@/gis/areaDiff';
 import type { EditCallbacks, EditSession } from '../adapter';
 
 /** Terra Draw needs a mode for the polygon itself; the select mode moves it and its points. */
 const PARCEL_MODE = 'parcel';
-/** Terra Draw refuses more decimals. Nine are about 0.1 mm. */
-const COORDINATE_DECIMALS = 9;
 /** The default of 40 pixels covers a whole parcel at the zoom of a row click. */
 const POINTER_DISTANCE_PX = 10;
 /**

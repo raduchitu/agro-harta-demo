@@ -1,12 +1,32 @@
 /** Helpers for the boundary editor, shared by the browser tests and the scenario steps. */
 import { expect, type Page } from '@playwright/test';
 import type { Polygon, Position } from 'geojson';
+import { generateSeed } from '@/data/generateSeed';
 import type { DemoData, Parcel } from '@/domain/types';
-import { STORAGE_KEY } from '@/store/createAppStore';
-import { box, map, parcelGeometry, rowView, settledMapImage, tableRow, type Area } from './map';
+import { today } from '@/lib/dates';
+import type { PolygonStyle } from '@/map';
+import { COMPARISON_STYLE } from '@/map/layers/comparison';
+import { STORAGE_KEY, STORE_VERSION } from '@/store/createAppStore';
+import {
+  box,
+  map,
+  openMap,
+  parcelGeometry,
+  rowView,
+  settledMapImage,
+  tableRow,
+  type Area,
+} from './map';
 
 /** The draft colour in `src/map/fallback/editSession.ts`. */
 const DRAFT_COLOUR = [255, 51, 0];
+/** The draft in the same file. Its fill lies above the comparison. */
+export const DRAFT_STYLE: PolygonStyle = {
+  fill: '#ff3300',
+  fillOpacity: 0.15,
+  stroke: '#ff3300',
+  strokeWidth: 3,
+};
 const COLOUR_TOLERANCE = 12;
 
 export interface Point {
@@ -129,3 +149,81 @@ export async function draftOnMap(page: Page, area?: Area) {
   const whole = { left: x, top: y, right: x + width, bottom: y + height };
   return colourOnMap(page, DRAFT_COLOUR, area ?? whole);
 }
+
+export const leaveQuestion = (page: Page) =>
+  page.getByRole('dialog', { name: 'Părăsești harta?', exact: true });
+export const resetQuestion = (page: Page) =>
+  page.getByRole('dialog', { name: 'Resetezi conturul?', exact: true });
+
+export async function openScreen(page: Page, name: string) {
+  const nav = page.getByRole('navigation', { name: 'Navigare principală' });
+  await nav.getByRole('link', { name, exact: true }).click();
+}
+
+/** Opens the map with changed demo data. A later reload keeps what the test saved. */
+export async function openMapWith(
+  page: Page,
+  currentUserId: string,
+  change: (data: DemoData) => Partial<DemoData>,
+) {
+  const seed = generateSeed({ referenceDate: today() });
+  const data: DemoData = { ...seed, ...change(seed) };
+  await page.addInitScript(
+    ([key, value]) => {
+      if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
+    },
+    [
+      STORAGE_KEY,
+      JSON.stringify({ state: { data, currentUserId }, version: STORE_VERSION }),
+    ] as const,
+  );
+  await openMap(page);
+}
+
+export const withoutEditPermission = ({ users }: DemoData) =>
+  users.map((user) => ({
+    ...user,
+    permissions: user.permissions.filter((permission) => permission !== 'parcels.editBoundary'),
+  }));
+
+export const hexColour = (hex: string) =>
+  [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+export const around = ({ x, y }: Point): Area => ({
+  left: Math.round(x) - 8,
+  top: Math.round(y) - 8,
+  right: Math.round(x) + 8,
+  bottom: Math.round(y) + 8,
+});
+
+export async function confirmReset(page: Page) {
+  await resetButton(page).click();
+  await resetQuestion(page).getByRole('button', { name: 'Resetează', exact: true }).click();
+}
+
+export const comparisonSwitch = (page: Page) =>
+  page.getByRole('checkbox', { name: 'Compară cu conturul importat', exact: true });
+
+/** The legend entries of the comparison: none, or all three. */
+export const comparisonLegend = (page: Page) =>
+  page
+    .getByRole('region', { name: 'Legendă' })
+    .getByRole('listitem')
+    .filter({ hasText: /^(Contur importat|Teren adăugat|Teren eliminat)$/ });
+
+/** Where the map shows the imported outline in this area. The points of a draft are white too. */
+export const importedOutlineOnMap = (page: Page, area: Area) =>
+  colourOnMap(page, hexColour(COMPARISON_STYLE.original.stroke), area);
+
+/** Opens the tab "Modificări contur" beside the map or on the details screen. */
+export async function openGeometryTab(page: Page) {
+  const main = page.getByRole('main');
+  await main.getByRole('tab', { name: 'Modificări contur', exact: true }).click();
+  return main.getByRole('tabpanel', { name: 'Modificări contur', exact: true });
+}
+
+/** The imported area, the edited area and the difference, in the open tab. */
+export const geometryFigures = (page: Page) =>
+  page
+    .getByRole('main')
+    .getByRole('tabpanel', { name: 'Modificări contur', exact: true })
+    .getByRole('definition');

@@ -17,6 +17,20 @@ export default {
       'Conturul modificat și modificările nesalvate se pierd și revine conturul importat.',
     confirm: 'Resetează',
   },
+  comparison: {
+    switch: 'Compară cu conturul importat',
+    original: 'Contur importat',
+    added: 'Teren adăugat',
+    removed: 'Teren eliminat',
+  },
+  figures: {
+    title: 'Contur importat și modificat',
+    original: 'Suprafață importată',
+    modified: 'Suprafață modificată',
+    difference: 'Diferență',
+    area: '{{area}} ha',
+    notEdited: 'Parcela nu are un contur modificat.',
+  },
   problem: {
     tooFewPoints:
       'Conturul are mai puțin de trei puncte diferite. Îndepărtează punctele unul de altul ca să poți salva.',

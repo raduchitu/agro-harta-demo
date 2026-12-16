@@ -1,9 +1,22 @@
-import type { PolygonLayer } from '@/map';
+import { useEffect, useMemo } from 'react';
+import { comparisonLayers, type PolygonLayer } from '@/map';
+import { useUi } from '@/store';
+import { NO_COMPARISON, useComparisonStore } from './comparisonStore';
+import { useComparison } from './useComparison';
 
-const NO_LAYERS: PolygonLayer[] = [];
-
-// TODO(3.3): original outline, added and removed land, memoised. The edit draft is shared with
-// EditToolbar and GeometryTab through a small store inside this feature folder.
+/** The comparison of the selected parcel. Supplied also while it is off. */
 export function useComparisonLayers(): PolygonLayer[] {
-  return NO_LAYERS;
+  const selectedParcelId = useUi((state) => state.selectedParcelId);
+  const on = useComparisonStore(({ openEdit, switchedOn }) => openEdit !== null || switchedOn);
+  const comparison = useComparison(on ? selectedParcelId : null);
+
+  // This hook lives as long as the map screen. Leaving it loses the draft and turns the switch off.
+  useEffect(
+    () => () => {
+      useComparisonStore.setState(NO_COMPARISON);
+    },
+    [],
+  );
+
+  return useMemo(() => comparisonLayers(comparison), [comparison]);
 }

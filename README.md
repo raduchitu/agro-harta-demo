@@ -3,14 +3,13 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phases 1 and 2 done, Phase 3 started.** The shell, the demo accounts, the data reset, the
+**Status: Phases 1 to 3 done.** The shell, the demo accounts, the data reset, the
 client tree, the map, the parcel table and two dashboard figures work. The map has layer, base map
 and panel controls, colours each parcel by its current crop and, on request, by its insurance
 coverage, and shows physical block details and the details of the selected parcel. Users can record
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
-or reset the boundary of a parcel on the map; the comparison with the imported boundary, in the tab
-"Modificări contur", follows in its story. The rest of the dashboard and the other screens are placeholders
-until their phase.
+or reset the boundary of a parcel on the map, and compare it with the imported one. The rest of the
+dashboard and the other screens are placeholders until their phase.
 
 ## Quick start
 
@@ -89,11 +88,19 @@ boundaries sees no editor and no reset.
 back after a question. It is disabled while the parcel has no saved change. During an edit, the
 question says that the draft is lost too, and a confirmed reset ends the edit.
 
+"Compară cu conturul importat", below these buttons, compares the edited boundary of the selected
+parcel with the imported one. The map then shows the imported boundary as a white line with a dark
+edge, the added land in green and the removed land in dark blue, and the legend explains them. The
+switch is off when the map screen opens, keeps its position for the next parcel, and is disabled
+while the parcel has no edited boundary. A user without the permission to edit boundaries can use it
+too. During an edit the comparison is always on, without the switch, and follows the draft after
+each change. While the shape of the draft cannot be saved, only the imported boundary shows.
+
 The tabs are "General", "Culturi", "Tratamente", "Observații", "Modificări contur" and "Asigurare".
 "General" shows the owner, area, crop and insurance status, then every attribute of the imported file
 under its original name. Numbers have a decimal comma, yes or no values read "Da" or "Nu", and an
 empty value is a dash. Another parcel opens "General" again. The screen "Detalii parcelă" shows the
-same tabs for the selected parcel. The tab "Modificări contur" is still empty.
+same tabs for the selected parcel.
 
 "Culturi" lists every recorded crop of the parcel, newest season first. A season is the harvest
 year, from 2000 to next year, and can have a main crop and a second crop. "Adaugă" records a crop;
@@ -114,6 +121,11 @@ two notes of the same day, the one added last comes first. "Adaugă" opens a for
 and nine fixed labels, of which any number can be selected. The application adds the date of today
 and the current user. An observation cannot be changed or deleted. Unsaved input and the permission
 work as for the crops.
+
+"Modificări contur" shows the imported area, the edited area and the difference in hectares, with a
+plus sign for a larger parcel and a minus sign for a smaller one. During an edit the figures follow
+the draft; for a shape that cannot be saved, the last two are a dash. For a parcel without an edited
+boundary, the tab shows the imported area and says so.
 
 "Asigurare" shows the insurance status of the parcel and its policy, or says that there is none.
 Beside the status, "Valabilitate" tells whether the policy is active, ends within 30 days, has
@@ -164,7 +176,7 @@ tools and reload the page.
 | `src/data/` | Mock data generator |
 | `src/store/`, `src/auth/` | State, guarded actions, access rules |
 | `src/map/` | Map adapter interface, demo map, Google stub, layers |
-| `src/gis/` | Stereo 70 projection, area, SHP import |
+| `src/gis/` | Stereo 70 projection, area, difference of two boundaries, SHP import |
 | `src/features/` | One folder per capability |
 | `scripts/` | Data and sample file generators |
 | `private-data/` | A real parcel file from the owner. Never use its RO code, names or shapes in code, tests or documents |
@@ -189,16 +201,17 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   projection, the map selection, the view of a parcel, the map legend, the crop colours, the
   coverage layer, the saving of a crop, the saving and deletion of a treatment, the adding of an
   observation, the saving and deletion of a policy, the saving and reset of a boundary, the shape
-  check of a boundary, the records larger than their parcel, the checks of the four forms, the
-  parcel summary, the insured area, the dashboard figures, the filter and order of the parcel table,
-  the question before unsaved form input is lost, the sample SHP files, the county codes, the policy
-  term, the area check, the date and decimal formats, and the edit session rules of the demo map.
+  check of a boundary, the difference of two boundaries and its layers, the records larger than their
+  parcel, the checks of the four forms, the parcel summary, the insured area, the dashboard figures,
+  the filter and order of the parcel table, the question before unsaved form input is lost, the
+  sample SHP files, the county codes, the policy term, the area check, the date and decimal formats,
+  and the edit session rules of the demo map.
 - Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the
-  dashboard figures and the shared components. Scenarios C, D, E and F also run. Scenarios tagged
-  `@pending` are reported as skipped until a story implements them.
+  comparison with the imported boundary, the dashboard figures and the shared components. Scenarios
+  B to F also run. Scenarios tagged `@pending` are reported as skipped until a story implements them.
 
 ## Running a demo
 

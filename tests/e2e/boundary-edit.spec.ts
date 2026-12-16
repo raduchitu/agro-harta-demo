@@ -1,30 +1,36 @@
 import { expect, test, type Page } from '@playwright/test';
 import type { Polygon, Position } from 'geojson';
-import { generateSeed } from '@/data/generateSeed';
 import { CROP_TYPES, type AreaGeometry, type DemoData } from '@/domain/types';
-import { today } from '@/lib/dates';
 import { areaHa } from '@/gis/area';
 import { wgs84ToStereo70 } from '@/gis/projection';
 import { parseDecimal } from '@/lib/format';
-import { PARCEL_OUTLINE } from '@/map/layers/cropStyle';
 import { SELECTION_HIGHLIGHT } from '@/map/layers/highlight';
-import { STORAGE_KEY, STORE_VERSION } from '@/store/createAppStore';
+import { STORAGE_KEY } from '@/store/createAppStore';
 import {
+  around,
   cancelButton,
   colourOnMap,
+  confirmReset,
   cornersOnMap,
   drag,
   draftOnMap,
   editor,
+  hexColour,
+  importedOutlineOnMap,
+  leaveQuestion,
   middle,
   moved,
+  openMapWith,
+  openScreen,
   resetButton,
+  resetQuestion,
   saveButton,
   savedPointsOnMap,
   saveEdit,
   startButton,
   startEdit,
   storedParcel,
+  withoutEditPermission,
   type Point,
 } from './support/boundary';
 import {
@@ -36,6 +42,7 @@ import {
   fitTo,
   map,
   openMap,
+  parcelCount,
   parcelGeometry,
   parcels,
   parcelSummary,
@@ -68,6 +75,8 @@ const HIGHLIGHT_TOLERANCE_PX = 5;
 /** Three rounded figures are compared. */
 const AREA_TOLERANCE_HA = 0.011;
 const IMPORTED_AREA = '30,90';
+/** How far right of the legend's left edge the editor starts. */
+const EDITOR_LEFT_PX = 176;
 
 const CROSSING =
   'Conturul se intersectează cu el însuși. Mută sau șterge un punct ca să poți salva.';
@@ -75,44 +84,15 @@ const NOT_EDITABLE = /nu poate fi modificat, pentru că are mai multe părți sa
 
 const coverage = (page: Page) => page.getByRole('checkbox', { name: 'Asigurări' });
 const warning = (page: Page) => page.getByRole('status').filter({ hasText: 'mai mică decât' });
-const leaveQuestion = (page: Page) =>
-  page.getByRole('dialog', { name: 'Părăsești harta?', exact: true });
-const resetQuestion = (page: Page) =>
-  page.getByRole('dialog', { name: 'Resetezi conturul?', exact: true });
 const accountMenu = (page: Page) => page.getByRole('button', { name: /^Cont:/ });
 const selectRow = (page: Page, number: string) =>
   tableRow(page, number).getByRole('button').click();
 const cell = (page: Page, number: string, column: number) =>
   tableRow(page, number).getByRole('cell').nth(column);
 
-async function openScreen(page: Page, name: string) {
-  const nav = page.getByRole('navigation', { name: 'Navigare principală' });
-  await nav.getByRole('link', { name, exact: true }).click();
-}
-
 async function openMapScreen(page: Page) {
   await openScreen(page, 'Hartă');
   await expect(map(page)).toHaveAttribute('data-ready', 'true');
-}
-
-/** Opens the map with changed demo data. A later reload keeps what the test saved. */
-async function openMapWith(
-  page: Page,
-  currentUserId: string,
-  change: (data: DemoData) => Partial<DemoData>,
-) {
-  const seed = generateSeed({ referenceDate: today() });
-  const data: DemoData = { ...seed, ...change(seed) };
-  await page.addInitScript(
-    ([key, value]) => {
-      if (localStorage.getItem(key) === null) localStorage.setItem(key, value);
-    },
-    [
-      STORAGE_KEY,
-      JSON.stringify({ state: { data, currentUserId }, version: STORE_VERSION }),
-    ] as const,
-  );
-  await openMap(page);
 }
 
 /** The parcels with another imported boundary for one of them, made from its closed ring. */
@@ -129,12 +109,6 @@ const withBoundary = (
         }
       : parcel,
   );
-
-const withoutEditPermission = ({ users }: DemoData) =>
-  users.map((user) => ({
-    ...user,
-    permissions: user.permissions.filter((permission) => permission !== 'parcels.editBoundary'),
-  }));
 
 const storedText = (page: Page) => page.evaluate((key) => localStorage.getItem(key), STORAGE_KEY);
 
@@ -182,15 +156,6 @@ async function expectSavedPoints(page: Page, number: string, expected: Point[]) 
   }
 }
 
-const hexColour = (hex: string) =>
-  [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
-const around = ({ x, y }: Point): Area => ({
-  left: Math.round(x) - 8,
-  top: Math.round(y) - 8,
-  right: Math.round(x) + 8,
-  bottom: Math.round(y) + 8,
-});
-
 /** The uninsured hectares on the dashboard. */
 async function uninsuredHa(page: Page) {
   await openScreen(page, 'Panou general');
@@ -218,11 +183,6 @@ async function saveSmallerParcel(page: Page) {
   await drag(page, corners.sw, inside);
   await saveEdit(page);
   return { ...corners, inside };
-}
-
-async function confirmReset(page: Page) {
-  await resetButton(page).click();
-  await resetQuestion(page).getByRole('button', { name: 'Resetează', exact: true }).click();
 }
 
 test.beforeEach(async ({ page }) => {
@@ -684,7 +644,7 @@ test.describe('starting and ending an edit', () => {
     await expect(parcels(page)).toBeChecked();
     const { nw } = await cornersOnMap(page, PARCEL);
     await drag(page, nw, moved(nw, 20, 20));
-    expect(await colourOnMap(page, hexColour(PARCEL_OUTLINE.stroke), around(nw))).not.toBeNull();
+    expect((await drawnOnMap(page)).parcels).not.toBeNull();
 
     await cancelButton(page).click();
     await expect(parcels(page)).toBeChecked();
@@ -711,8 +671,8 @@ test.describe('starting and ending an edit', () => {
       const { nw } = await cornersOnMap(page, PARCEL);
       await drag(page, nw, moved(nw, 20, 20));
       await expectHighlight(page, null);
-      // The thin line of the saved boundary shows where the draft left it.
-      expect(await colourOnMap(page, hexColour(PARCEL_OUTLINE.stroke), around(nw))).not.toBeNull();
+      // The imported outline shows where the draft left it.
+      expect(await importedOutlineOnMap(page, around(nw))).not.toBeNull();
       expect(await colourOnMap(page, hexColour(SELECTION_HIGHLIGHT.stroke), around(nw))).toBeNull();
 
       await saveEdit(page);
@@ -1015,13 +975,16 @@ test.describe('while an edit is open', () => {
     await expect(editor(page).getByRole('alert')).toHaveText(CROSSING);
 
     const legend = page.getByRole('region', { name: 'Legendă' });
-    // The blocks, the crops, "no crop" and the three statuses.
-    await expect(legend.getByRole('listitem')).toHaveCount(1 + CROP_TYPES.length + 1 + 3);
+    // The blocks, the crops, "no crop", the three statuses and the comparison.
+    await expect(legend.getByRole('listitem')).toHaveCount(1 + CROP_TYPES.length + 1 + 3 + 3);
     const a = await box(legend);
-    const b = await box(editor(page));
-    const overlap =
-      a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-    expect(overlap).toBe(false);
+    expect(a.width).toBeLessThan(EDITOR_LEFT_PX);
+    for (const other of [editor(page), parcelCount(page)]) {
+      const b = await box(other);
+      const overlap =
+        a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+      expect(overlap).toBe(false);
+    }
   });
 
   test('the other controls are locked, and work again after the save', async ({ page }) => {

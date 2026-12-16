@@ -1,6 +1,5 @@
 # Spec section 10, scenario B. Tickets cite the steps as B1 to B6, in this order.
-# Remove @pending when every step works (epic 3).
-@pending @epic-3
+@epic-3
 Feature: B - Edit parcel boundaries
 
   Scenario: A user edits a boundary and compares it with the imported one

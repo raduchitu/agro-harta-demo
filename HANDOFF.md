@@ -3,19 +3,48 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Second check of story 3.3: compare the boundaries
+## Epic 3: boundary editing, closed
 
-Updated: 2026-12-16. Base revision `009622a`; the changes are uncommitted and change documents only.
+Updated: 2026-12-16. Base revision `5013cc4`; the change is uncommitted, together with story 3.3.
 
-- **State:** approved by Radu on 2026-12-16, `refined: true`. The story has not started.
-- **Path:** `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/story-compare-boundaries.md`.
-- **Owner decisions:** in its Notes: three legend entries, no switch during an edit, the switch also for users without the edit
-  permission, and two accepted limits. Three checks are new: leaving the map, colours, and a reader.
-- **Verified:** checked against the code. A throwaway comparison, in a copy outside the repository, ran `boundary-edit`, `map-layers` and
-  `parcel-table.spec.ts`: 89 pass, 4 fail for the two expected reasons in the Notes. No application code changed.
-- **Not verified:** the other browser tests with a comparison, and final colours. The trial code is not a basis for the build.
-- **Next step:** Radu's commit, then the build in a fresh chat.
-- **Approval boundaries:** the commit and the start of story 3.3 are Radu's.
+- **State:** marked done with Radu's approval, in `epic-boundary-editing.md`. All three stories are done. No retrospective was run.
+- **"Done when" of the epic:** scenario B and the second scenario F run without `@pending` and pass. Tests show that the original
+  boundary is identical after an edit, a save and a reset, and that the store refuses a save or a reset without the permission or the ownership.
+- **Verified locally:** the gates of story 3.3, below, ran on the code of the whole epic.
+- **Next step:** Radu's commit, then the refinement of epic 4. It and its stories are not refined yet, so no story is ready to build.
+  Epic 5 waits for epic 4.
+- **Approval boundaries:** the commit and the start of another epic are Radu's.
+
+## Story 3.3: compare the original and the edited boundary
+
+Updated: 2026-12-16. Base revision `5013cc4`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval (one reviewer, 2 findings, both fixed). The plan, `story-compare-boundaries-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/`, owns the status.
+- **Built:** `areaDiff` gives the added and the removed land, `comparisonLayers` three layers with three legend entries, and the tab
+  "Modificări contur" the figures. The comparison is always on during an edit; afterwards the switch "Compară cu conturul importat"
+  on the map controls it, for every user. Scenario B runs without `@pending`. No frozen file changed.
+- **How it works:** `comparisonStore.ts` holds the open edit and the switch, only in memory. `useComparisonLayers` clears it when the
+  map screen closes: keep that, otherwise a lost draft stays in the details screen. `areaDiff` rounds both boundaries to the decimals of
+  the edit session before it looks for changed land, and calculates the figures from the exact ones.
+- **Colours:** a solid white line with a dark edge for the imported boundary, green for added and dark blue for removed land, in
+  `COMPARISON_STYLE`. No single line colour shows on every background, so the line is two features of one layer: 5 pixels of black,
+  then 2.5 pixels of white. The fills have an opacity of 0.4, so that the saved boundary shows through them during a second edit.
+- **Existing tests changed:** the three that the plan lists, in `boundary-edit.spec.ts`. Eight helpers of that file moved unchanged to
+  `support/boundary.ts`, because the new `boundary-comparison.spec.ts` needs them too; `blendedColour` in `support/colours.ts` is now exported.
+- **Verified locally:** `npm run check` passes (443 unit tests). `npm run test:e2e`: 239 pass, also scenario B; 2 scenarios stay skipped
+  as `@pending`. In a copy outside the repository, the new tests failed as they should with eleven parts of the change broken one at a
+  time. A script walked through scenario B on the production build with real tiles. By eye at 1440 x 900, on satellite, street and
+  off: all crops and "no crop" with the coverage off and on, each coverage status, a second edit, a crossing shape, and the switch.
+  The review gave the imported boundary its dark edge. Both commands ran again after it, with the same results. By eye after it, on the
+  three base maps: the saved comparison and a crossing shape in a second edit, with corn and with wheat. The other checks ran before it.
+- **Known limits:** the two in the Notes of the story. Where the imported and the edited boundary are the same, the line of the
+  comparison covers the cyan highlight of the selected parcel. Each figure is rounded by itself, so the difference can be 0,01 ha off the other two.
+- **Verified by Radu:** scenario B by hand, 2026-12-16.
+- **Not verified:** browsers other than Chromium, touch screens, screens smaller than 1440 x 900, and the colours
+  for people with a colour vision deficiency.
+- **Next step:** Radu's commit. This was the last story of epic 3, see above.
+- **Approval boundaries:** the commit is Radu's.
 
 ## Story 3.2: move a parcel, reset the boundary
 

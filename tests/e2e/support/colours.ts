@@ -28,7 +28,7 @@ async function colourInMiddle(page: Page, { left, top, right, bottom }: Area): P
 }
 
 /** The satellite tile under these fills, from bottom to top. */
-function blendedColour(styles: PolygonStyle[]): number[] {
+export function blendedColour(styles: PolygonStyle[]): number[] {
   return styles.reduce(
     (under, { fill, fillOpacity }) =>
       under.map((value, channel) => {
