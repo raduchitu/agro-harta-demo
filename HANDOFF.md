@@ -3,6 +3,20 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 3.2: move a parcel, reset the boundary
+
+Updated: 2026-12-16. Base revision `dcabeee`; the changes are uncommitted and change documents only.
+
+- **State:** approved by Radu on 2026-12-16, `refined: true`. The story has not started.
+- **Path:** `story-move-and-reset.md` in `_bmad-output/initiative-agro-harta/tickets/epic-boundary-editing/tickets/`.
+- **Added:** a hint for the move, a map that stays still during it, and a question that names the lost draft. The epic did not change.
+- **Verified:** in a copy outside the repository, dragging the whole parcel works with two small changes in `editSession.ts`, and the
+  36 browser tests in `boundary-edit.spec.ts` pass with them. The reset was not tried.
+- **Owner decisions:** in the Notes of the story: the parcel may end a few pixels behind the pointer, and a drag inside the
+  parcel no longer moves the map. No assumption is open.
+- **Next step:** Radu's commit, then the build in a fresh chat.
+- **Approval boundaries:** the commit and the start of story 3.2 are Radu's.
+
 ## Story 3.1: move, add and remove boundary points
 
 Updated: 2026-12-15. Base revision `f737fbd`; the changes are uncommitted.
@@ -14,7 +28,7 @@ Updated: 2026-12-15. Base revision `f737fbd`; the changes are uncommitted.
   only. The second scenario F runs without `@pending`. No frozen file and no existing test changed.
 - **For story 3.2:** `resetBoundary` is still a stub, in its own `v8 ignore` pair. `endEdit` in `EditToolbar.tsx` ends an edit without
   saving; a reset during an edit can use it. To drag the whole parcel, set `draggable: true` beside `selfIntersectable` in
-  `editSession.ts`; this was not tried. The session reaches 10 pixels around a point, so the inside of a parcel is free for it.
+  `editSession.ts`; a trial on 2026-12-15 is in the Notes of story 3.2. The session reaches 10 pixels around a point, so the inside of a parcel is free for it.
 - **For story 3.3:** the draft is local state of `BoundaryEditor` and changes once per finished change. Move it to a store in the
   feature folder when the comparison needs it. `EditSession.replace` also calls `onChange`, but nothing uses or tests it
   yet, and it throws when Terra Draw refuses the boundary.
