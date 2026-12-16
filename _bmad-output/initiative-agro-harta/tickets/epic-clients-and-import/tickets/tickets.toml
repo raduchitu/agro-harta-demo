@@ -34,12 +34,12 @@ type = "story"
 title = "Administrators create and edit clients"
 description = "The clients screen creates and edits holdings, companies and farmers in the tree."
 verify = "Create a holding with one company and find both in the map explorer tree."
-covers = ["E04-REQ-01", "E04-REQ-02", "E04-REQ-03", "E04-REQ-04", "E04-REQ-41", "E04-REQ-42"]
+covers = ["E04-REQ-01", "E04-REQ-02", "E04-REQ-03", "E04-REQ-04", "E04-REQ-41", "E04-REQ-42", "E04-REQ-48", "E04-REQ-49", "E04-REQ-50"]
 invariants = ["INV-1"]
 context = ["_bmad-output/initiative-agro-harta/arch-spine-agro-harta/arch-spine-agro-harta.md", "tests/e2e/features/a-register-and-import.feature"]
 after = ["1.7"]
 hitl = false
-risk = "low"
+risk = "medium"
 refine = true
 
 [[entry]]

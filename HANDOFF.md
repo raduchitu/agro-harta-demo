@@ -3,6 +3,20 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 4.1: administrators create and edit clients
+
+Updated: 2026-12-16. Base revision `7cbb965`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-16 (`refined: true`, risk medium). Not started.
+- **Paths:** `tickets/story-manage-clients.md`, its entry in `tickets/tickets.toml`, and `epic-clients-and-import.md`, all under
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`.
+- **Owner decisions:** in the Notes of the story. New: a required and unique CNP for farmers, whose names may now repeat; the clients screen
+  shows CUI, CNP and county; "RO" in front of a CUI is ignored in a comparison; a moved company loses the selection of its parcel.
+- **Frozen files:** the story may change `domain/types.ts`, `data/generateSeed.ts` and the store version. Each browser then loses its demo changes once.
+- **Not verified:** the gap with the selected parcel was found by reading the code, not by running it. No application code changed, no test was run.
+- **Next step:** Radu commits. After that, a build of story 4.1 in a new conversation.
+- **Approval boundaries:** the commit and the start of story 4.1 are Radu's.
+
 ## Story 4.6: complete and check the parcels in the preview
 
 Updated: 2026-12-16. Base revision `9f16c67`; the changes are uncommitted.
@@ -26,8 +40,7 @@ Updated: 2026-12-16. Base revision `9f16c67`; the changes are uncommitted.
   parcels, each with a county, a locality and a crop, no question, and one warning, about another RO code.
 - **Architecture:** AD-13 now says that the seven columns also count in capital letters (version 1.5.0), with Radu's approval.
 - **Not verified:** a second review of the fixes, whether Radu previewed the real file by hand, browsers other than Chromium, and files with far more parcels than 69.
-- **Next step:** Radu commits. After that, story 4.1, which is not approved yet and has open `Assumption:` lines.
-- **Approval boundaries:** the commit, and the approval and start of story 4.1, are Radu's.
+- **Next step:** none. Committed as `7cbb965`; story 4.1 is above.
 
 ## Story 4.3: upload an SHP file and preview it
 
@@ -57,12 +70,12 @@ Updated: 2026-12-16. Base revision `3b45654`; committed as `9f16c67`.
 
 Updated: 2026-12-16. Base revision `9a44a36`; the changes are uncommitted and documents only.
 
-- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Stories 4.1, 4.2, 4.4 and 4.5 are not approved. Story 4.3 is done, see above.
+- **State:** story 4.3 was refined again and split. Radu approved the epic and stories 4.3 and 4.6 on 2026-12-16; all three are `refined: true`. Story 4.1 was approved later that day, see above. Stories 4.2, 4.4 and 4.5 are not approved. Story 4.3 is done, see above.
 - **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/`. New: `tickets/story-check-preview-data.md` (story 4.6).
 - **Owner decisions:** in the Notes of the epic and the stories. New in this round: the split, E04-REQ-45 (reject positions outside Romania),
   E04-REQ-46 (administrators enter an RO identifier during an import, story 4.4), E04-REQ-47 (warn about a larger crop area), and ISO dates in the attributes.
 - **Build order:** 4.3, 4.6, 4.1, 4.2, 4.4, 4.5. Story 4.3 completes the second scenario A, story 4.4 the first.
-- **Open:** the `Assumption:` lines in stories 4.1 and 4.2. Neither blocks stories 4.3 and 4.6.
+- **Open:** the `Assumption:` line in story 4.2. Story 4.1 was refined again, see above.
 - **Verified:** `tickets.py trace`, `status` and `spec_lint.py` are clean. One independent reviewer checked the split: nothing was lost; four
   findings, three applied, one rejected (leaving the map already clears the table filters). The fixes had no second review. Cut-off files and degrees without a `.prj` were tried with shpjs and proj4. No application code changed, no test was run.
 - **Not verified:** the preview of the real file, whose structure only was read; sample positions against PROJ.

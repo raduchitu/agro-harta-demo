@@ -25,7 +25,7 @@ An administrator registers a client and sees the parcels from a state SHP file o
 
 - **E04-REQ-01 — Create clients:** WHEN an administrator saves a new holding, company or farmer, the client tree shall show it.
 - **E04-REQ-02 — Edit clients:** WHEN an administrator changes a company's holding, the client tree shall move the company.
-- **E04-REQ-03 — Require fields:** IF the name is empty or already used by the same client type, THEN the form shall save nothing.
+- **E04-REQ-03 — Require fields:** IF the name is empty, or a holding's or company's name is already used by the same client type, THEN the form shall save nothing.
 - **E04-REQ-04 — Refuse other roles:** IF the user lacks `clients.manage`, THEN the store shall refuse a change of a client or an RO identifier.
 - **E04-REQ-05 — Add RO identifier:** WHEN an administrator adds an RO identifier, the client shall list it with its parcel count.
 - **E04-REQ-06 — Keep codes unique:** IF the code exists or does not match `RO` plus nine digits, THEN the form shall save nothing.
@@ -70,6 +70,9 @@ An administrator registers a client and sees the parcels from a state SHP file o
 - **E04-REQ-45 — Reject positions outside Romania:** IF a converted position is outside Romania, THEN the import screen shall name the problem.
 - **E04-REQ-46 — Enter a new RO identifier:** WHEN an administrator enters a new RO identifier on the import screen, the store shall add it to the chosen client at once.
 - **E04-REQ-47 — Warn about a larger crop area:** IF a declared crop area is larger than its parcel, THEN the preview shall keep the crop and warn with the parcel count.
+- **E04-REQ-48 — Require a CNP:** IF a farmer's CNP is empty or already used, THEN the form shall save nothing.
+- **E04-REQ-49 — Show client data:** The clients screen shall show the CUI and county of each company, and the CNP and county of each farmer.
+- **E04-REQ-50 — Tell farmers apart:** The client list of the import screen shall show the CNP beside the name of each farmer.
 
 ## Story Coverage Matrix
 
@@ -79,7 +82,7 @@ In build order.
 | --- | --- | --- | --- | --- |
 | **4.3** | Users upload an SHP file and preview it | E04-REQ-10 to 13, 16 to 17, 25 to 27, 32 to 35, 40, 45 | INV-1, INV-3, INV-6 | A5, A6 |
 | **4.6** | Users complete and check the parcels in the preview | E04-REQ-14 to 15, 24, 28 to 30, 36 to 39, 47 | INV-1 | None |
-| **4.1** | Administrators create and edit clients | E04-REQ-01 to 04, 41 to 42 | INV-1 | A1, A2, A3 |
+| **4.1** | Administrators create and edit clients | E04-REQ-01 to 04, 41 to 42, 48 to 50 | INV-1 | A1, A2, A3 |
 | **4.2** | Administrators add RO identifiers and set user access | E04-REQ-04 to 09, 43 to 44 | INV-1 | A4 |
 | **4.4** | Users confirm an import and see the parcels | E04-REQ-15, 18 to 21, 31, 46 | INV-1, INV-2 | A7, A8 |
 | **4.5** | Users review past imports | E04-REQ-22 to 23 | INV-1 | None |
@@ -118,4 +121,5 @@ In build order.
 - Decision: 2026-12-16, owner — the rules for crops, locations, empty rows and known numbers are in the Notes of stories 4.3 and 4.6, the CUI in story 4.1, and the access of managers in story 4.2.
 - Decision: 2026-12-16, owner — story 4.3 was twice the size of any other story, so it was split. Story 4.3 reads and places the file; the new story 4.6 adds location, crop and the warnings about them. The build order is now 4.3, 4.6, 4.1, 4.2, 4.4, 4.5.
 - Decision: 2026-12-16, owner — a file with parcels outside Romania is rejected (E04-REQ-45), administrators can enter a new RO identifier during an import (E04-REQ-46), and a crop area larger than the parcel gives a warning (E04-REQ-47).
+- Decision: 2026-12-16, owner — a farmer has a required and unique CNP, and two farmers may have the same name (E04-REQ-03 changed, E04-REQ-48 and 50 are new). The clients screen shows the CUI, the CNP and the county (E04-REQ-49). The details are in the Notes of story 4.1, which also makes the change to three frozen files.
 - No epic PRD or UX design: the initiative decision of 2026-12-13 skips them, and the spec, the architecture and these Notes settle the epic.
