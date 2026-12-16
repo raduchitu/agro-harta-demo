@@ -3,6 +3,19 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 4.5: import history
+
+Updated: 2026-12-16. Base revision `2571995`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-16, `refined: true`. No plan, not started. The ticket is `story-import-history.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/`.
+- **Owner decisions:** in the Notes of the ticket: a farmer by name only, the place, no limit, the time beside the date, the texts. Nothing is open.
+- **Found:** the import record, the store and the demo data need no change. One existing browser test changes, see the ticket.
+- **Verified:** with a trial history in a copy outside the repository, now deleted: 802 unit tests and 355 of 356 browser tests pass, and the
+  one that fails is the one in the ticket. `spec_lint.py` and `tickets.py trace` are clean. No application code changed.
+- **For story 5.1:** its dashboard links to each recent import, and its ticket does not say where such a link goes.
+- **Next step:** the build in a fresh chat. The commit and the start are Radu's.
+
 ## Story 4.7: one APIA code per client, and the destination of an import
 
 Updated: 2026-12-16. Base revision `7d78617`; the changes are uncommitted.
