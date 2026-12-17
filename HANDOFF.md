@@ -3,6 +3,36 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of epic 5: analytics, export and Google Maps
+
+Updated: 2026-12-17. Base revision `6c25102`; the changes are uncommitted and documents only.
+
+- **State:** Radu approved the epic on 2026-12-17; it is `refined: true`. Its stories are `refined: false` until each is detailed. Story 5.5 is `dropped`, with his
+  agreement; its plan, `story-full-demo-plan.md`, owns that status.
+- **Paths:** `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/`. New: `tickets/story-coverage-map-and-distribution.md`
+  (story 5.6). The initiative Notes have the decision on Google Maps.
+- **Owner decisions of 2026-12-17:** in the Notes of the epic. New requirements E05-REQ-16 to 27; E05-REQ-02, 03, 09 and 12 changed.
+- **Build order:** 5.1, 5.2, 5.6, 5.3, 5.4.
+- **Google key:** `google_apy_key_demo` loaded Google Maps with satellite tiles in headless Chromium from `localhost:5173`, `localhost:4173`
+  and `example.com`, without an error, so it has no referrer restriction. The key was not printed.
+- **Settled after the review:** the map of the map screen keeps ignoring the table filters (E05-REQ-04 binds the insurance screen), and the
+  status filter of the insurance screen has two values (E05-REQ-19). Questions for the story refinements are in the Notes of 5.1, 5.2 and 5.6.
+- **Verified:** `tickets.py trace` and `status` are clean, `spec_lint.py` has no finding. One independent reviewer ran the set and
+  dependency checks: 8 findings, 6 applied, 2 settled by Radu. The fixes had no second review. No application code changed, no test was run.
+- **Next step:** Radu's commit, then the detail of story 5.1, preferably in a fresh chat.
+- **Approval boundaries:** the commit, the approval of each story and the start of story 5.1 are Radu's.
+
+## Epic 4: clients and import, closed
+
+Updated: 2026-12-17. Base revision `6c25102`; the change is uncommitted, together with the refinement of epic 5.
+
+- **State:** marked done with Radu's approval, in `epic-clients-and-import.md`. All eight stories are done. No retrospective was run.
+- **"Done when" of the epic:** both scenarios A run without `@pending` and pass. The tests of stories 4.3, 4.4, 4.2 and 4.7 cover the samples, a
+  refused import that leaves the data unchanged, the refusals of the store, and one APIA code per client.
+- **Verified:** the gates of story 4.8, above, ran on the code of the whole epic: `npm run check` and `npm run test:e2e`, 392 pass. Not run again
+  for the closure.
+- **Next step:** Radu's commit.
+
 ## Story 4.8: the APIA code of a client from the file
 
 Updated: 2026-12-16. Base revision `b43dcc8`; the changes are uncommitted.

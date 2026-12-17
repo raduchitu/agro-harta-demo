@@ -71,3 +71,4 @@ The owner decided one epic per delivery phase. Each phase ends in something that
 - Decision: 2026-12-13, owner — area is measured in the Stereo 70 plane, not with Turf (AD-8).
 - Decision: 2026-12-13, owner — replan after a real parcel file arrived (AD-13). An import takes the location from the file, then from the physical block, and asks the user only for what is still missing. This replaces the earlier decision on the import preview.
 - Decision: 2026-12-13, owner — the real file stays in `private-data/` and is not git-ignored. Its RO code, names and shapes never appear in code, tests, samples or documents.
+- Decision: 2026-12-17, owner — a working Google Maps key exists, so story 5.4 builds the Google adapter. This supersedes the decision of 2026-12-13 that it stays a stub; the demo map stays for use without a key and for the browser tests.
