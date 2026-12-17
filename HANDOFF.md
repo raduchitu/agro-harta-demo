@@ -3,6 +3,24 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 5.3: the Excel export
+
+Updated: 2026-12-17. Base revision `f747e3a`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-excel-export.md`.
+- **Owner decisions of 2026-12-17**, in the Notes of the story:
+  - The insurance table exports too. One line in the epic Notes records that this goes beyond the spec.
+  - Both files have the same columns: the parcel table's columns, the 8 policy fields, "Valabilitate", and one column per imported attribute.
+  - Imported `YYYY-MM-DD` texts become dates. Hectares and amounts are rounded to two decimals.
+  - The button is disabled on an empty table. The label is "Date demonstrative — exportat la <date>", and the file is `parcele-demo-<date>.xlsx`.
+- **Confirmed with the approval:** the button text "Exportă în Excel", dates shown as `dd.mm.yyyy`, imported numbers unrounded and true/false as
+  "Da"/"Nu", and the tables' own header texts. All are `Decision:` lines now; no assumption is left.
+- **Also changed:** the description, verify line and context of the entry in `tickets.toml`, to match the file.
+- **Verified:** `spec_lint.py` has no finding, and `tickets.py trace` is clean. The numbers in the Verification table come from a throwaway unit test on
+  demo data for 2026-06-01, deleted afterwards. With rounded cells, the hectares sum to 1294,70, against 1294,71 on screen. No application code changed.
+- **Next step:** Radu's commit, then the build of 5.3 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+
 ## Story 5.6: the coverage map and the distribution
 
 Updated: 2026-12-17. Base revision `a850bac`; the changes are uncommitted.
