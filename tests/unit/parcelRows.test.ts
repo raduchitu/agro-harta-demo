@@ -8,7 +8,14 @@ import {
 } from '@/features/map-explorer/parcelRows';
 import type { ParcelFilters } from '@/store';
 
-const NO_FILTERS: ParcelFilters = { search: '', county: null, crop: null, status: null };
+const NO_FILTERS: ParcelFilters = {
+  search: '',
+  county: null,
+  crop: null,
+  provider: null,
+  status: null,
+  insurance: null,
+};
 
 const row = (values: Partial<ParcelRow>): ParcelRow => ({
   id: values.number ?? 'parcel',
@@ -23,6 +30,7 @@ const row = (values: Partial<ParcelRow>): ParcelRow => ({
   cropName: 'Grâu',
   status: 'insured',
   statusName: 'Asigurată',
+  provider: 'AgroProtect (demo)',
   ...values,
 });
 

@@ -6,7 +6,9 @@ export const NO_PARCEL_FILTERS: ParcelFilters = {
   search: '',
   county: null,
   crop: null,
+  provider: null,
   status: null,
+  insurance: null,
 };
 
 export const createUiSlice: SliceCreator<UiSlice> = (set, get) => ({

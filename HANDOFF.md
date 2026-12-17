@@ -3,6 +3,31 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 5.2: the insurance screen
+
+Updated: 2026-12-17. Base revision `9fd62b0`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval on 2026-12-17. The plan `story-insurance-overview-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/` owns the status; its Review Triage Log has the review.
+- **Built:**
+  - **Shared filters:** client choice, county, crop and the new provider, shared by the parcel table, the dashboard and the insurance screen.
+    The table keeps its search and three statuses. The insurance screen has its own insured/uninsured filter, which the dashboard follows.
+    The filters stay when the map closes; an account switch and a reset clear them.
+  - **Insurance screen:** seven filters, six figures, and a table whose row opens the "Asigurare" tab.
+  - **Dashboard:** follows the filters, lists the active ones, and has "Șterge filtrele".
+- **How it works:** the shared rules are in the new `src/lib/parcelFigures.ts` (E05, noted under AD-11; spine version 1.8.0).
+  `ParcelSummary.provider` is new. The table's clear and reveal reset `NO_TABLE_FILTERS`, which leaves the insured filter alone.
+- **Owner decisions used:** the two provider texts in the frozen `features/map-explorer/locale.ro.ts`, and type/import-only edits to
+  `parcelSummary.test.ts`, `parcelRows.test.ts`, `coverageFigures.test.ts`. The only other existing test changed is the approved one in `parcel-table.spec.ts`.
+- **Review:** one reviewer, 7 findings. 4 were fixed (no second review). 3 were rejected, and the plan's Review Triage Log says why:
+  - The insured-ha column shows the policy's own area, by the ticket.
+  - Browser Back can reopen "Asigurare".
+  - Part of a unit parity check repeats the same rule.
+- **Verified locally after the fixes:** `npm run check` passes (884 unit tests); `npm run test:e2e`: 436 pass, none skipped, scenarios A to F included.
+- **Not verified:** browsers other than Chromium.
+- **For later stories:** 5.6 builds the coverage map and the distribution on this screen; 5.3's export follows the table filters and search.
+- **Next step:** Radu's commit. The build order continues with story 5.6, which is not refined yet.
+
 ## Refinement of story 5.2: the insurance screen
 
 Updated: 2026-12-17. Base revision `370cadd`; the changes are uncommitted and documents only.

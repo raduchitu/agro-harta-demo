@@ -27,6 +27,7 @@ describe('parcel summary', () => {
       locality: 'Moara Vlăsiei',
       crop: 'corn',
       status: 'insured',
+      provider: 'Asigurări Câmpia (demo)',
     });
     expect(area).toBeCloseTo(30.9, 2);
     expect(insuredAreaHa).toBeCloseTo(30.9, 2);

@@ -8,9 +8,15 @@ import {
 } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
 import { formatHectares, NO_VALUE } from '@/lib/format';
-import { NO_PARCEL_FILTERS, useFilteredParcels, useParcelSummaries, useUi } from '@/store';
+import { useFilteredParcels, useParcelSummaries, useUi } from '@/store';
 import { ParcelFilterBar } from './ParcelFilterBar';
-import { compareRows, filterRows, type ParcelColumn, type ParcelRow } from './parcelRows';
+import {
+  compareRows,
+  filterRows,
+  NO_TABLE_FILTERS,
+  type ParcelColumn,
+  type ParcelRow,
+} from './parcelRows';
 
 const COLUMN_IDS: ParcelColumn[] = [
   'number',
@@ -94,7 +100,7 @@ export function ParcelTable({ open, onRowClick, ref }: ParcelTableProps) {
     ref,
     () => ({
       reveal: (parcelId) => {
-        if (!rows.some(({ id }) => id === parcelId)) setFilters(NO_PARCEL_FILTERS);
+        if (!rows.some(({ id }) => id === parcelId)) setFilters(NO_TABLE_FILTERS);
         setRevealed({ parcelId });
       },
     }),
@@ -183,7 +189,7 @@ export function ParcelTable({ open, onRowClick, ref }: ParcelTableProps) {
               type="button"
               className="rounded border border-stone-300 px-3 py-1 hover:bg-stone-100"
               onClick={() => {
-                setFilters(NO_PARCEL_FILTERS);
+                setFilters(NO_TABLE_FILTERS);
               }}
             >
               {t('tableClearFilters')}

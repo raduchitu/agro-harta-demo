@@ -465,7 +465,7 @@ test('a user whose clients have no parcels reads so without a client filter', as
   await expectNoParcelsMessage(page);
 });
 
-test('an account switch, a reset and another screen clear the search and filters', async ({
+test('a switch and a reset clear the search and filters; another screen keeps them', async ({
   page,
 }) => {
   await tableFilter(page, 'Județ').selectOption('Constanța');
@@ -481,10 +481,12 @@ test('an account switch, a reset and another screen clear the search and filters
   await expectRows(page, ['019', '020', '024', '025']);
   await expect(tableSearch(page)).toHaveValue('');
 
+  // Story 5.2: the search and filters stay when the map screen is left (E05-REQ-18).
   await tableSearch(page).fill('Amara');
   await openScreen(page, 'Clienți');
   await openScreen(page, 'Hartă');
-  await expectRows(page, ['019', '020', '024', '025']);
+  await expectRows(page, ['019', '020']);
+  await expect(tableSearch(page)).toHaveValue('Amara');
 });
 
 test('the right panel shows a summary of the parcel', async ({ page }) => {

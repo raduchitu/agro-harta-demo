@@ -11,7 +11,7 @@ import type {
 import { areaHa } from '@/gis/area';
 import type { ScopedData } from './scope';
 
-/** What the parcel table, the right panel and the dashboard use for one parcel. */
+/** What the parcel table, the right panel, the dashboard and the insurance screen show. */
 export interface ParcelSummary {
   id: string;
   number: string;
@@ -25,6 +25,8 @@ export interface ParcelSummary {
   /** `null` when the parcel has no crop record. */
   crop: CropType | null;
   status: CoverageStatus;
+  /** The provider of the parcel's policy, in force or expired. `null` without a policy. */
+  provider: string | null;
 }
 
 /**
@@ -63,5 +65,6 @@ export function summarizeParcel(
     insuredAreaHa: insuredArea(policy, area, today),
     crop: currentCrop(crops, parcel.id)?.type ?? null,
     status: coverageStatus(policy, area, today),
+    provider: policy?.provider ?? null,
   };
 }

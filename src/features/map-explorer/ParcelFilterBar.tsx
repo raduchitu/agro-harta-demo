@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CoverageStatus } from '@/domain/types';
 import { useUi } from '@/store';
-import { compareText, listedCrops, type ParcelRow } from './parcelRows';
+import { compareText, listedCrops, listedProviders, type ParcelRow } from './parcelRows';
 
 const STATUSES: CoverageStatus[] = ['insured', 'uninsured', 'attention'];
 
@@ -43,7 +43,10 @@ function FilterSelect<T extends string>({
   );
 }
 
-/** Search and filters of the parcel table. The lists hold the values of `rows` and the active crop. */
+/**
+ * Search and filters of the parcel table. The lists hold the values of `rows`, and the active crop
+ * and provider.
+ */
 export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
   const { t } = useTranslation(['mapExplorer', 'common']);
   const filters = useUi((state) => state.parcelFilters);
@@ -62,6 +65,13 @@ export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
         .map((crop) => ({ value: crop, name: t(`common:crop.${crop}`) }))
         .sort((a, b) => compareText(a.name, b.name)),
     [rows, filters.crop, t],
+  );
+  const providers = useMemo(
+    () =>
+      listedProviders(rows, filters.provider)
+        .sort(compareText)
+        .map((provider) => ({ value: provider, name: provider })),
+    [rows, filters.provider],
   );
 
   return (
@@ -92,6 +102,15 @@ export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
         options={crops}
         onChange={(crop) => {
           setFilters({ crop });
+        }}
+      />
+      <FilterSelect
+        label={t('provider')}
+        allLabel={t('allProviders')}
+        value={filters.provider}
+        options={providers}
+        onChange={(provider) => {
+          setFilters({ provider });
         }}
       />
       <FilterSelect

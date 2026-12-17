@@ -2,10 +2,10 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.7.0
+version: 1.8.0
 status: final
 created: 2026-12-13
-updated: 2026-12-16
+updated: 2026-12-17
 sources: [docs/spec/agro-harta-spec.md, _bmad-output/initiative-agro-harta/initiative-agro-harta.md]
 ---
 
@@ -160,6 +160,7 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **Binds:** E01 to E04
 - **Prevents:** Three agents editing the Map Explorer screen at once.
 - **Rule:** Features never import each other. `app/screens/` places each feature's exported component. The Phase 2, 3 and 4 components exist as stubs from Phase 0, so those epics fill files and do not add wiring.
+- **Shared rules (story 5.2):** A rule that screens of different features must apply alike lives in `src/lib/parcelFigures.ts`, which E05 owns: the coverage figures, the insured rule (a policy insures part of the parcel today) and the match of the shared filters. The parcel table, the dashboard and the insurance screen use it, so equal filters give equal parcels. It holds nothing that only one screen uses.
 
 ### AD-12 — No component library
 
@@ -241,7 +242,7 @@ An epic changes only the files in its row. Folders are under `src/` unless state
 | E02, Phase 2 | `features/parcel-details/`, `features/insurance/`, `store/slices/records.ts`, `store/slices/insurance.ts`, `map/layers/insurance.ts`, `map/layers/cropStyle.ts`, `map/layers/parcels.ts` |
 | E03, Phase 3 | `features/boundary-editing/`, `store/slices/geometry.ts`, `gis/areaDiff.ts`, `map/fallback/editSession.ts`, `map/layers/comparison.ts` |
 | E04, Phase 4 | `features/clients/` with `ClientTree.tsx`, `features/shp-import/`, `store/slices/clients.ts`, `store/slices/imports.ts`, `gis/shpImport.ts`, `scripts/generate-sample-shp.ts`, `scripts/shapefile.ts`, `public/samples/` |
-| E05, Phase 5 | `features/dashboard/`, `features/insurance/`, `lib/export.ts`, `map/google/` |
+| E05, Phase 5 | `features/dashboard/`, `features/insurance/`, `lib/export.ts`, `lib/parcelFigures.ts`, `map/google/` |
 
 - Each epic also owns its tests and removes `@pending` from the scenarios it completes.
 - `features/boundary-editing/` is an addition to the suggested layout. It gives Phase 3 a folder of its own.
@@ -290,6 +291,19 @@ affected. The files below stay frozen afterwards.
   RO900000002, which goes away. No other demo value changes.
 - **Texts:** `features/map-explorer/locale.ro.ts`, and `features/parcel-details/locale.ro.ts` of epic 2.
 - **Stored data:** `STORE_VERSION` stays 4. A browser shows the new demo data after a reset only.
+
+**Changed on 2026-12-17 (story 5.2),** as coordinated work of epic 5. The files below stay frozen.
+
+- **Shared filters:** `ParcelFilters` holds one county, crop and provider filter for the parcel table,
+  the dashboard and the insurance screen, with the search and the three statuses of the table and the
+  insured-or-uninsured filter of the insurance screen beside them. They stay when the map screen
+  closes; an account switch and a reset clear them. They are not stored in the browser (AD-10).
+- **Provider:** `ParcelSummary.provider` is the provider of the parcel's policy, in force or expired.
+- **Opening a tab:** `ParcelPanel` takes an optional first tab. The details screen opens "Asigurare"
+  only when the navigation from the insurance table asks for it, and "General" otherwise.
+- **Texts:** `features/map-explorer/locale.ro.ts` gains the provider filter texts "Asigurător" and
+  "Toți asigurătorii".
+- **Stored data:** `STORE_VERSION` stays 4.
 
 | Folder | Frozen |
 | --- | --- |

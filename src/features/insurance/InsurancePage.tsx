@@ -1,17 +1,90 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useNavigate } from 'react-router';
+import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Page } from '@/components/ui/Page';
+import { formatHectares } from '@/lib/format';
+import { matchesCoverageFilters, NO_COVERAGE_FILTERS } from '@/lib/parcelFigures';
+import { PATHS } from '@/lib/paths';
+import { useFilteredParcels, useParcelSummaries, useScopedData, useUi } from '@/store';
+import { InsuranceFilters } from './InsuranceFilters';
+import { formatPercent, insuranceFigures, insuranceRows } from './insuranceFigures';
+import { InsuranceTable } from './InsuranceTable';
 
-// TODO(5.2)
+/** Coverage of the parcels under the client choice and the filters, with a table of their policies. */
 export function InsurancePage() {
-  const { t } = useTranslation(['insurance', 'common']);
+  const { t } = useTranslation('insurance');
+  const { policies } = useScopedData();
+  const summaries = useParcelSummaries();
+  const clientParcels = useFilteredParcels();
+  const filters = useUi((state) => state.parcelFilters);
+  const setFilters = useUi((state) => state.setParcelFilters);
+  const setClientFilter = useUi((state) => state.setClientFilter);
+  const setLayerVisible = useUi((state) => state.setLayerVisible);
+  const selectParcel = useUi((state) => state.selectParcel);
+  const navigate = useNavigate();
+
+  // The figures and the table come from the same rows (E05-REQ-04).
+  const rows = useMemo(() => {
+    const clientParcelIds = new Set(clientParcels.map(({ id }) => id));
+    return insuranceRows(
+      summaries.filter(
+        (summary) => clientParcelIds.has(summary.id) && matchesCoverageFilters(summary, filters),
+      ),
+      policies,
+    );
+  }, [summaries, clientParcels, filters, policies]);
+  const figures = useMemo(() => insuranceFigures(rows), [rows]);
+
+  const area = (areaHa: number) => t('overview.areaValue', { area: formatHectares(areaHa) });
+  const figureItems = [
+    { label: t('overview.totalArea'), value: area(figures.totalHa) },
+    { label: t('overview.insuredArea'), value: area(figures.insuredHa) },
+    { label: t('overview.uninsuredArea'), value: area(figures.uninsuredHa) },
+    {
+      label: t('overview.insuredShare'),
+      value: t('overview.shareValue', { share: formatPercent(figures.insuredPercent) }),
+    },
+    { label: t('overview.insuredParcels'), value: String(figures.insuredParcels) },
+    { label: t('overview.uninsuredParcels'), value: String(figures.uninsuredParcels) },
+  ];
+
+  const clearFilters = () => {
+    setClientFilter(null);
+    setFilters(NO_COVERAGE_FILTERS);
+  };
+  const openPolicy = (parcelId: string) => {
+    // A selected parcel is always on the map, as after a click on a row of the map's table.
+    setLayerVisible('parcels', true);
+    selectParcel(parcelId);
+    void navigate(PATHS.parcel, { state: { tab: 'insurance' } });
+  };
+
   return (
     <Page title={t('title')}>
-      <EmptyState
-        title={t('emptyTitle')}
-        text={t('emptyText')}
-        badge={t('common:plannedForPhase', { phase: 5 })}
-      />
+      <div className="flex h-full flex-col">
+        <div className="border-b border-stone-200 p-4">
+          <InsuranceFilters summaries={summaries} />
+        </div>
+        {rows.length === 0 ? (
+          <EmptyState title={t('overview.noMatchTitle')} text={t('overview.noMatchText')}>
+            <Button onClick={clearFilters}>{t('overview.clearFilters')}</Button>
+          </EmptyState>
+        ) : (
+          <div className="flex flex-col gap-4 p-4">
+            <dl className="flex flex-wrap gap-3">
+              {figureItems.map(({ label, value }) => (
+                <div key={label} className="min-w-40 rounded-lg border border-stone-200 px-4 py-2">
+                  <dt className="text-sm text-stone-500">{label}</dt>
+                  <dd className="text-lg font-semibold text-stone-800 tabular-nums">{value}</dd>
+                </div>
+              ))}
+            </dl>
+            <InsuranceTable rows={rows} onOpen={openPolicy} />
+          </div>
+        )}
+      </div>
     </Page>
   );
 }

@@ -11,7 +11,7 @@ import { MapExplorerLayout } from '@/features/map-explorer/MapExplorerLayout';
 import { ParcelTable, type ParcelTableHandle } from '@/features/map-explorer/ParcelTable';
 import { ParcelPanel } from '@/features/parcel-details/ParcelPanel';
 import { parcelView, type BaseMap, type ParcelView } from '@/map';
-import { NO_PARCEL_FILTERS, useScopedData, useUi } from '@/store';
+import { useScopedData, useUi } from '@/store';
 import { PARCEL_TABS } from '../parcelTabs';
 
 export function MapExplorerScreen() {
@@ -25,7 +25,6 @@ export function MapExplorerScreen() {
   const selectParcel = useUi((state) => state.selectParcel);
   const setLayerVisible = useUi((state) => state.setLayerVisible);
   const askBeforeDiscard = useUi((state) => state.askBeforeDiscard);
-  const setParcelFilters = useUi((state) => state.setParcelFilters);
   const boundaryEditOpen = useUi((state) => state.boundaryEditOpen);
   const setBoundaryEditOpen = useUi((state) => state.setBoundaryEditOpen);
 
@@ -46,14 +45,13 @@ export function MapExplorerScreen() {
     });
   };
 
-  // The filters are in the store, so that an account switch and a reset clear them. An edit ends
-  // with the map, so its flag must not lock the next screen.
+  // The table filters stay when the map closes: the dashboard and the insurance screen share them.
+  // An edit ends with the map, so its flag must not lock the next screen.
   useEffect(
     () => () => {
-      setParcelFilters(NO_PARCEL_FILTERS);
       setBoundaryEditOpen(false);
     },
-    [setParcelFilters, setBoundaryEditOpen],
+    [setBoundaryEditOpen],
   );
 
   const selectedBlockId = useUi((state) => state.selectedBlockId);

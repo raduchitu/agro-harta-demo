@@ -33,12 +33,22 @@ export type LayerId = 'physicalBlocks' | 'parcels' | 'insurance';
 export type ClientFilter =
   { kind: 'holding'; id: string } | { kind: 'roIdentifier'; id: string } | OwnerRef;
 
-/** Search and filters of the parcel table. They never narrow the map. `null` means "all". */
+/**
+ * Filters of the parcel table, the dashboard and the insurance screen. They never narrow the map.
+ * `null` means "all". County, crop and provider are shared by the three screens; the other fields
+ * belong to the screens named beside them.
+ */
 export interface ParcelFilters {
+  /** Parcel table only. */
   search: string;
   county: County | null;
   crop: CropType | null;
+  /** Matches the provider of the parcel's policy, in force or expired. */
+  provider: string | null;
+  /** Parcel table only: the three statuses of the map. */
   status: CoverageStatus | null;
+  /** Insurance screen and dashboard: whether a policy insures part of the parcel today. */
+  insurance: 'insured' | 'uninsured' | null;
 }
 
 /** The forms of the selected parcel that can hold unsaved input. */

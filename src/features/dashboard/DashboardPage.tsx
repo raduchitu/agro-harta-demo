@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router';
 import { Page } from '@/components/ui/Page';
 import { formatDateTime, formatHectares, NO_VALUE } from '@/lib/format';
+import { coverageFigures, matchesCoverageFilters, NO_COVERAGE_FILTERS } from '@/lib/parcelFigures';
 import { PATHS } from '@/lib/paths';
 import { parcelStyle } from '@/map/layers/cropStyle';
 import { coverageStyle } from '@/map/layers/insurance';
@@ -14,9 +15,9 @@ import {
   useScopedData,
   useUi,
   type ClientFilter,
+  type ParcelFilters,
   type ScopedData,
 } from '@/store';
-import { coverageFigures } from './coverageFigures';
 import {
   clientCounts,
   cropGroups,
@@ -110,6 +111,43 @@ function Totals({ items }: { items: { label: string; value: string }[] }) {
   );
 }
 
+/** The county, crop, insurance and provider filters that are set, with a button that clears them. */
+function ActiveFilters({ filters }: { filters: ParcelFilters }) {
+  const { t } = useTranslation(['dashboard', 'common']);
+  const setClientFilter = useUi((state) => state.setClientFilter);
+  const setFilters = useUi((state) => state.setParcelFilters);
+  const { county, crop, insurance, provider } = filters;
+  const items = [
+    county && t('filters.county', { value: county }),
+    crop && t('filters.crop', { value: t(`common:crop.${crop}`) }),
+    insurance && t('filters.insurance', { value: t(`filters.${insurance}`) }),
+    provider && t('filters.provider', { value: provider }),
+  ].filter((item) => item !== null);
+  if (items.length === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <ul aria-label={t('filters.title')} className="flex flex-wrap gap-2">
+        {items.map((item) => (
+          <li key={item} className="rounded bg-stone-100 px-2 py-0.5">
+            {item}
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="rounded px-1 py-1 text-xs font-medium text-green-800 hover:bg-green-100"
+        onClick={() => {
+          // Everything that the dashboard follows, as on the insurance screen (E05-REQ-06, 16).
+          setClientFilter(null);
+          setFilters(NO_COVERAGE_FILTERS);
+        }}
+      >
+        {t('filters.clear')}
+      </button>
+    </div>
+  );
+}
+
 function RecentImports({ imports }: { imports: RecentImport[] }) {
   const { t } = useTranslation('dashboard');
   const titleId = useId();
@@ -151,21 +189,26 @@ export function DashboardPage() {
   const summaries = useParcelSummaries();
   const clientParcels = useFilteredParcels();
   const clientFilter = useUi((state) => state.clientFilter);
+  const parcelFilters = useUi((state) => state.parcelFilters);
   const setClientFilter = useUi((state) => state.setClientFilter);
   const isFarmer = useCurrentUser().role === 'farmer';
   const canImport = usePermission('shp.import');
 
-  const clientSummaries = useMemo(() => {
+  // The client counts and the imports follow the client choice alone (E05-REQ-16).
+  const filteredSummaries = useMemo(() => {
     const clientParcelIds = new Set(clientParcels.map(({ id }) => id));
-    return summaries.filter(({ id }) => clientParcelIds.has(id));
-  }, [summaries, clientParcels]);
+    return summaries.filter(
+      (summary) =>
+        clientParcelIds.has(summary.id) && matchesCoverageFilters(summary, parcelFilters),
+    );
+  }, [summaries, clientParcels, parcelFilters]);
   const { insuredHa, uninsuredHa } = useMemo(
-    () => coverageFigures(clientSummaries),
-    [clientSummaries],
+    () => coverageFigures(filteredSummaries),
+    [filteredSummaries],
   );
   const counts = useMemo(() => clientCounts(scoped, clientFilter), [scoped, clientFilter]);
   const imports = useMemo(() => recentImports(scoped, clientFilter), [scoped, clientFilter]);
-  const totalHa = clientSummaries.reduce((sum, { areaHa }) => sum + areaHa, 0);
+  const totalHa = filteredSummaries.reduce((sum, { areaHa }) => sum + areaHa, 0);
 
   const totals = [
     // Always 0 for a farmer, so a farmer does not see them.
@@ -176,15 +219,15 @@ export function DashboardPage() {
           { label: t('totals.companies'), value: String(counts.companies) },
         ]),
     { label: t('totals.farmers'), value: String(counts.farmers) },
-    { label: t('totals.parcels'), value: String(clientSummaries.length) },
+    { label: t('totals.parcels'), value: String(filteredSummaries.length) },
     { label: t('totals.area'), value: t('areaValue', { area: formatHectares(totalHa) }) },
   ];
-  const cropChart = cropGroups(clientSummaries).map(({ crop, areaHa }) => ({
+  const cropChart = cropGroups(filteredSummaries).map(({ crop, areaHa }) => ({
     label: crop ? t(`common:crop.${crop}`) : t('noCrop'),
     areaHa,
     colour: parcelStyle(crop ?? undefined).fill,
   }));
-  const statusChart = statusGroups(clientSummaries).map(({ status, areaHa }) => ({
+  const statusChart = statusGroups(filteredSummaries).map(({ status, areaHa }) => ({
     label: t(`common:coverage.${status}`),
     areaHa,
     colour: coverageStyle(status).fill,
@@ -208,6 +251,7 @@ export function DashboardPage() {
               </button>
             </div>
           )}
+          <ActiveFilters filters={parcelFilters} />
           <dl className="flex flex-wrap gap-4">
             <AreaFigure label={t('insuredArea')} areaHa={insuredHa} />
             <AreaFigure label={t('uninsuredArea')} areaHa={uninsuredHa} />
@@ -215,7 +259,7 @@ export function DashboardPage() {
         </div>
         <div className="flex flex-col gap-6 p-4">
           <Totals items={totals} />
-          {clientSummaries.length === 0 ? (
+          {filteredSummaries.length === 0 ? (
             <p className="text-sm text-stone-600">{t('noParcels')}</p>
           ) : (
             <div className="grid gap-6 xl:grid-cols-2">

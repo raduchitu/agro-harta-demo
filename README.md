@@ -11,8 +11,8 @@ crops, treatments and observations, and administrators the insurance policy. Use
 or reset the boundary of a parcel on the map, and compare it with the imported one. The import
 screen reads an SHP file, previews its parcels with their location and crop, and stores them after a
 confirmation. Administrators add and edit holdings, companies and farmers, enter the APIA code of
-each company and farmer, and set what each user may see and do. The insurance screen is a
-placeholder until its story.
+each company and farmer, and set what each user may see and do. The insurance screen filters the
+coverage, shows its figures and lists every parcel with its policy.
 
 ## Quick start
 
@@ -60,9 +60,11 @@ switch, a data reset or a page reload.
 
 The table below the map lists the same parcels as the map. Click a column name to sort, and again to
 reverse the order. The search finds text in the number, owner, APIA code and locality, and
-ignores case and diacritics; county, crop and insurance status have their own filters. The search
-and filters do not change the map, and leaving the map screen clears them. For a client without
-parcels, the table says that there are none.
+ignores case and diacritics; county, crop, insurance provider and insurance status have their own
+filters. The search and filters do not change the map. County, crop and provider are the same filters
+as on the dashboard and the insurance screen; the search and the status narrow the table only.
+Leaving the map screen keeps them; an account switch, a data reset and a page reload clear them. For a
+client without parcels, the table says that there are none.
 
 Select a parcel on the map or in the table: both highlight it, and "Detalii" shows its data in six
 tabs. A click on a row also turns the parcel layer on and shows the parcel in the middle of the map,
@@ -153,6 +155,24 @@ hectares; a farmer sees no holding or company count. Two bar charts give the hec
 crop and per coverage status, in the colours of the map and with each value as text. Users who may
 import see the five newest imports, each opening the import screen. Links open the map and the
 clients screen. With a client selected, all of this covers that client and the clients under it.
+
+The parcels, hectares, area figures and charts also follow the county, crop and provider filters,
+and the insured-or-uninsured filter of the insurance screen. The client counts and the imports follow
+the client alone. While one of these filters is set, the dashboard lists it, and "Șterge filtrele"
+clears them together with the selected client.
+
+The insurance screen, "Asigurări", has seven filters: holding, company, farmer, county, crop,
+insured or uninsured, and insurance provider. The three client lists show and change the client
+selected in the tree: a selected company shows its holding, a selected APIA code its owner, and a
+holding narrows the company list to its companies. "Toate companiile" then goes back to the holding.
+A list without a client in the account is hidden, so a farmer sees only the farmer list. A parcel is
+insured when a policy insures part of it today; a policy that has not started or has expired does not
+count. The provider filter matches the policy of the parcel, also an expired one. Six figures follow
+the filters: the total, insured and uninsured hectares, the insured share with one decimal, and the
+insured and uninsured parcels. The table below lists each parcel in the order of the numbers, with its
+owner, county, crop, hectares and the status of the map, then every field of its policy; the policy
+cells are empty for a parcel without one. A click on a row opens the "Asigurare" tab of the parcel on
+"Detalii parcelă". If no parcel matches, the screen says so and offers "Șterge filtrele".
 
 The clients screen, "Clienți", shows the account's holdings, companies, farmers and APIA codes as
 a tree with parcel counts. Each company has its CUI and county, and each farmer the CNP and county.
@@ -347,7 +367,7 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   a user, the import of parcels with a full storage, the saving and reset of a boundary, the shape
   check of a boundary, the difference of two boundaries and its layers, the records larger than
   their parcel, the checks of the seven forms, the parcel summary, the insured area, the dashboard
-  figures, totals, charts and recent imports, the filter and order of the parcel table, the question before unsaved form input is lost,
+  figures, totals, charts and recent imports, the filter and order of the parcel table, the shared filters of the three screens, the figures, rows and client lists of the insurance screen, the question before unsaved form input is lost,
   the sample SHP files, the SHP import with damaged files and other projections, the texts of its
   preview, the location, crop and warnings of the previewed parcels, the county codes, the policy
   term, the area check, the date and decimal formats, and the edit session rules of the demo map.
@@ -359,7 +379,8 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   access of users, the import preview with its question about missing locations, the confirmed
   import with its link to the map, a full storage, a new APIA code, typed or from the file, the
   destination and its confirmation, the import history, the dashboard figures, totals, charts,
-  recent imports and links, and the shared components. Scenarios A to F also run. A scenario tagged `@pending` is reported as skipped until a
+  recent imports and links, the insurance screen with its filters, figures and table, the filters
+  shared by the parcel table, the dashboard and the insurance screen, and the shared components. Scenarios A to F also run. A scenario tagged `@pending` is reported as skipped until a
   story implements it; none has the tag now.
 
 ## Running a demo

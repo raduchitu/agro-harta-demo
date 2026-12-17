@@ -2,8 +2,8 @@ import type { Polygon } from 'geojson';
 import { describe, expect, it } from 'vitest';
 import { generateSeed } from '@/data/generateSeed';
 import type { DemoData, InsurancePolicy } from '@/domain/types';
-import { coverageFigures } from '@/features/dashboard/coverageFigures';
 import { areaHa } from '@/gis/area';
+import { coverageFigures } from '@/lib/parcelFigures';
 import type { ParcelSummary } from '@/store';
 import { summarizeParcel } from '@/store/parcelSummary';
 

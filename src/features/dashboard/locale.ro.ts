@@ -5,6 +5,16 @@ export default {
   areaValue: '{{area}} ha',
   selectedClient: 'Client selectat: {{name}}',
   clearFilter: 'Șterge filtrul',
+  filters: {
+    title: 'Filtre active',
+    county: 'Județ: {{value}}',
+    crop: 'Cultură: {{value}}',
+    insurance: 'Asigurare: {{value}}',
+    insured: 'Asigurate',
+    uninsured: 'Neasigurate',
+    provider: 'Asigurător: {{value}}',
+    clear: 'Șterge filtrele',
+  },
   totals: {
     title: 'Totaluri',
     holdings: 'Holdinguri',
