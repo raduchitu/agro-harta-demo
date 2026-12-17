@@ -3,6 +3,22 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 5.2: the insurance screen
+
+Updated: 2026-12-17. Base revision `370cadd`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-insurance-overview.md`.
+- **Owner decisions of 2026-12-17**, in the Notes of the story: the status filter is not shared (the dashboard follows the insurance
+  screen's); the search narrows the parcel table only; client totals ignore the other filters; the dashboard lists the active filters
+  with "clear filters"; the provider matches expired policies; "clear filters" also clears the client choice; a farmer has no holding or
+  company list; the insurance table has the full columns. One line in the epic Notes records the narrowing of E05-REQ-18.
+- **Also settled:** a list with no client in the scope is hidden (the company user has no farmer list), the table shows three statuses,
+  the lists show the owner of a chosen APIA code, and the share has one decimal. All are `Decision:` lines; no assumption is left.
+- **Verified:** `spec_lint.py` has no finding, `tickets.py trace` is clean. The numbers in the Verification table come from a throwaway
+  unit test on fresh demo data, deleted afterwards. No application code changed.
+- **Next step:** Radu's commit, then the build of 5.2 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+
 ## Story 5.1: the dashboard
 
 Updated: 2026-12-17. Base revision `2c588d8`; the changes are uncommitted.
