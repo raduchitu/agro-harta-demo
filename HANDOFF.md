@@ -3,9 +3,34 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 5.6: the coverage map and the distribution
+
+Updated: 2026-12-17. Base revision `a850bac`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval on 2026-12-17 after his check by hand. The plan `story-coverage-map-and-distribution-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/` owns the status. Its Review Triage Log has the review.
+- **Built:** on the insurance screen, between the figures and the table:
+  - a satellite map of the table's parcels in their coverage colours, with the legend beside it and "Hartă demo";
+  - two charts, per company or farmer and per current crop, each bar green and red with both hectares as text.
+
+  The map fits again at each filter change. A parcel click opens "Asigurare", a client bar chooses the client, a crop bar sets the crop
+  filter. "Fără cultură" is last and sets nothing. With no match, only the empty state shows.
+- **How it works:** `coverageDistribution.ts` (pure) groups the rows, with the hectares of `coverageFigures`. `CoverageMap.tsx` and
+  `DistributionChart.tsx` are new in `features/insurance/`. Browser helpers for this map are in `tests/e2e/support/coverageMap.ts`, a copy of
+  the fit math of the frozen `support/map.ts`.
+- **Review:** four lenses, 33 findings in 25 rows: 12 fixed (mostly missing tests, plus the Romanian "ha asigurate", wrapping names, and
+  `coverageFigures` per bar), 13 rejected with a reason. The fixes had no second review.
+- **Verified locally after the fixes:** `npm run check` passes (899 unit tests); `npm run test:e2e`: 454 pass, none skipped, scenarios A to F
+  included. No frozen file, no existing test changed.
+- **Known limit:** with no filter, each of the 40 parcels is a speck of 4 to 5 pixels, so the colours read only after a filter or a zoom.
+- **Verified by Radu:** the screen by hand, 2026-12-17.
+- **Not verified:** browsers other than Chromium.
+- **For story 5.4:** check this map on Google Maps by hand too.
+- **Next step:** Radu's commit. The build order continues with story 5.3, which is not refined yet.
+
 ## Refinement of story 5.6: the coverage map and the distribution
 
-Updated: 2026-12-17. Base revision `def4bc6`; the changes are uncommitted and documents only.
+Updated: 2026-12-17. Base revision `def4bc6`; committed as `a850bac`.
 
 - **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
   `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-coverage-map-and-distribution.md`.
@@ -15,7 +40,7 @@ Updated: 2026-12-17. Base revision `def4bc6`; the changes are uncommitted and do
 - **Also changed:** the context of the entry in `tickets.toml`, to match the file.
 - **Verified:** `spec_lint.py` has no finding, `tickets.py trace` is clean. The numbers in the Verification table come from a throwaway unit test on
   demo data for 2026-06-01, deleted afterwards. No frozen file needs to change, by reading the code. No application code changed.
-- **Next step:** Radu's commit, then the build of 5.6 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+- **Next step:** none; see story 5.6 above.
 
 ## Story 5.2: the insurance screen
 

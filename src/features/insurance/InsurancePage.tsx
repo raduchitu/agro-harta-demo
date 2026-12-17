@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/Button';
@@ -8,14 +8,18 @@ import { formatHectares } from '@/lib/format';
 import { matchesCoverageFilters, NO_COVERAGE_FILTERS } from '@/lib/parcelFigures';
 import { PATHS } from '@/lib/paths';
 import { useFilteredParcels, useParcelSummaries, useScopedData, useUi } from '@/store';
+import { clientBars, cropBars } from './coverageDistribution';
+import { CoverageMap } from './CoverageMap';
+import { DistributionChart, type ChartBar } from './DistributionChart';
 import { InsuranceFilters } from './InsuranceFilters';
 import { formatPercent, insuranceFigures, insuranceRows } from './insuranceFigures';
 import { InsuranceTable } from './InsuranceTable';
 
 /** Coverage of the parcels under the client choice and the filters, with a table of their policies. */
 export function InsurancePage() {
-  const { t } = useTranslation('insurance');
-  const { policies } = useScopedData();
+  const { t } = useTranslation(['insurance', 'common']);
+  const scoped = useScopedData();
+  const { policies } = scoped;
   const summaries = useParcelSummaries();
   const clientParcels = useFilteredParcels();
   const filters = useUi((state) => state.parcelFilters);
@@ -25,7 +29,7 @@ export function InsurancePage() {
   const selectParcel = useUi((state) => state.selectParcel);
   const navigate = useNavigate();
 
-  // The figures and the table come from the same rows (E05-REQ-04).
+  // The figures, the map, the charts and the table come from the same rows (E05-REQ-04).
   const rows = useMemo(() => {
     const clientParcelIds = new Set(clientParcels.map(({ id }) => id));
     return insuranceRows(
@@ -36,6 +40,11 @@ export function InsurancePage() {
     );
   }, [summaries, clientParcels, filters, policies]);
   const figures = useMemo(() => insuranceFigures(rows), [rows]);
+  const byClient = useMemo(() => clientBars(rows, scoped), [rows, scoped]);
+  const byCrop = useMemo(
+    () => cropBars(rows, (crop) => t(`common:crop.${crop}`), t('overview.noCrop')),
+    [rows, t],
+  );
 
   const area = (areaHa: number) => t('overview.areaValue', { area: formatHectares(areaHa) });
   const figureItems = [
@@ -54,12 +63,39 @@ export function InsurancePage() {
     setClientFilter(null);
     setFilters(NO_COVERAGE_FILTERS);
   };
-  const openPolicy = (parcelId: string) => {
-    // A selected parcel is always on the map, as after a click on a row of the map's table.
-    setLayerVisible('parcels', true);
-    selectParcel(parcelId);
-    void navigate(PATHS.parcel, { state: { tab: 'insurance' } });
-  };
+  // Stable, so that the coverage map keeps its click handler.
+  const openPolicy = useCallback(
+    (parcelId: string) => {
+      // A selected parcel is always on the map, as after a click on a row of the map's table.
+      setLayerVisible('parcels', true);
+      selectParcel(parcelId);
+      void navigate(PATHS.parcel, { state: { tab: 'insurance' } });
+    },
+    [setLayerVisible, selectParcel, navigate],
+  );
+  // A client bar chooses the client as the tree does; a crop bar sets the crop filter only.
+  const clientChart: ChartBar[] = byClient.map(({ value, name, insuredHa, uninsuredHa }) => ({
+    key: `${value.kind}:${value.id}`,
+    name,
+    insuredHa,
+    uninsuredHa,
+    onChoose: () => {
+      setClientFilter(value);
+    },
+  }));
+  // The crop filter has no "no crop" value, so "Fără cultură" sets nothing.
+  const cropChart: ChartBar[] = byCrop.map(({ value, name, insuredHa, uninsuredHa }) => ({
+    key: value ?? '',
+    name,
+    insuredHa,
+    uninsuredHa,
+    onChoose:
+      value === null
+        ? null
+        : () => {
+            setFilters({ crop: value });
+          },
+  }));
 
   return (
     <Page title={t('title')}>
@@ -81,6 +117,11 @@ export function InsurancePage() {
                 </div>
               ))}
             </dl>
+            <CoverageMap rows={rows} onOpen={openPolicy} />
+            <div className="grid gap-6 xl:grid-cols-2">
+              <DistributionChart title={t('overview.clientChart')} bars={clientChart} />
+              <DistributionChart title={t('overview.cropChart')} bars={cropChart} />
+            </div>
             <InsuranceTable rows={rows} onOpen={openPolicy} />
           </div>
         )}
