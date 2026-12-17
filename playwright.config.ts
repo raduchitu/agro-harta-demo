@@ -13,7 +13,8 @@ export default defineConfig({
   },
   // Runs against the production build, which is what a demo uses.
   webServer: {
-    command: `npm run build && npm run preview -- --port ${String(PORT)} --strictPort`,
+    // Mode e2e builds without the Google key, so every test runs on the demo map (E05-REQ-13).
+    command: `npm run build -- --mode e2e && npm run preview -- --port ${String(PORT)} --strictPort`,
     port: PORT,
   },
   projects: [

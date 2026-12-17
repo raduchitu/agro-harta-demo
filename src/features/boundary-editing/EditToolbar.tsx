@@ -1,5 +1,5 @@
 import type { Polygon } from 'geojson';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
@@ -88,7 +88,7 @@ function BoundaryEditor({ adapter, parcel }: { adapter: MapAdapter; parcel: Parc
       },
     });
     const start = session.draft();
-    useComparisonStore.setState({ openEdit: { session, start, draft: start } });
+    useComparisonStore.setState({ openEdit: { session, adapter, start, draft: start } });
     setBoundaryEditOpen(true);
     // The same view and layer as after a click on the table row. The layers cannot change later.
     setLayerVisible('parcels', true);
@@ -103,6 +103,14 @@ function BoundaryEditor({ adapter, parcel }: { adapter: MapAdapter; parcel: Parc
     setBoundaryEditOpen(false);
     highlight(parcel.id);
   };
+  // When Google fails, the map is created again without the session, and that map would report
+  // clicks: another parcel could be selected and get this draft (AD-5). The edit ends instead.
+  const endEditOfOldMap = useEffectEvent((open: OpenEdit) => {
+    endEdit(open);
+  });
+  useEffect(() => {
+    if (edit && edit.adapter !== adapter) endEditOfOldMap(edit);
+  }, [adapter, edit]);
 
   const polygon = editablePolygon(effectiveGeometry(parcel));
   const problem = edit && shapeProblem(edit.draft);

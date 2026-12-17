@@ -3,27 +3,47 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 5.4: the Google map
+## Epic 5: analytics, export and Google Maps, closed
 
-Updated: 2026-12-17. Base revision `b03b4b0`; the changes are uncommitted and documents only.
+Updated: 2026-12-17. Base revision `741afdc`; the change is uncommitted, together with story 5.4.
 
-- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
-  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-google-maps.md`.
-- **Owner decisions of 2026-12-17**, in the Notes of the story: the build reads the key from the committed `google_apy_key_demo`
-  (empty means no key); it is a Maps Demo Key, committed on purpose and not restricted (no billing, 100 requests a day per API);
-  the Vercel demo `https://agro-harta-demo.vercel.app` builds from the same key; a rejected key switches every
-  map to the labelled demo map until a reload; "Satelit" is imagery without names; Google's default controls, its map type switch
-  top-right. One line in the epic Notes records that a rejected key counts under E05-REQ-11 and narrows E05-REQ-12 (three features
-  change their "Hartă demo" condition).
-- **Also changed:** the entry in `tickets.toml` (description, verify, context), to match the file.
-- **Demo Key trial, 2026-12-17:** a throwaway page on localhost with the key drew satellite imagery, a Polygon and a Data layer
-  polygon, both clickable, and ran a Terra Draw edit (corner moved by a drag). Findings for the build are in the story Notes. About
-  5 of the day's 100 requests were spent. The page lived in the scratchpad only.
-- **Verified:** `spec_lint.py` has no finding, `tickets.py trace` is clean, `status` shows no drift. The scenario steps, demo names and
-  sample file in the Verification table were read from the feature files and `public/samples/`. No application code changed.
-- **Not in the story:** the architecture spine still says "Environment: local only", and its deferred decision on the Esri and
-  OpenStreetMap tile terms is due "when the demo leaves the local machine", which the Vercel deploy did. Radu's call.
-- **Next step:** Radu's commit, then the build of 5.4 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+- **State:** marked done with Radu's approval, in `epic-analytics-and-polish.md`. Stories 5.1, 5.2, 5.6, 5.3 and 5.4 are done, 5.5 is
+  dropped. All five epics are now done. No retrospective was run.
+- **"Done when" of the epic:**
+  - No scenario has `@pending`, and `npm run test:e2e` passes on the demo map: 463 tests, none skipped (story 5.4 gates).
+  - The same parcels for the same filters: the parity tests of story 5.2.
+  - The export: checked by Radu in story 5.3.
+  - Google with the key, the demo map without it or on a failure: story 5.4, and Radu's check of scenarios B, D and E on Google.
+  - No `TODO(` or stub is left in `src/`.
+  - Not recorded: Radu's click-through of every screen as the administrator, the company user and the farmer.
+- **Next step:** Radu's commit and the Vercel deploy.
+
+## Story 5.4: the Google map
+
+Updated: 2026-12-17. Base revision `741afdc`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval on 2026-12-17 after his check of scenarios B, D and E on Google. The plan
+  `story-google-maps-plan.md` in `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/` owns the status.
+  Its Implementation Notes and Plan Change Log hold the evidence and the two deviations found in the smoke.
+- **Built:** `vite.config.ts` reads the key from `google_apy_key_demo` (empty in mode `e2e`, which `playwright.config.ts` now uses);
+  `createMapAdapter` picks Google or the demo map and exports `useIsDemoMap()`; `map/google/` has the loader with the failure flag
+  (`googleMaps.ts`), the adapter (polygon overlays, dashed polylines, z-indexes below Terra Draw) and its edit session;
+  `map/terraDrawSession.ts` is the Terra Draw session shared by both maps. `MapView` creates its map again when Google fails.
+  The three features take the label from the hook. Docs: README configuration, `.env.example`, arch spine 1.10.0 (AD-4, AD-5,
+  a "Changed on" entry, the deferred row removed). `tsconfig.json` gained the `google.maps` types.
+- **Verified:** `npm run check` passes (948 unit tests); `npm run test:e2e` with the key in the file: 463 passed, none skipped; the
+  key is in the normal build and absent from the `e2e` build. A headless smoke on Google (about 14 map loads of the day's 100)
+  covered the three maps, clicks, edit with a drag, leaving during an edit, the base maps, a wrong key and a blocked script.
+- **Review:** lens `quick`, 5 findings, in the plan's Review Triage Log. Patched: the z-index range (1,000,000 per layer), and the
+  docs no longer claim that a spent quota falls back (deferred as unverified in `deferred-work.md`). Rejected: a hanging script, and
+  the ambient `google.maps` types. The gates ran again after the patches.
+- **Fixed after the review, with Radu's approval:** a key rejected while an edit is open let the new demo map report clicks, so
+  another parcel could get the draft. `OpenEdit` now keeps its adapter, and `EditToolbar.tsx` ends an edit whose map was replaced,
+  as "Renunță" does. Checked on Google with `window.gm_authFailure()` called by hand during an edit (2 map loads): the editor closes,
+  the label shows, the table selects again; no console error.
+- **Verified by Radu:** scenarios B, D and E by hand on Google Maps, 2026-12-17; they pass.
+- **Not verified:** the Vercel deploy, the five-times open-and-leave check of the story Notes, and a spent daily quota.
+- **Next step:** Radu's commit and his deploy. Every story of epic 5 is now done or dropped; closing the epic is his call.
 
 ## Story 5.3: the Excel export
 

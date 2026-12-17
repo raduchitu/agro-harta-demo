@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.9.0
+version: 1.10.0
 status: final
 created: 2026-12-13
 updated: 2026-12-17
@@ -90,11 +90,14 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **A layer is never removed:** A feature hides its layer by returning it with `visible: false`. An empty list leaves the old layer on the map.
 - **A layer is there from the first render:** A feature supplies all its layers from the start, hidden if needed. A layer added during a boundary edit lies above the edit handles.
 
-### AD-4 — MapLibre is the fallback map; the Google adapter is a stub [ADOPTED]
+### AD-4 — Google Maps with a key; MapLibre is the labelled fallback map [ADOPTED]
 
 - **Binds:** E01, E03, E05
-- **Prevents:** Work that waits for an API key.
-- **Rule:** `createMapAdapter` returns the MapLibre adapter, shown under a visible "Hartă demo" label. Story 5.4 implements `map/google/`.
+- **Prevents:** Work that waits for an API key, and a broken map when Google fails.
+- **Rule:** `createMapAdapter` returns the Google adapter when the build has a key and Google has not failed, and the MapLibre adapter otherwise, shown under a visible "Hartă demo" label. `useIsDemoMap()` drives that label.
+- **Key:** `vite.config.ts` reads it from the committed `google_apy_key_demo`, trimmed; an empty or missing file means no key. The build in mode `e2e` has none, so the browser tests run on the demo map. It is a Maps Demo Key, committed on purpose: no billing, 100 requests a day per API (story 5.4).
+- **Failure:** A script that does not load, or a key that Google rejects (`gm_authFailure`), marks Google as failed until the page reloads. A wrong key does this (verified in story 5.4), and Google reports a restricted key the same way. A spent daily quota is expected to as well, but that is not verified. Each open `MapView` then creates its map again as the demo map, and the features reapply their layers, selection, clicks and fits through their `adapter` effects.
+- **Google map:** Our layers are `google.maps.Polygon` overlays, one per polygon part, not the Data layer, because Terra Draw restyles the Data layer during an edit. Their z-indexes keep `LAYER_ORDER` below zero, under Terra Draw's 10 to 50. "Satelit" is imagery without names, "Fără" a registered map type of plain tiles. Google's default controls stay, with the map type switch top right. No map id and no cloud styling.
 - **Why:** MapLibre draws vector polygons on the GPU and has a maintained Terra Draw adapter. Leaflet also works, but it draws polygons as SVG by default.
 
 ### AD-5 — Terra Draw runs inside an adapter edit session [ADOPTED]
@@ -103,6 +106,7 @@ Ownership is separate: `User.scope` is `'all'` or a list of companies and farmer
 - **Prevents:** Draft geometry reaching the store before the user saves.
 - **Rule:** `adapter.startEdit` returns an `EditSession`. The session owns the draft. Only the `saveBoundary` action writes `geometryModified`. Multi-part parcels are read-only in the editor.
 - **Adapter's part:** While a session is open, the adapter reports no click. `destroy` ends an open session before it removes the map, because Terra Draw cannot remove its layers from a map that is gone. A second `stop` does nothing. Story 5.4 follows the same rules.
+- **One session for both maps (story 5.4):** `map/terraDrawSession.ts` holds the session, with the press choice and drag fixes of story 3.2. It talks to the map through the Terra Draw adapter only and imports `terra-draw` only. `map/fallback/editSession.ts` and `map/google/editSession.ts` build their Terra Draw adapter and call it.
 - **Trial, 2026-12-14 (story 1.7):** It works, on the production build with the fallback map. Each drag of a point gave one new draft, `replace` showed the given shape, and `stop` removed the handles and all Terra Draw layers. The trial code is removed. It did not try adding, removing or moving: stories 3.1 and 3.2 do.
 - **Found in the trial:** By default, Terra Draw refuses coordinates with more than 9 decimals, and ours have about 15. The session must round them first; 9 decimals are about 0.1 mm. `addFeatures` does not throw: it returns `valid: false` with a reason, so check the result.
 - **Why:** Google deprecated its Drawing Library in August 2025; Terra Draw has adapters for both maps.
@@ -305,6 +309,23 @@ affected. The files below stay frozen afterwards.
   "Toți asigurătorii".
 - **Stored data:** `STORE_VERSION` stays 4.
 
+**Changed on 2026-12-17 (story 5.4),** as coordinated work of epic 5. The files below stay frozen.
+
+- **Map choice:** `createMapAdapter.ts` chooses Google or the demo map (AD-4) and exports `useIsDemoMap()`,
+  which replaces the constant `IS_DEMO_MAP` in `index.ts`. `MapView.tsx` creates its map again when the
+  hook changes. The map screen, the coverage map and the import preview show "Hartă demo" by the hook;
+  `features/map-explorer/ExplorerMap.tsx` changes only there.
+- **Shared edit session:** `map/terraDrawSession.ts` is new, and `map/fallback/editSession.ts` of epic 3
+  calls it (AD-5). It is the one file outside `map/fallback/` and `map/google/` that imports `terra-draw`.
+- **Build:** `vite.config.ts` defines `VITE_GOOGLE_MAPS_API_KEY` from `google_apy_key_demo`, empty in mode
+  `e2e`. `playwright.config.ts` builds in that mode. `tsconfig.json` adds the `google.maps` types.
+- **An edit ends with its map:** `features/boundary-editing/` of epic 3 ends an open edit when the map is
+  created again after Google failed, because the new map has no session and would report clicks (AD-5).
+  Approved by Radu after the review.
+- **Packages:** `@googlemaps/js-api-loader` 2.1 and `terra-draw-google-maps-adapter` 1.7 in `package.json`
+  and its lock file. Only `map/google/` imports them or the `google` global (INV-3).
+- **Stored data:** `STORE_VERSION` stays 4.
+
 **Changed on 2026-12-17 (story 5.3),** as coordinated work of epic 5. The files below stay frozen.
 
 - **Export button:** `ParcelFilterBar` takes optional `children` at the end of its bar. `ParcelTable`
@@ -338,6 +359,7 @@ Versions read from the npm registry on 2026-12-13. `package-lock.json` is the ex
 | TanStack Table | 9.3 | Version 9 changed its API; do not copy version 8 examples |
 | MapLibre GL | 6.22 | |
 | Terra Draw, MapLibre adapter | 1.40, 1.5 | Installed in Phase 0, first used by story 3.1 |
+| Google Maps loader, Terra Draw Google adapter | 2.1, 1.7 | Story 5.4 |
 | shpjs, proj4, fflate | 6.2, 2.23, 0.8 | |
 | Turf | 7.5 | Single packages (`@turf/difference`), not the bundle. Not used for area (AD-8) |
 | SheetJS | 0.20.3 | From `cdn.sheetjs.com`. The npm package stopped at 0.18.5, which has known vulnerabilities |
@@ -350,7 +372,7 @@ Versions read from the npm registry on 2026-12-13. `package-lock.json` is the ex
 
 - **Environment:** local only. `npm run dev` for work, `npm run build && npm run preview` for a demo. The result is a static bundle, so a static host stays possible.
 - **Network:** base-map tiles need the internet. Parcels and blocks still draw without it.
-- **Cost:** none. No metered service is used until a Google Maps key is added.
+- **Cost:** none. The Google Maps Demo Key has no billing; past 100 requests a day Google pauses it. The maps are expected to fall back to the demo map then, but that case is not verified.
 - **Scenarios:** an unfinished scenario carries `@pending` and is reported as skipped. `@fixme` is not used, because playwright-bdd then leaves the file out of the report.
 - **Gate:** `npm run check` runs lint, typecheck, unit tests and build. `npm run test:e2e` runs the browser tests.
 - **Telemetry:** none.
@@ -388,7 +410,6 @@ blocks relate to parcels by position only.
 
 | Decision | Owner | Revisit when |
 | --- | --- | --- |
-| Google base map, map id and styling | E05, story 5.4 | A key exists |
 | Editing multi-part parcels and parcels with holes | E03 | Real files contain them |
 | Moving persistence to IndexedDB | E04, story 4.4 | A real import exceeds the `localStorage` quota |
 | Other column names, and crop codes missing from AD-13 | E04 | A second real file uses them |

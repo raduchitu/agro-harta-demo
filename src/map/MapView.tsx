@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BaseMap, Bounds, MapAdapter, PolygonLayer } from './adapter';
-import { createMapAdapter } from './createMapAdapter';
+import { createMapAdapter, useIsDemoMap } from './createMapAdapter';
 
 /** Southern Romania, shown until the first fit. */
 const INITIAL_CENTRE = [26.8, 44.3];
@@ -25,6 +25,9 @@ export function MapView({ baseMap, layers, bounds, fitTrigger, label, onReady }:
   // Fixed at the first render: a later change must not create the map again.
   const [initialBaseMap] = useState(baseMap);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
+  // When Google fails, the map is created again as the demo map. The layers, the base map and the
+  // fit follow from the effects below; the parent's effects get the new adapter through onReady.
+  const isDemoMap = useIsDemoMap();
 
   useEffect(() => {
     if (!container.current) return;
@@ -49,7 +52,7 @@ export function MapView({ baseMap, layers, bounds, fitTrigger, label, onReady }:
       created?.destroy();
       setAdapter(null);
     };
-  }, [initialBaseMap]);
+  }, [initialBaseMap, isDemoMap]);
 
   useEffect(() => {
     if (adapter) onReady?.(adapter);

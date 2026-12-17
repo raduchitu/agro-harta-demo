@@ -10,7 +10,7 @@ export type {
 } from './adapter';
 export { DASH_PATTERN } from './adapter';
 export { boundsOf, parcelView, type ParcelView } from './bounds';
-export { IS_DEMO_MAP } from './createMapAdapter';
+export { useIsDemoMap } from './createMapAdapter';
 export { comparisonLayers } from './layers/comparison';
 export { insuranceLayer } from './layers/insurance';
 export { legendEntries } from './layers/legend';

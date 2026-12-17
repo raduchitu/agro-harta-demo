@@ -1,10 +1,12 @@
 /** What the toolbar, the comparison layers and the geometry tab share. Never stored in the browser. */
 import type { Polygon } from 'geojson';
 import { create } from 'zustand';
-import type { EditSession } from '@/map';
+import type { EditSession, MapAdapter } from '@/map';
 
 export interface OpenEdit {
   session: EditSession;
+  /** The map of the session. A map created again, after Google failed, has no session. */
+  adapter: MapAdapter;
   /** The first draft. Not the stored boundary, because the session rounds the coordinates. */
   start: Polygon;
   draft: Polygon;

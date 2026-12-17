@@ -364,7 +364,7 @@ tools and reload the page.
 | `src/domain/` | Types and pure rules |
 | `src/data/` | Mock data generator |
 | `src/store/`, `src/auth/` | State, guarded actions, access rules |
-| `src/map/` | Map adapter interface, demo map, Google stub, layers |
+| `src/map/` | Map adapter interface, Google map, demo map, layers |
 | `src/gis/` | Stereo 70 projection, area, difference of two boundaries, SHP import |
 | `src/features/` | One folder per capability |
 | `scripts/` | Data and sample file generators |
@@ -374,15 +374,24 @@ tools and reload the page.
 
 ## Configuration
 
-Everything is optional. Copy `.env.example` to `.env.local` to set values.
+The maps run on Google Maps when the build has a key, and on the labelled "Hartă demo" map
+otherwise (MapLibre with Esri and OpenStreetMap images).
 
-| Variable | Default | Meaning |
+| File | Default | Meaning |
 | --- | --- | --- |
-| `VITE_GOOGLE_MAPS_API_KEY` | empty | Google Maps JavaScript API key |
+| `google_apy_key_demo` | the committed Maps Demo Key | Google Maps JavaScript API key. Empty or missing: the demo map |
 
-To use Google Maps later: create a key in the Google Cloud console, enable the Maps JavaScript API,
-restrict the key to your addresses, and put it in `.env.local`. **The key has no effect yet:** the
-Google adapter is a stub until story 5.4, and the app uses the labelled demo map.
+The build reads the key from this file, trimmed, so every clone and the Vercel demo get Google
+Maps. The committed key is a Google Maps Demo Key on purpose: it has no billing and no address
+restriction, and it allows 100 requests a day to each API. Google then pauses it until the next
+day. The development server opens each map twice, so it spends two requests per map. Vite puts
+the key in the public bundle.
+
+When the Google script does not load, or Google rejects the key, every map turns into the
+labelled demo map, with its layers, until the page reloads. The browser console then has one
+warning. A wrong key does this (checked); Google reports a restricted key the same way. A spent
+daily quota is expected to do the same, but that is not checked. The browser tests build in mode `e2e`, which has no key, so
+they always run on the demo map.
 
 ## Tests
 
@@ -398,8 +407,11 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   client and crop bars of its charts, the cells of the Excel export, the question before unsaved form input is lost,
   the sample SHP files, the SHP import with damaged files and other projections, the texts of its
   preview, the location, crop and warnings of the previewed parcels, the county codes, the policy
-  term, the area check, the date and decimal formats, and the edit session rules of the demo map.
-- Browser tests (Playwright) in `tests/e2e/` cover the skeleton, the demo accounts, the client tree,
+  term, the area check, the date and decimal formats, the edit session rules of the demo map, the
+  choice between Google Maps and the demo map, and the layers, clicks, fit, base maps and edit
+  session rules of the Google map on a fake `google.maps`.
+- Browser tests (Playwright) in `tests/e2e/` run on the demo map, built without the Google key.
+  They cover the skeleton, the demo accounts, the client tree,
   the map controls, the coverage layer, the physical blocks, the parcel table, the parcel details,
   the crops with the question before unsaved input is lost, the treatments, the observations, the
   policy, the boundary editor with the move of a parcel, the reset, its lock and its questions, the

@@ -5,9 +5,9 @@ import { effectiveGeometry } from '@/domain/parcel';
 import {
   boundsOf,
   insuranceLayer,
-  IS_DEMO_MAP,
   legendEntries,
   MapView,
+  useIsDemoMap,
   type MapAdapter,
   type PolygonLayer,
 } from '@/map';
@@ -33,6 +33,7 @@ export function CoverageMap({ rows, onOpen }: CoverageMapProps) {
   const { t } = useTranslation<FlatNamespace[]>();
   const { parcels } = useScopedData();
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
+  const isDemoMap = useIsDemoMap();
 
   const rowParcels = useMemo(() => {
     const rowIds = new Set(rows.map(({ id }) => id));
@@ -65,7 +66,7 @@ export function CoverageMap({ rows, onOpen }: CoverageMapProps) {
           label={t('insurance:overview.map')}
           onReady={setAdapter}
         />
-        {IS_DEMO_MAP && (
+        {isDemoMap && (
           <span
             className="absolute top-3 left-3 rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900 shadow"
             title={t('insurance:overview.demoMapHint')}

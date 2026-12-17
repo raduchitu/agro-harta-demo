@@ -6,7 +6,7 @@ import type { County, RoIdentifier } from '@/domain/types';
 import type { ParsedShp } from '@/gis/shpImport';
 import { today } from '@/lib/dates';
 import { RefusedError } from '@/lib/errors';
-import { boundsOf, IS_DEMO_MAP, MapView, type PolygonLayer, type PolygonStyle } from '@/map';
+import { boundsOf, MapView, useIsDemoMap, type PolygonLayer, type PolygonStyle } from '@/map';
 import { PARCEL_OUTLINE } from '@/map/layers/cropStyle';
 import { usePhysicalBlocks, useScopedData, useUi, type ImportParcel } from '@/store';
 import { ImportConfirmation, type ImportDestination } from './ImportConfirmation';
@@ -138,6 +138,7 @@ export function ParcelPreview({ shp, roIdentifier, destination, onImported }: Pa
 
 function PreviewMap({ shp: { parcels } }: { shp: ParsedShp }) {
   const { t } = useTranslation('shpImport');
+  const isDemoMap = useIsDemoMap();
   const layers = useMemo(
     (): PolygonLayer[] => [
       {
@@ -160,7 +161,7 @@ function PreviewMap({ shp: { parcels } }: { shp: ParsedShp }) {
   return (
     <div className="relative h-80 overflow-hidden rounded border border-stone-200">
       <MapView baseMap="satellite" layers={layers} bounds={bounds} label={t('mapLabel')} />
-      {IS_DEMO_MAP && (
+      {isDemoMap && (
         <span
           className="absolute top-3 left-3 rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900 shadow"
           title={t('demoMapHint')}

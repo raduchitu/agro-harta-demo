@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   boundsOf,
-  IS_DEMO_MAP,
   MapView,
   parcelsLayer,
   physicalBlocksLayer,
+  useIsDemoMap,
   type BaseMap,
   type MapAdapter,
   type ParcelView,
@@ -49,6 +49,7 @@ export function ExplorerMap({
   const selectParcel = useUi((state) => state.selectParcel);
   const askBeforeDiscard = useUi((state) => state.askBeforeDiscard);
   const [adapter, setAdapter] = useState<MapAdapter | null>(null);
+  const isDemoMap = useIsDemoMap();
 
   const layers = useMemo(
     () => [
@@ -113,7 +114,7 @@ export function ExplorerMap({
         onReady={setAdapter}
       />
       <div className="absolute top-3 left-3 flex flex-col items-start gap-2">
-        {IS_DEMO_MAP && (
+        {isDemoMap && (
           <span
             className="rounded bg-amber-100 px-2 py-1 text-xs font-medium text-amber-900 shadow"
             title={t('demoMapHint')}

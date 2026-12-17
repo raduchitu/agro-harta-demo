@@ -19,3 +19,7 @@
 - source_plan: `_bmad-output/initiative-agro-harta/tickets/epic-clients-and-import/tickets/story-import-history-plan.md`
   summary: Wrap a long file name without spaces in the heading of the import preview and in the message after an import.
   evidence: Measured in Chromium at 1440 x 900 on 2026-12-16. With a file name of 192 characters, the import screen is 121 px too wide with the preview and 61 px with the result; with 150 characters it fits. The `h2` in `ParcelPreview.tsx` and the first `p` in `ImportResult.tsx` have no class that breaks a long word. Both are older than story 4.5, whose history wraps such a name.
+
+- source_plan: `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-google-maps-plan.md`
+  summary: Check that a Demo Key over its 100 daily requests switches every map to the labelled demo map (story 5.4, E05-REQ-11).
+  evidence: Unverified, medium if false. The fallback after the script loads relies on `gm_authFailure`, which Google documents for authentication failures only; the smoke tried a wrong key and a blocked script, not a spent quota. Settled by opening a map once the day's quota is spent, for example on the Vercel demo, and seeing "Hartă demo" or Google's error map.
