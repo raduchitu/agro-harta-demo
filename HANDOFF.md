@@ -3,6 +3,20 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 5.6: the coverage map and the distribution
+
+Updated: 2026-12-17. Base revision `def4bc6`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-coverage-map-and-distribution.md`.
+- **Owner decisions of 2026-12-17**, in the Notes of the story: a map click opens "Asigurare"; one bar per client or crop, split green and red, with
+  both hectares; largest first, ties by name; satellite only, legend with the map; companies and farmers get bars, holdings none; "Fără cultură" bar
+  last and not clickable; the map fits each filter change; with no match, the empty state alone. The epic assumption on farmer bars is now a `Decision:`.
+- **Also changed:** the context of the entry in `tickets.toml`, to match the file.
+- **Verified:** `spec_lint.py` has no finding, `tickets.py trace` is clean. The numbers in the Verification table come from a throwaway unit test on
+  demo data for 2026-06-01, deleted afterwards. No frozen file needs to change, by reading the code. No application code changed.
+- **Next step:** Radu's commit, then the build of 5.6 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+
 ## Story 5.2: the insurance screen
 
 Updated: 2026-12-17. Base revision `9fd62b0`; the changes are uncommitted.
