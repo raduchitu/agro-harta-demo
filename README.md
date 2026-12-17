@@ -3,16 +3,16 @@
 A clickable prototype of a GIS platform for agricultural land and insurance in Romania. It runs in
 the browser only: there is no backend, and all data is generated and invented.
 
-**Status: Phases 1 to 3 done, Phase 4 started.** The shell, the demo accounts, the data reset, the
-client tree, the map, the parcel table and two dashboard figures work. The map has layer, base map
+**Status: Phases 1 to 4 done, Phase 5 started.** The shell, the demo accounts, the data reset, the
+client tree, the map, the parcel table and the dashboard work. The map has layer, base map
 and panel controls, colours each parcel by its current crop and, on request, by its insurance
 coverage, and shows physical block details and the details of the selected parcel. Users can record
 crops, treatments and observations, and administrators the insurance policy. Users can also correct
 or reset the boundary of a parcel on the map, and compare it with the imported one. The import
 screen reads an SHP file, previews its parcels with their location and crop, and stores them after a
 confirmation. Administrators add and edit holdings, companies and farmers, enter the APIA code of
-each company and farmer, and set what each user may see and do. The rest of the dashboard and the
-insurance screen are placeholders until their phase.
+each company and farmer, and set what each user may see and do. The insurance screen is a
+placeholder until its story.
 
 ## Quick start
 
@@ -147,6 +147,12 @@ policy counts from its start date to its end date, both included, and for at mos
 parcel. A parcel with "Necesită atenție" can therefore count in full, in part or not at all. With a
 client selected in the tree, both figures cover only that client; the dashboard names it, and has its
 own "Șterge filtrul" button.
+
+Below the two figures, the dashboard counts the holdings, companies, farmers and parcels, with their
+hectares; a farmer sees no holding or company count. Two bar charts give the hectares per current
+crop and per coverage status, in the colours of the map and with each value as text. Users who may
+import see the five newest imports, each opening the import screen. Links open the map and the
+clients screen. With a client selected, all of this covers that client and the clients under it.
 
 The clients screen, "Clienți", shows the account's holdings, companies, farmers and APIA codes as
 a tree with parcel counts. Each company has its CUI and county, and each farmer the CNP and county.
@@ -341,7 +347,7 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   a user, the import of parcels with a full storage, the saving and reset of a boundary, the shape
   check of a boundary, the difference of two boundaries and its layers, the records larger than
   their parcel, the checks of the seven forms, the parcel summary, the insured area, the dashboard
-  figures, the filter and order of the parcel table, the question before unsaved form input is lost,
+  figures, totals, charts and recent imports, the filter and order of the parcel table, the question before unsaved form input is lost,
   the sample SHP files, the SHP import with damaged files and other projections, the texts of its
   preview, the location, crop and warnings of the previewed parcels, the county codes, the policy
   term, the area check, the date and decimal formats, and the edit session rules of the demo map.
@@ -352,8 +358,8 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   comparison with the imported boundary, the clients screen with its form, the APIA codes and the
   access of users, the import preview with its question about missing locations, the confirmed
   import with its link to the map, a full storage, a new APIA code, typed or from the file, the
-  destination and its confirmation, the import history, the dashboard figures and the shared
-  components. Scenarios A to F also run. A scenario tagged `@pending` is reported as skipped until a
+  destination and its confirmation, the import history, the dashboard figures, totals, charts,
+  recent imports and links, and the shared components. Scenarios A to F also run. A scenario tagged `@pending` is reported as skipped until a
   story implements it; none has the tag now.
 
 ## Running a demo

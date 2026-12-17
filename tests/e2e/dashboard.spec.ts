@@ -41,7 +41,9 @@ test('the dashboard shows the figures of each account without a reload', async (
   await page.goto('/');
   await expectFigures(page, ALL_PARCELS);
   await expectNoFilter(page);
-  await expect(page.getByText('Ceilalți indicatori nu sunt încă disponibili')).toBeVisible();
+  // Story 5.1 replaced the placeholder (E05-REQ-14).
+  await expect(page.getByText('Ceilalți indicatori nu sunt încă disponibili')).toHaveCount(0);
+  await expect(page.getByText('Planificat pentru faza 5')).toHaveCount(0);
 
   await switchAccount(page, 'user-company');
   await expectFigures(page, ['185,10 ha', '93,01 ha']);

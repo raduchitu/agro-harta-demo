@@ -3,6 +3,33 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Story 5.1: the dashboard
+
+Updated: 2026-12-17. Base revision `2c588d8`; the changes are uncommitted.
+
+- **State:** done, marked with Radu's approval on 2026-12-17 (one reviewer, 3 low findings, all fixed). The plan `story-dashboard-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/` owns the status; its Review Triage Log has the review.
+- **Built:** the placeholder is gone. Below the two area figures the dashboard now shows:
+  - the totals (holdings, companies, farmers, parcels, hectares); the farmer sees no holding or company total;
+  - two HTML bar charts, hectares by current crop and by coverage status, in the map colours and with their hectares as text, or "no parcels" instead;
+  - for users with `shp.import`, the five newest imports, each linking to the import screen;
+  - "Deschide harta" and "Deschide clienții".
+
+  Everything follows the client choice.
+- **How it works:** the pure functions are in `features/dashboard/dashboardTotals.ts`. It copies the rule of `isUnderFilter` from the frozen `store/scope.ts`, and a unit test keeps the copy in step.
+- **Decisions in the plan:**
+  - The charts use HTML bars, not Recharts.
+  - The crop chart lists only crops with parcels, then "Fără cultură", as the map legend does.
+  - The area figures stay the only `dl` in `main`, because five existing tests count its two values.
+- **For story 5.2:** the 4 functions of `dashboardTotals.ts` and `BarChart` in `DashboardPage.tsx` are what the insurance screen may reuse (see the epic Notes).
+- **Existing tests changed:** only the first test of `dashboard.spec.ts`, which now expects no placeholder.
+- **Review:** one reviewer, 3 low findings, all fixed: a 2-pixel bar at 0 ha, no browser test for "Fără cultură", and a wrong unit test input. The fixes had no second review.
+- **Verified locally after the fixes:** `npm run check` passes (835 unit tests). `npm run test:e2e`: 410 pass, none skipped, with all scenarios A to F.
+- **Verified by Radu:** the dashboard by hand, 2026-12-17.
+- **README:** the status, the dashboard and the test lists describe the new dashboard.
+- **Not verified:** browsers other than Chromium.
+- **Next step:** Radu's commit. The build order continues with story 5.2, which is not refined yet.
+
 ## Refinement of story 5.1: the dashboard
 
 Updated: 2026-12-17. Base revision `768442c`; the changes are uncommitted and documents only.

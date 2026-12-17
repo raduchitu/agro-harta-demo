@@ -1,17 +1,29 @@
-import { useMemo } from 'react';
+import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { EmptyState } from '@/components/ui/EmptyState';
+import { Link } from 'react-router';
 import { Page } from '@/components/ui/Page';
-import { formatHectares } from '@/lib/format';
+import { formatDateTime, formatHectares, NO_VALUE } from '@/lib/format';
+import { PATHS } from '@/lib/paths';
+import { parcelStyle } from '@/map/layers/cropStyle';
+import { coverageStyle } from '@/map/layers/insurance';
 import {
+  useCurrentUser,
   useFilteredParcels,
   useParcelSummaries,
+  usePermission,
   useScopedData,
   useUi,
   type ClientFilter,
   type ScopedData,
 } from '@/store';
 import { coverageFigures } from './coverageFigures';
+import {
+  clientCounts,
+  cropGroups,
+  recentImports,
+  statusGroups,
+  type RecentImport,
+} from './dashboardTotals';
 
 /** The name of the client, or the code of the RO identifier, that the filter selects. */
 function clientName(
@@ -42,7 +54,97 @@ function AreaFigure({ label, areaHa }: { label: string; areaHa: number }) {
   );
 }
 
-// TODO(5.1): the other figures.
+interface ChartGroup {
+  label: string;
+  areaHa: number;
+  colour: string;
+}
+
+/**
+ * Bars in HTML, so that each label and its hectares are text beside each other. A thin border keeps
+ * a near-white colour, such as wheat, visible on white.
+ */
+function BarChart({ title, groups }: { title: string; groups: ChartGroup[] }) {
+  const { t } = useTranslation('dashboard');
+  const titleId = useId();
+  const totalHa = groups.reduce((sum, { areaHa }) => sum + areaHa, 0);
+  return (
+    <section className="space-y-2">
+      <h2 id={titleId} className="text-sm font-semibold text-stone-800">
+        {title}
+      </h2>
+      <ul aria-labelledby={titleId} className="space-y-1.5 text-sm">
+        {groups.map(({ label, areaHa, colour }) => (
+          <li key={label} className="grid grid-cols-[10rem_1fr_7rem] items-center gap-3">
+            <span className="text-stone-700">{label}</span>
+            <span aria-hidden="true" className="h-3 rounded bg-stone-100">
+              {/* No bar for an empty group: its border alone would look like hectares. */}
+              {areaHa > 0 && (
+                <span
+                  className="block h-full rounded border border-stone-300"
+                  style={{ width: `${String((areaHa / totalHa) * 100)}%`, backgroundColor: colour }}
+                />
+              )}
+            </span>
+            <span className="text-right text-stone-800 tabular-nums">
+              {t('areaValue', { area: formatHectares(areaHa) })}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Totals({ items }: { items: { label: string; value: string }[] }) {
+  const { t } = useTranslation('dashboard');
+  return (
+    <ul aria-label={t('totals.title')} className="flex flex-wrap gap-3">
+      {items.map(({ label, value }) => (
+        <li key={label} className="min-w-32 rounded-lg border border-stone-200 px-4 py-2">
+          <span className="block text-sm text-stone-500">{label}</span>
+          <span className="block text-lg font-semibold text-stone-800 tabular-nums">{value}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function RecentImports({ imports }: { imports: RecentImport[] }) {
+  const { t } = useTranslation('dashboard');
+  const titleId = useId();
+  return (
+    <section className="space-y-2">
+      <h2 id={titleId} className="text-sm font-semibold text-stone-800">
+        {t('recentImports')}
+      </h2>
+      {imports.length === 0 ? (
+        <p className="text-sm text-stone-600">{t('noImports')}</p>
+      ) : (
+        // The import screen holds the history; there is no page per import (story 4.5).
+        <ul aria-labelledby={titleId} className="space-y-1 text-sm">
+          {imports.map(({ id, fileName, client, importedAt }) => (
+            <li key={id}>
+              <Link
+                to={PATHS.import}
+                className="block rounded px-2 py-1 break-words hover:bg-green-50"
+              >
+                <span className="block font-medium text-green-800">{fileName}</span>
+                <span className="block text-xs text-stone-600">
+                  {t('importDetails', {
+                    client: client ?? NO_VALUE,
+                    date: formatDateTime(importedAt),
+                  })}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 export function DashboardPage() {
   const { t } = useTranslation(['dashboard', 'common']);
   const scoped = useScopedData();
@@ -50,11 +152,43 @@ export function DashboardPage() {
   const clientParcels = useFilteredParcels();
   const clientFilter = useUi((state) => state.clientFilter);
   const setClientFilter = useUi((state) => state.setClientFilter);
+  const isFarmer = useCurrentUser().role === 'farmer';
+  const canImport = usePermission('shp.import');
 
-  const { insuredHa, uninsuredHa } = useMemo(() => {
+  const clientSummaries = useMemo(() => {
     const clientParcelIds = new Set(clientParcels.map(({ id }) => id));
-    return coverageFigures(summaries.filter(({ id }) => clientParcelIds.has(id)));
+    return summaries.filter(({ id }) => clientParcelIds.has(id));
   }, [summaries, clientParcels]);
+  const { insuredHa, uninsuredHa } = useMemo(
+    () => coverageFigures(clientSummaries),
+    [clientSummaries],
+  );
+  const counts = useMemo(() => clientCounts(scoped, clientFilter), [scoped, clientFilter]);
+  const imports = useMemo(() => recentImports(scoped, clientFilter), [scoped, clientFilter]);
+  const totalHa = clientSummaries.reduce((sum, { areaHa }) => sum + areaHa, 0);
+
+  const totals = [
+    // Always 0 for a farmer, so a farmer does not see them.
+    ...(isFarmer
+      ? []
+      : [
+          { label: t('totals.holdings'), value: String(counts.holdings) },
+          { label: t('totals.companies'), value: String(counts.companies) },
+        ]),
+    { label: t('totals.farmers'), value: String(counts.farmers) },
+    { label: t('totals.parcels'), value: String(clientSummaries.length) },
+    { label: t('totals.area'), value: t('areaValue', { area: formatHectares(totalHa) }) },
+  ];
+  const cropChart = cropGroups(clientSummaries).map(({ crop, areaHa }) => ({
+    label: crop ? t(`common:crop.${crop}`) : t('noCrop'),
+    areaHa,
+    colour: parcelStyle(crop ?? undefined).fill,
+  }));
+  const statusChart = statusGroups(clientSummaries).map(({ status, areaHa }) => ({
+    label: t(`common:coverage.${status}`),
+    areaHa,
+    colour: coverageStyle(status).fill,
+  }));
 
   return (
     <Page title={t('title')}>
@@ -79,12 +213,25 @@ export function DashboardPage() {
             <AreaFigure label={t('uninsuredArea')} areaHa={uninsuredHa} />
           </dl>
         </div>
-        <div className="min-h-0 flex-1">
-          <EmptyState
-            title={t('emptyTitle')}
-            text={t('emptyText')}
-            badge={t('common:plannedForPhase', { phase: 5 })}
-          />
+        <div className="flex flex-col gap-6 p-4">
+          <Totals items={totals} />
+          {clientSummaries.length === 0 ? (
+            <p className="text-sm text-stone-600">{t('noParcels')}</p>
+          ) : (
+            <div className="grid gap-6 xl:grid-cols-2">
+              <BarChart title={t('cropChart')} groups={cropChart} />
+              <BarChart title={t('statusChart')} groups={statusChart} />
+            </div>
+          )}
+          {canImport && <RecentImports imports={imports} />}
+          <div className="flex gap-4 text-sm font-medium">
+            <Link to={PATHS.map} className="text-green-800 hover:underline">
+              {t('openMap')}
+            </Link>
+            <Link to={PATHS.clients} className="text-green-800 hover:underline">
+              {t('openClients')}
+            </Link>
+          </div>
         </div>
       </div>
     </Page>
