@@ -3,6 +3,28 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 5.4: the Google map
+
+Updated: 2026-12-17. Base revision `b03b4b0`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-google-maps.md`.
+- **Owner decisions of 2026-12-17**, in the Notes of the story: the build reads the key from the committed `google_apy_key_demo`
+  (empty means no key); it is a Maps Demo Key, committed on purpose and not restricted (no billing, 100 requests a day per API);
+  the Vercel demo `https://agro-harta-demo.vercel.app` builds from the same key; a rejected key switches every
+  map to the labelled demo map until a reload; "Satelit" is imagery without names; Google's default controls, its map type switch
+  top-right. One line in the epic Notes records that a rejected key counts under E05-REQ-11 and narrows E05-REQ-12 (three features
+  change their "Hartă demo" condition).
+- **Also changed:** the entry in `tickets.toml` (description, verify, context), to match the file.
+- **Demo Key trial, 2026-12-17:** a throwaway page on localhost with the key drew satellite imagery, a Polygon and a Data layer
+  polygon, both clickable, and ran a Terra Draw edit (corner moved by a drag). Findings for the build are in the story Notes. About
+  5 of the day's 100 requests were spent. The page lived in the scratchpad only.
+- **Verified:** `spec_lint.py` has no finding, `tickets.py trace` is clean, `status` shows no drift. The scenario steps, demo names and
+  sample file in the Verification table were read from the feature files and `public/samples/`. No application code changed.
+- **Not in the story:** the architecture spine still says "Environment: local only", and its deferred decision on the Esri and
+  OpenStreetMap tile terms is due "when the demo leaves the local machine", which the Vercel deploy did. Radu's call.
+- **Next step:** Radu's commit, then the build of 5.4 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+
 ## Story 5.3: the Excel export
 
 Updated: 2026-12-17. Base revision `56f85be`; the changes are uncommitted.
