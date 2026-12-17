@@ -3,6 +3,20 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
+## Refinement of story 5.1: the dashboard
+
+Updated: 2026-12-17. Base revision `768442c`; the changes are uncommitted and documents only.
+
+- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File: `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-dashboard.md`.
+- **Owner decisions of 2026-12-17:** in the Notes of the story: client totals count the chosen client and those under it; five newest
+  imports, following the client choice; the farmer does not see the holding and company totals. In the epic Notes: 5.1 keeps its code in
+  `features/dashboard/`, and 5.2 moves what it reuses.
+- **Also changed:** the open question about counting clients under the other filters moved to the Notes of story 5.2.
+- **Also settled:** hectares as text on the charts, file name, client and date per listed import, and the map colours; now `Decision:` lines.
+- **Verified:** `spec_lint.py` has no finding, `tickets.py trace` is clean. The numbers in the Verification table come from a throwaway
+  unit test on fresh demo data (deleted afterwards). No application code changed.
+- **Next step:** Radu's commit, then the build of 5.1 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+
 ## Refinement of epic 5: analytics, export and Google Maps
 
 Updated: 2026-12-17. Base revision `6c25102`; the changes are uncommitted and documents only.

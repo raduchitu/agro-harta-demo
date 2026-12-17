@@ -63,6 +63,7 @@ Verify: Combine three filters on the insurance screen and check the figures agai
 
 - Open question: the filters are shared, but the insurance screen filters by insured or uninsured (two values, E05-REQ-21) and the parcel table by three statuses. What does each screen show when the other set the status?
 - Open question: does the search text of the parcel table also narrow the insurance screen and the dashboard?
+- Open question: with a county, crop, status or provider filter, which holdings, companies and farmers does the dashboard count: all under the client choice, or only those with a matching parcel? Story 5.1 counts the chosen client and those under it, also without parcels (decision of 2026-12-17).
 - The shared filters live in the store. Frozen files that change, as coordinated work: `ParcelFilters` in `store/types.ts`, whose comment says they never narrow the map; `store/slices/ui.ts`; `store/parcelSummary.ts`, which has no provider; `ParcelFilterBar.tsx` and `parcelRows.ts` of the map explorer; and `app/screens/MapExplorerScreen.tsx`, which clears the filters when the map screen closes (decision of 2026-12-13, replaced on 2026-12-17).
 - Opening the "Asigurare" tab from another screen changes `ParcelPanel.tsx` of epic 2, whose tabs always start on "General", and probably the frozen `app/screens/ParcelScreen.tsx`.
 - Story 5.3 relies on this change: its export follows the shared filters of the parcel table.

@@ -107,6 +107,7 @@ In build order.
 - Decision: 2026-12-17, owner — the map of the map screen keeps ignoring the table filters, as decided on 2026-12-13; E05-REQ-04 binds the insurance screen only.
 - Decision: 2026-12-17, owner — the status filter of the insurance screen has two values, insured and uninsured, by the rule of E05-REQ-21 (E05-REQ-19). The parcel table keeps its three statuses.
 - Decision: 2026-12-17, owner — Radu approved the epic.
+- Decision: 2026-12-17, owner — features cannot import each other (AD-11). Story 5.1 keeps its figures and charts in `features/dashboard/`. Story 5.2 moves only what the insurance screen reuses to one shared place, with a note in the architecture document, as coordinated work.
 - Dropped: story 5.5, 2026-12-17, owner. E05-REQ-13 holds already: no scenario has `@pending`. E05-REQ-15 has a test, "the layers are drawn without base map images" in `tests/e2e/map-layers.spec.ts`. Its "visual polish" contradicts the decision of 2026-12-15. Each story removes the placeholder of its own screen (E05-REQ-14), story 5.4 keeps E05-REQ-13 and 15 as regression checks, and the click-through in three roles is in "Done when".
 - Assumption: farmers appear as bars of their own beside the companies in the distribution per client, because a farmer is a client without a company.
 - Assumption: company users keep the import (spec 2.2, AD-2), so they also see the recent imports.
