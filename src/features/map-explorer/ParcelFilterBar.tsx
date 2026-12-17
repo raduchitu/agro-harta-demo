@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { CoverageStatus } from '@/domain/types';
 import { useUi } from '@/store';
@@ -45,9 +45,9 @@ function FilterSelect<T extends string>({
 
 /**
  * Search and filters of the parcel table. The lists hold the values of `rows`, and the active crop
- * and provider.
+ * and provider. `children` go at the end of the bar.
  */
-export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
+export function ParcelFilterBar({ rows, children }: { rows: ParcelRow[]; children?: ReactNode }) {
   const { t } = useTranslation(['mapExplorer', 'common']);
   const filters = useUi((state) => state.parcelFilters);
   const setFilters = useUi((state) => state.setParcelFilters);
@@ -125,6 +125,7 @@ export function ParcelFilterBar({ rows }: { rows: ParcelRow[] }) {
           setFilters({ status });
         }}
       />
+      {children}
     </div>
   );
 }

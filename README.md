@@ -12,7 +12,8 @@ or reset the boundary of a parcel on the map, and compare it with the imported o
 screen reads an SHP file, previews its parcels with their location and crop, and stores them after a
 confirmation. Administrators add and edit holdings, companies and farmers, enter the APIA code of
 each company and farmer, and set what each user may see and do. The insurance screen filters the
-coverage, shows its figures and lists every parcel with its policy.
+coverage, shows its figures and lists every parcel with its policy. The parcel table and the
+insurance table export their rows to Excel.
 
 ## Quick start
 
@@ -65,6 +66,20 @@ filters. The search and filters do not change the map. County, crop and provider
 as on the dashboard and the insurance screen; the search and the status narrow the table only.
 Leaving the map screen keeps them; an account switch, a data reset and a page reload clear them. For a
 client without parcels, the table says that there are none.
+
+"Exportă în Excel" at the end of the filter bar downloads the rows that the table shows, in its sort
+order, as `parcele-demo-<yyyy-mm-dd>.xlsx` with today's date. It is disabled while the table shows no
+row. The insurance screen has the same button above its table, with the rows of that table in its
+order; it is absent when no parcel matches. Both files have the same layout. Row 1 reads "Date
+demonstrative — exportat la <dd.mm.yyyy>", row 2 holds the column names in Romanian, and each parcel
+follows on its own row: the 8 columns of the parcel table, the 8 policy fields of the insurance
+table, "Valabilitate" as the "Asigurare" tab names the term, then one column per imported attribute,
+in the order the names first appear. Hectares and the insured amount are numbers rounded to two
+decimals, so the sum of the cells can differ by 0,01 from the totals on screen. Policy dates are
+date cells shown as `dd.mm.yyyy`, and so is an imported `YYYY-MM-DD` text that names a real day.
+Imported numbers keep their value, true and false read "Da" and "Nu", and a missing value or a
+parcel without a policy or a crop leaves its cells empty. Text that starts with `=`, `+`, `-` or `@`
+stays text. An export changes nothing on screen.
 
 Select a parcel on the map or in the table: both highlight it, and "Detalii" shows its data in six
 tabs. A click on a row also turns the parcel layer on and shows the parcel in the middle of the map,
@@ -380,7 +395,7 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   check of a boundary, the difference of two boundaries and its layers, the records larger than
   their parcel, the checks of the seven forms, the parcel summary, the insured area, the dashboard
   figures, totals, charts and recent imports, the filter and order of the parcel table, the shared filters of the three screens, the figures, rows and client lists of the insurance screen, the
-  client and crop bars of its charts, the question before unsaved form input is lost,
+  client and crop bars of its charts, the cells of the Excel export, the question before unsaved form input is lost,
   the sample SHP files, the SHP import with damaged files and other projections, the texts of its
   preview, the location, crop and warnings of the previewed parcels, the county codes, the policy
   term, the area check, the date and decimal formats, and the edit session rules of the demo map.
@@ -393,7 +408,8 @@ Google adapter is a stub until story 5.4, and the app uses the labelled demo map
   import with its link to the map, a full storage, a new APIA code, typed or from the file, the
   destination and its confirmation, the import history, the dashboard figures, totals, charts,
   recent imports and links, the insurance screen with its filters, figures and table, its coverage
-  map and distribution charts (`coverage-distribution.spec.ts`), the filters
+  map and distribution charts (`coverage-distribution.spec.ts`), the Excel export of both tables for
+  every role (`excel-export.spec.ts`), the filters
   shared by the parcel table, the dashboard and the insurance screen, and the shared components. Scenarios A to F also run. A scenario tagged `@pending` is reported as skipped until a
   story implements it; none has the tag now.
 

@@ -67,4 +67,8 @@ export default {
     uninsured: 'Neasigurată',
     attention: 'Necesită atenție',
   },
+  export: {
+    action: 'Exportă în Excel',
+    label: 'Date demonstrative — exportat la {{date}}',
+  },
 } as const;

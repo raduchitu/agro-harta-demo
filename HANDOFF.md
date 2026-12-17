@@ -3,23 +3,25 @@
 Dated navigation aid, one section per workstream. Not a source of requirements
 or approval; see `AGENTS.md`.
 
-## Refinement of story 5.3: the Excel export
+## Story 5.3: the Excel export
 
-Updated: 2026-12-17. Base revision `f747e3a`; the changes are uncommitted and documents only.
+Updated: 2026-12-17. Base revision `56f85be`; the changes are uncommitted.
 
-- **State:** approved by Radu on 2026-12-17; `refined: true`, state `backlog` (no plan file yet). File:
-  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/story-excel-export.md`.
-- **Owner decisions of 2026-12-17**, in the Notes of the story:
-  - The insurance table exports too. One line in the epic Notes records that this goes beyond the spec.
-  - Both files have the same columns: the parcel table's columns, the 8 policy fields, "Valabilitate", and one column per imported attribute.
-  - Imported `YYYY-MM-DD` texts become dates. Hectares and amounts are rounded to two decimals.
-  - The button is disabled on an empty table. The label is "Date demonstrative — exportat la <date>", and the file is `parcele-demo-<date>.xlsx`.
-- **Confirmed with the approval:** the button text "Exportă în Excel", dates shown as `dd.mm.yyyy`, imported numbers unrounded and true/false as
-  "Da"/"Nu", and the tables' own header texts. All are `Decision:` lines now; no assumption is left.
-- **Also changed:** the description, verify line and context of the entry in `tickets.toml`, to match the file.
-- **Verified:** `spec_lint.py` has no finding, and `tickets.py trace` is clean. The numbers in the Verification table come from a throwaway unit test on
-  demo data for 2026-06-01, deleted afterwards. With rounded cells, the hectares sum to 1294,70, against 1294,71 on screen. No application code changed.
-- **Next step:** Radu's commit, then the build of 5.3 with `bmad-build` in a fresh chat. Starting it is Radu's call.
+- **State:** done, marked with Radu's approval on 2026-12-17 after his check of the export. The plan `story-excel-export-plan.md` in
+  `_bmad-output/initiative-agro-harta/tickets/epic-analytics-and-polish/tickets/` owns the status; its Review Triage Log has the review.
+- **Built:** "Exportă în Excel" at the end of the parcel table's filter bar (disabled on an empty table) and above the insurance table (absent
+  on no match). Both download `parcele-demo-<today>.xlsx`: the demo label, the Romanian headers, then the rows in the table's order with
+  8 table columns, 8 policy columns, "Valabilitate" and the imported attributes.
+- **How it works:** `lib/export.ts` has the pure `exportSheet` and `downloadParcels`. Frozen files changed as the plan lists: `ParcelTable.tsx`,
+  `ParcelFilterBar.tsx` (a `children` slot) and `lib/locale.ro.ts` (two texts). The arch spine is 1.9.0 with a "Changed on" entry.
+- **Review:** lens `quick`, 4 findings: this handoff's stale status fixed, 3 rejected with a reason (no Excel check yet is Radu's manual step;
+  imported days before March 1900 would get a wrong serial, judged unlikely; no test of the insurance figures after an export, no defect).
+- **Verified locally after the review:** `npm run check` passes (917 unit tests, 18 of them in `export.test.ts`); `npm run test:e2e`: 463 pass,
+  none skipped, scenarios A to F included. No existing test changed; `STORE_VERSION` stays 4. The review fix touched only this file.
+- **Verified by Radu:** the export, 2026-12-17.
+- **Not verified:** browsers other than Chromium.
+- **Known cost:** SheetJS adds about 330 kB (110 kB gzip) to the bundle. The sheet tab keeps the SheetJS name "Sheet1".
+- **Next step:** Radu's commit. The build order continues with story 5.4, the Google map.
 
 ## Story 5.6: the coverage map and the distribution
 

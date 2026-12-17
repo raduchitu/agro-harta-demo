@@ -2,7 +2,7 @@
 title: "Agro harta demo: architecture"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.8.0
+version: 1.9.0
 status: final
 created: 2026-12-13
 updated: 2026-12-17
@@ -303,6 +303,15 @@ affected. The files below stay frozen afterwards.
   only when the navigation from the insurance table asks for it, and "General" otherwise.
 - **Texts:** `features/map-explorer/locale.ro.ts` gains the provider filter texts "Asigurător" and
   "Toți asigurătorii".
+- **Stored data:** `STORE_VERSION` stays 4.
+
+**Changed on 2026-12-17 (story 5.3),** as coordinated work of epic 5. The files below stay frozen.
+
+- **Export button:** `ParcelFilterBar` takes optional `children` at the end of its bar. `ParcelTable`
+  puts "Exportă în Excel" there; it exports the rows in the table's sort order and is disabled while
+  the table shows no row. The file comes from `lib/export.ts` of epic 5.
+- **Texts:** `lib/locale.ro.ts` (`common`) gains `export.action` "Exportă în Excel" and `export.label`
+  "Date demonstrative — exportat la {{date}}". Nothing else in it changes.
 - **Stored data:** `STORE_VERSION` stays 4.
 
 | Folder | Frozen |

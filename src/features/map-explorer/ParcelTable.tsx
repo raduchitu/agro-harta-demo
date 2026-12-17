@@ -7,8 +7,10 @@ import {
   useTable,
 } from '@tanstack/react-table';
 import { useTranslation } from 'react-i18next';
+import { Button } from '@/components/ui/Button';
+import { downloadParcels } from '@/lib/export';
 import { formatHectares, NO_VALUE } from '@/lib/format';
-import { useFilteredParcels, useParcelSummaries, useUi } from '@/store';
+import { useFilteredParcels, useParcelSummaries, useScopedData, useUi } from '@/store';
 import { ParcelFilterBar } from './ParcelFilterBar';
 import {
   compareRows,
@@ -59,6 +61,7 @@ interface ParcelTableProps {
 /** The parcels under the selected client, the same as on the map, with search, filters and sort. */
 export function ParcelTable({ open, onRowClick, ref }: ParcelTableProps) {
   const { t } = useTranslation(['mapExplorer', 'common']);
+  const scoped = useScopedData();
   const summaries = useParcelSummaries();
   const clientParcels = useFilteredParcels();
   const filters = useUi((state) => state.parcelFilters);
@@ -114,7 +117,21 @@ export function ParcelTable({ open, onRowClick, ref }: ParcelTableProps) {
 
   return (
     <div className="flex h-full flex-col">
-      <ParcelFilterBar rows={scopedRows} />
+      <ParcelFilterBar rows={scopedRows}>
+        {/* The rows as the table shows them: filtered and in its sort order (E05-REQ-07). */}
+        <Button
+          className="whitespace-nowrap"
+          disabled={rows.length === 0}
+          onClick={() => {
+            downloadParcels(
+              table.getRowModel().rows.map(({ original }) => original),
+              scoped,
+            );
+          }}
+        >
+          {t('common:export.action')}
+        </Button>
+      </ParcelFilterBar>
       {/* The scroll padding keeps a revealed row out from under the sticky header. */}
       <div className="min-h-0 flex-1 scroll-pt-7 overflow-auto">
         <table className="w-full text-left text-xs">

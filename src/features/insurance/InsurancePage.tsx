@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Page } from '@/components/ui/Page';
+import { downloadParcels } from '@/lib/export';
 import { formatHectares } from '@/lib/format';
 import { matchesCoverageFilters, NO_COVERAGE_FILTERS } from '@/lib/parcelFigures';
 import { PATHS } from '@/lib/paths';
@@ -122,6 +123,14 @@ export function InsurancePage() {
               <DistributionChart title={t('overview.clientChart')} bars={clientChart} />
               <DistributionChart title={t('overview.cropChart')} bars={cropChart} />
             </div>
+            <Button
+              className="self-start"
+              onClick={() => {
+                downloadParcels(rows, scoped);
+              }}
+            >
+              {t('common:export.action')}
+            </Button>
             <InsuranceTable rows={rows} onOpen={openPolicy} />
           </div>
         )}
